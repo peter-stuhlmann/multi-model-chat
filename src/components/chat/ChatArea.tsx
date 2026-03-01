@@ -55,6 +55,18 @@ const EmptyIcon = styled.div`
   opacity: 0.3;
 `;
 
+const SrLiveRegion = styled.div`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+`;
+
 export const ChatArea: React.FC<ChatAreaProps> = ({
   messages,
   isLoading = false,
@@ -75,6 +87,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   return (
     <Container>
+      <SrLiveRegion role="status" aria-live="polite" aria-atomic="true">
+        {isLoading ? 'AI is generating a response...' : ''}
+      </SrLiveRegion>
       {hasMessages ? (
         <MessageList>
           {messages.map((msg) => (
@@ -96,7 +111,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       ) : (
         <EmptyState>
           <EmptyIcon>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
           </EmptyIcon>

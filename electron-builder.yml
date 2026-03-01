@@ -1,0 +1,46 @@
+appId: com.chat-electron.app
+productName: Chat-Electron
+copyright: Copyright © 2026 Chat-Electron Contributors
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - splash/**/*
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  license: LICENSE
+  installerIcon: resources/icon.png
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  icon: resources/icon.png
+  category: Utility
+  desktop:
+    Name: Chat-Electron
+    Comment: Multi-provider AI chat desktop application
+
+deb:
+  depends:
+    - libsecret-1-0
+  afterInstall: null
+
+publish: null

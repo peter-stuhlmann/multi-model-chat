@@ -13,6 +13,18 @@ const LayoutContainer = styled.div`
   overflow: hidden;
 `;
 
+const Overlay = styled.div<{ $visible: boolean }>`
+  display: none;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+    display: ${({ $visible }) => ($visible ? 'block' : 'none')};
+    position: fixed;
+    inset: 0;
+    z-index: ${({ theme }) => theme.zIndex.sidebar - 1};
+    background: rgba(0, 0, 0, 0.4);
+  }
+`;
+
 const SidebarArea = styled.aside<{ $open: boolean }>`
   flex-shrink: 0;
   width: ${({ $open }) => ($open ? '280px' : '0')};
@@ -39,6 +51,7 @@ const MainContent = styled.main`
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
+  const toggleSidebar = useUIStore((s) => s.toggleSidebar);
 
   // Children should be [Sidebar, MainContent]
   const childArray = React.Children.toArray(children);
@@ -47,10 +60,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <LayoutContainer>
-      <SidebarArea $open={sidebarOpen}>
+      <Overlay $visible={sidebarOpen} onClick={toggleSidebar} aria-hidden="true" />
+      <SidebarArea $open={sidebarOpen} role="navigation">
         {sidebar}
       </SidebarArea>
-      <MainContent>
+      <MainContent role="main">
         {main}
       </MainContent>
     </LayoutContainer>

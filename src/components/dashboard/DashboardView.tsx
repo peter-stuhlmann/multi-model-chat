@@ -13,6 +13,10 @@ const Container = styled.div`
   padding: ${({ theme }) => theme.spacing.lg};
   overflow-y: auto;
   height: 100%;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    padding: ${({ theme }) => theme.spacing.md};
+  }
 `;
 
 const Title = styled.h1`

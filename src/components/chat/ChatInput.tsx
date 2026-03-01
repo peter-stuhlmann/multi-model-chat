@@ -19,6 +19,11 @@ const InputBar = styled.div`
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   margin: ${({ theme }) => `0 ${theme.spacing.md} ${theme.spacing.md}`};
+
+  @media (max-width: 360px) {
+    flex-wrap: wrap;
+    gap: ${({ theme }) => theme.spacing.xs};
+  }
 `;
 
 const TextArea = styled.textarea`

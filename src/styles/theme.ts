@@ -113,3 +113,9 @@ export const darkTheme: typeof lightTheme = {
 };
 
 export type AppTheme = typeof lightTheme;
+
+export const media = {
+  xs: `@media (max-width: 480px)`,
+  sm: `@media (max-width: 768px)`,
+  md: `@media (max-width: 1024px)`,
+};
