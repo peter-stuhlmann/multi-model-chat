@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.CHAT_UPDATE_TITLE, id, title),
   chatSearch: (query: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.CHAT_SEARCH, query),
+  chatExport: (request: unknown) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_EXPORT, request),
 
   // Messages
   messageSend: (chatId: string, content: string, attachmentPaths?: string[]) =>

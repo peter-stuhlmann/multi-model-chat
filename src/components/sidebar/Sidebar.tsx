@@ -15,6 +15,7 @@ interface SidebarProps {
   onNewChat: () => void;
   onSelectChat: (id: string) => void;
   onDeleteChat?: (id: string) => void;
+  onRenameChat?: (id: string, title: string) => void;
   onSearch: (query: string) => void;
   onSettings?: () => void;
   onDashboard?: () => void;
@@ -148,6 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNewChat,
   onSelectChat,
   onDeleteChat,
+  onRenameChat,
   onSearch,
   onSettings,
   onDashboard,
@@ -195,6 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               active={chat.id === activeChatId}
               onClick={onSelectChat}
               onDelete={onDeleteChat}
+              onRename={onRenameChat}
             />
           ))}
         </ChatList>

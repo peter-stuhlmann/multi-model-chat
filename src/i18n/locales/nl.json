@@ -42,7 +42,15 @@
     "contextUsage": "Context",
     "summarizeContext": "Samenvatten",
     "summarizing": "Samenvatten...",
-    "contextSummarized": "Ik heb de belangrijkste punten van ons gesprek onthouden en als volgt samengevat:"
+    "contextSummarized": "Ik heb de belangrijkste punten van ons gesprek onthouden en als volgt samengevat:",
+    "exportChat": "Chat exporteren",
+    "exportPDF": "PDF-document",
+    "exportCSV": "CSV-spreadsheet",
+    "exportJSON": "JSON-gegevens",
+    "exportTXT": "Tekstbestand",
+    "renameChat": "Hernoemen",
+    "exportSuccess": "Chat succesvol geëxporteerd",
+    "exportError": "Export mislukt"
   },
   "currency": {
     "title": "Valuta",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "Key ongeldig",
     "healthKeyMissing": "Geen key",
     "healthLatency": "{{ms}}ms",
-    "healthCheckUrl": "Health-check-URL (optioneel)"
+    "healthCheckUrl": "Health-check-URL (optioneel)",
+    "autoTitle": "Automatische titelgeneratie",
+    "autoTitleOnHint": "Chattitels worden automatisch aangemaakt op basis van de eerste 50 tekens van het eerste bericht. U kunt de titel wijzigen door te dubbelklikken in de zijbalk.",
+    "autoTitleOffHint": "Chats krijgen geen automatische titel en verschijnen als \"Nieuwe chat\". U kunt een titel instellen door te dubbelklikken in de zijbalk."
   },
   "dashboard": {
     "title": "Tokenverbruik",

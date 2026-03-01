@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useChatStore, type Message, type MessageAttachment } from '@/stores/chatStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTokenStore } from '@/stores/tokenStore';
 import { useHealthStore } from '@/stores/healthStore';
+import { useToastStore } from '@/stores/toastStore';
 import i18n from '@/i18n';
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -182,11 +183,12 @@ export function useChat() {
       let chatId = activeChatId;
 
       // Create a new chat if none is active
+      const { autoTitle } = useSettingsStore.getState();
       if (!chatId) {
         chatId = uuidv4();
         const newChat = {
           id: chatId,
-          title: content.slice(0, 50),
+          title: autoTitle ? content.slice(0, 50) : null,
           providerId: null,
           modelId: null,
           updatedAt: Date.now(),
@@ -212,16 +214,18 @@ export function useChat() {
 
       addMessage(userMessage);
 
-      // Update chat title if it's the first message
-      const chat = chats.find((c) => c.id === chatId);
-      if (chat && !chat.title) {
-        setChats(
-          chats.map((c) =>
-            c.id === chatId
-              ? { ...c, title: content.slice(0, 50), updatedAt: Date.now() }
-              : c
-          )
-        );
+      // Update chat title if it's the first message (only if autoTitle enabled)
+      if (autoTitle) {
+        const chat = chats.find((c) => c.id === chatId);
+        if (chat && !chat.title) {
+          setChats(
+            chats.map((c) =>
+              c.id === chatId
+                ? { ...c, title: content.slice(0, 50), updatedAt: Date.now() }
+                : c
+            )
+          );
+        }
       }
 
       setStreaming(true);
@@ -345,6 +349,17 @@ export function useChat() {
     [setActiveChatId]
   );
 
+  const renameChat = useCallback(
+    (chatId: string, title: string) => {
+      setChats(
+        chats.map((c) =>
+          c.id === chatId ? { ...c, title, updatedAt: Date.now() } : c
+        )
+      );
+    },
+    [chats, setChats]
+  );
+
   const deleteChat = useCallback(
     (chatId: string) => {
       const remaining = chats.filter((c) => c.id !== chatId);
@@ -406,6 +421,54 @@ export function useChat() {
     }
   }, [activeChatId, addMessage, setStreaming, clearStreamContent]);
 
+  const [isExporting, setIsExporting] = useState(false);
+
+  const exportChat = useCallback(
+    async (format: 'pdf' | 'csv' | 'json' | 'txt') => {
+      const chatId = activeChatId;
+      if (!chatId || !window.electronAPI?.chatExport) return;
+
+      const chat = chats.find((c) => c.id === chatId);
+      const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+      if (allMessages.length === 0) return;
+
+      setIsExporting(true);
+      const { addToast } = useToastStore.getState();
+
+      try {
+        const result = await window.electronAPI.chatExport({
+          chat: { id: chatId, title: chat?.title || null },
+          messages: allMessages.map((m) => ({
+            role: m.role,
+            content: m.content,
+            createdAt: m.createdAt,
+            modelId: m.modelId,
+            tokensInput: m.tokensInput,
+            tokensOutput: m.tokensOutput,
+            cost: m.cost,
+          })),
+          format,
+        });
+
+        if (result?.canceled) {
+          // User cancelled the save dialog — no toast needed
+        } else if (result?.success) {
+          addToast({ type: 'success', message: i18n.t('chat.exportSuccess') });
+        } else {
+          addToast({ type: 'error', message: result?.error || i18n.t('chat.exportError') });
+        }
+      } catch (err) {
+        addToast({
+          type: 'error',
+          message: err instanceof Error ? err.message : i18n.t('chat.exportError'),
+        });
+      } finally {
+        setIsExporting(false);
+      }
+    },
+    [activeChatId, chats],
+  );
+
   return {
     chats,
     activeMessages,
@@ -415,9 +478,12 @@ export function useChat() {
     createChat,
     sendMessage,
     selectChat,
+    renameChat,
     deleteChat,
     abortStream,
     summarizeContext,
+    exportChat,
+    isExporting,
     appendStreamContent,
     clearStreamContent,
   };

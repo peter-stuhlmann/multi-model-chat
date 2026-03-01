@@ -6,6 +6,7 @@ export const IPC_CHANNELS = {
   CHAT_DELETE: 'chat:delete',
   CHAT_UPDATE_TITLE: 'chat:updateTitle',
   CHAT_SEARCH: 'chat:search',
+  CHAT_EXPORT: 'chat:export',
 
   // Messages
   MESSAGE_SEND: 'message:send',

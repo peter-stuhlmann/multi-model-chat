@@ -42,7 +42,15 @@
     "contextUsage": "Contesto",
     "summarizeContext": "Riassumi",
     "summarizing": "Riassumendo...",
-    "contextSummarized": "Ho preso nota dei punti chiave della nostra conversazione e li ho riassunti come segue:"
+    "contextSummarized": "Ho preso nota dei punti chiave della nostra conversazione e li ho riassunti come segue:",
+    "exportChat": "Esporta chat",
+    "exportPDF": "Documento PDF",
+    "exportCSV": "Foglio CSV",
+    "exportJSON": "Dati JSON",
+    "exportTXT": "File di testo",
+    "renameChat": "Rinomina",
+    "exportSuccess": "Chat esportata con successo",
+    "exportError": "Esportazione fallita"
   },
   "currency": {
     "title": "Valuta",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "Chiave non valida",
     "healthKeyMissing": "Nessuna chiave",
     "healthLatency": "{{ms}}ms",
-    "healthCheckUrl": "URL di verifica (opzionale)"
+    "healthCheckUrl": "URL di verifica (opzionale)",
+    "autoTitle": "Generazione automatica titoli",
+    "autoTitleOnHint": "I titoli delle chat vengono creati automaticamente dai primi 50 caratteri del primo messaggio. Puoi modificare il titolo in qualsiasi momento con un doppio clic nella barra laterale.",
+    "autoTitleOffHint": "Le chat non riceveranno un titolo automatico e appariranno come \"Nuova chat\". Puoi impostare un titolo con un doppio clic nella barra laterale."
   },
   "dashboard": {
     "title": "Utilizzo token",

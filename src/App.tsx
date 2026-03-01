@@ -18,7 +18,7 @@ import { ChatArea } from '@/components/chat/ChatArea';
 import { SettingsView } from '@/components/settings/SettingsView';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { LockScreen } from '@/components/lock/LockScreen';
-import { GlassModal, GlassButton } from '@/components/ui';
+import { GlassModal, GlassButton, ToastContainer } from '@/components/ui';
 
 type View = 'chat' | 'settings' | 'dashboard';
 
@@ -47,9 +47,12 @@ const AppContent: React.FC = () => {
     createChat,
     sendMessage,
     selectChat,
+    renameChat,
     deleteChat,
     abortStream,
     summarizeContext,
+    exportChat,
+    isExporting,
   } = useChat();
   const { isListening, transcript, startListening, stopListening } = useVoice();
   const activeChatId = useUIStore((s) => s.activeChatId);
@@ -184,6 +187,8 @@ const AppContent: React.FC = () => {
         onSend={sendMessage}
         onAbort={abortStream}
         onSummarize={summarizeContext}
+        onExport={exportChat}
+        isExporting={isExporting}
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}
@@ -201,6 +206,7 @@ const AppContent: React.FC = () => {
           onNewChat={handleNewChat}
           onSelectChat={handleSelectChat}
           onDeleteChat={handleDeleteRequest}
+          onRenameChat={renameChat}
           onSearch={setSearchQuery}
           onSettings={() => setView('settings')}
           onDashboard={() => setView('dashboard')}
@@ -230,6 +236,7 @@ const AppContent: React.FC = () => {
           error={lockError}
         />
       )}
+      <ToastContainer />
     </ThemeProvider>
   );
 };

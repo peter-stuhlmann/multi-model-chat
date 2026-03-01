@@ -83,6 +83,13 @@ const Toggle = styled.button<{ $active: boolean }>`
   }
 `;
 
+const ToggleHint = styled.p`
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin: ${({ theme }) => `${theme.spacing.xs} 0 0`};
+  line-height: 1.4;
+`;
+
 const StyledSelect = styled.select`
   width: 100%;
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
@@ -174,6 +181,8 @@ export const SettingsView: React.FC = () => {
     setVoiceEnabled,
     microphoneDeviceId,
     setMicrophoneDeviceId,
+    autoTitle,
+    setAutoTitle,
   } = useSettingsStore();
 
   const { budgets, updateBudget } = useTokenStore();
@@ -318,6 +327,23 @@ export const SettingsView: React.FC = () => {
             aria-label={t('settings.threeBackground')}
           />
         </ToggleRow>
+      </SectionCard>
+
+      {/* Auto Title Section */}
+      <SectionCard>
+        <ToggleRow>
+          <ToggleLabel>{t('settings.autoTitle')}</ToggleLabel>
+          <Toggle
+            $active={autoTitle}
+            onClick={() => setAutoTitle(!autoTitle)}
+            role="switch"
+            aria-checked={autoTitle}
+            aria-label={t('settings.autoTitle')}
+          />
+        </ToggleRow>
+        <ToggleHint>
+          {autoTitle ? t('settings.autoTitleOnHint') : t('settings.autoTitleOffHint')}
+        </ToggleHint>
       </SectionCard>
 
       {/* Voice Section */}

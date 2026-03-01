@@ -14,6 +14,7 @@ interface ChatItemProps {
   active?: boolean;
   onClick: (id: string) => void;
   onDelete?: (id: string) => void;
+  onRename?: (id: string, title: string) => void;
 }
 
 interface RippleData {
@@ -111,6 +112,20 @@ const Title = styled.span`
   text-overflow: ellipsis;
   flex: 1;
   min-width: 0;
+`;
+
+const TitleInput = styled.input`
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  color: ${({ theme }) => theme.colors.text};
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.primary};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  padding: 0 4px;
+  flex: 1;
+  min-width: 0;
+  outline: none;
 `;
 
 const Timestamp = styled.span`
@@ -222,12 +237,15 @@ let rippleCounter = 0;
 
 /* ---- Component ---- */
 
-export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClick, onDelete }) => {
+export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClick, onDelete, onRename }) => {
   const { t } = useTranslation();
   const wrapperRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [ripples, setRipples] = useState<RippleData[]>([]);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editValue, setEditValue] = useState(chat.title);
 
   // Close context menu on any outside interaction (like a native menu)
   useEffect(() => {
@@ -310,6 +328,28 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
     setRipples((prev) => prev.filter((r) => r.key !== key));
   }, []);
 
+  const startEditing = useCallback(() => {
+    setEditValue(chat.title);
+    setEditing(true);
+    setCtxMenu(null);
+    requestAnimationFrame(() => inputRef.current?.select());
+  }, [chat.title]);
+
+  const commitRename = useCallback(() => {
+    const trimmed = editValue.trim();
+    setEditing(false);
+    if (trimmed && trimmed !== chat.title) {
+      onRename?.(chat.id, trimmed);
+    }
+  }, [editValue, chat.id, chat.title, onRename]);
+
+  const handleDoubleClick = useCallback((e: React.MouseEvent) => {
+    if (!onRename) return;
+    e.preventDefault();
+    e.stopPropagation();
+    startEditing();
+  }, [onRename, startEditing]);
+
   const handleDeleteFromMenu = useCallback(() => {
     setCtxMenu(null);
     onDelete?.(chat.id);
@@ -320,7 +360,8 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
       <ItemWrapper
         ref={wrapperRef}
         $active={active}
-        onClick={handleClick}
+        onClick={editing ? undefined : handleClick}
+        onDoubleClick={handleDoubleClick}
         onContextMenu={handleContextMenu}
         type="button"
       >
@@ -337,7 +378,21 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
           />
         ))}
         <TopRow>
-          <Title>{chat.title}</Title>
+          {editing ? (
+            <TitleInput
+              ref={inputRef}
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitRename();
+                if (e.key === 'Escape') setEditing(false);
+              }}
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <Title>{chat.title}</Title>
+          )}
           {onDelete && (
             <DeleteButton
               data-delete-btn
@@ -360,6 +415,20 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
 
       {ctxMenu && createPortal(
         <ContextMenu ref={menuRef} $top={ctxMenu.y} $left={ctxMenu.x} role="menu">
+          {onRename && (
+            <MenuItem
+              role="menuitem"
+              onClick={startEditing}
+            >
+              <MenuIcon>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </MenuIcon>
+              {t('chat.renameChat')}
+            </MenuItem>
+          )}
           {onDelete && (
             <MenuItem
               role="menuitem"

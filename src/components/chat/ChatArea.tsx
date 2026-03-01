@@ -7,6 +7,7 @@ import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
 import { ModelSelector } from './ModelSelector';
 import { ContextBar } from './ContextBar';
+import { ExportButton } from './ExportButton';
 import { useUIStore } from '@/stores/uiStore';
 import type { MessageAttachment } from '@/stores/chatStore';
 
@@ -29,6 +30,8 @@ interface ChatAreaProps {
   onSend: (content: string, files?: File[]) => void;
   onAbort?: () => void;
   onSummarize?: () => void;
+  onExport?: (format: 'pdf' | 'csv' | 'json' | 'txt') => void;
+  isExporting?: boolean;
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
@@ -102,6 +105,12 @@ const LoadingDot = styled.span<{ $delay: number }>`
   animation-delay: ${({ $delay }) => $delay}s;
 `;
 
+const HeaderRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
 const INITIAL_VISIBLE = 30;
 const LOAD_MORE_BATCH = 30;
 
@@ -112,6 +121,8 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onSend,
   onAbort,
   onSummarize,
+  onExport,
+  isExporting = false,
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
@@ -275,7 +286,12 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   return (
     <Container>
-      <ModelSelector />
+      <HeaderRow>
+        <ModelSelector />
+        {hasMessages && onExport && (
+          <ExportButton onExport={onExport} disabled={isLoading} isExporting={isExporting} />
+        )}
+      </HeaderRow>
       {onSummarize && (
         <ContextBar
           messages={messages}

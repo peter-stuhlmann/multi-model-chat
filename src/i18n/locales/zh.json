@@ -42,7 +42,15 @@
     "contextUsage": "上下文",
     "summarizeContext": "总结",
     "summarizing": "正在总结...",
-    "contextSummarized": "我已记住我们对话的要点，并总结如下："
+    "contextSummarized": "我已记住我们对话的要点，并总结如下：",
+    "exportChat": "导出聊天",
+    "exportPDF": "PDF 文档",
+    "exportCSV": "CSV 表格",
+    "exportJSON": "JSON 数据",
+    "exportTXT": "文本文件",
+    "renameChat": "重命名",
+    "exportSuccess": "聊天导出成功",
+    "exportError": "导出失败"
   },
   "currency": {
     "title": "货币",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "密钥无效",
     "healthKeyMissing": "无密钥",
     "healthLatency": "{{ms}}ms",
-    "healthCheckUrl": "健康检查URL（可选）"
+    "healthCheckUrl": "健康检查URL（可选）",
+    "autoTitle": "自动生成标题",
+    "autoTitleOnHint": "聊天标题将自动从第一条消息的前50个字符创建。您可以随时在侧边栏双击修改标题。",
+    "autoTitleOffHint": "聊天不会自动获得标题，显示为「新聊天」。您可以在侧边栏双击手动设置标题。"
   },
   "dashboard": {
     "title": "令牌使用量",

@@ -42,7 +42,15 @@
     "contextUsage": "Bağlam",
     "summarizeContext": "Özetle",
     "summarizing": "Özetleniyor...",
-    "contextSummarized": "Konuşmamızın önemli noktalarını not aldım ve şu şekilde özetledim:"
+    "contextSummarized": "Konuşmamızın önemli noktalarını not aldım ve şu şekilde özetledim:",
+    "exportChat": "Sohbeti dışa aktar",
+    "exportPDF": "PDF Belgesi",
+    "exportCSV": "CSV Tablosu",
+    "exportJSON": "JSON Verisi",
+    "exportTXT": "Metin Dosyası",
+    "renameChat": "Yeniden adlandır",
+    "exportSuccess": "Sohbet başarıyla dışa aktarıldı",
+    "exportError": "Dışa aktarma başarısız"
   },
   "currency": {
     "title": "Para Birimi",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "Anahtar geçersiz",
     "healthKeyMissing": "Anahtar yok",
     "healthLatency": "{{ms}}ms",
-    "healthCheckUrl": "Sağlık kontrolü URL'si (isteğe bağlı)"
+    "healthCheckUrl": "Sağlık kontrolü URL'si (isteğe bağlı)",
+    "autoTitle": "Otomatik başlık oluşturma",
+    "autoTitleOnHint": "Sohbet başlıkları ilk mesajın ilk 50 karakterinden otomatik olarak oluşturulur. Başlığı kenar çubuğunda çift tıklayarak istediğiniz zaman değiştirebilirsiniz.",
+    "autoTitleOffHint": "Sohbetler otomatik başlık almaz ve \"Yeni Sohbet\" olarak görünür. Kenar çubuğunda çift tıklayarak başlık belirleyebilirsiniz."
   },
   "dashboard": {
     "title": "Token Kullanımı",

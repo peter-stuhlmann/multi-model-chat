@@ -42,7 +42,15 @@
     "contextUsage": "הקשר",
     "summarizeContext": "סכם",
     "summarizing": "מסכם...",
-    "contextSummarized": "שמרתי את הנקודות המרכזיות של השיחה שלנו וסיכמתי אותן כך:"
+    "contextSummarized": "שמרתי את הנקודות המרכזיות של השיחה שלנו וסיכמתי אותן כך:",
+    "exportChat": "ייצוא צ'אט",
+    "exportPDF": "מסמך PDF",
+    "exportCSV": "גיליון CSV",
+    "exportJSON": "נתוני JSON",
+    "exportTXT": "קובץ טקסט",
+    "renameChat": "שנה שם",
+    "exportSuccess": "השיחה יוצאה בהצלחה",
+    "exportError": "הייצוא נכשל"
   },
   "currency": {
     "title": "מטבע",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "מפתח לא תקין",
     "healthKeyMissing": "אין מפתח",
     "healthLatency": "{{ms}}מ\"ש",
-    "healthCheckUrl": "כתובת בדיקת תקינות (אופציונלי)"
+    "healthCheckUrl": "כתובת בדיקת תקינות (אופציונלי)",
+    "autoTitle": "יצירת כותרות אוטומטית",
+    "autoTitleOnHint": "כותרות הצ'אט נוצרות אוטומטית מ-50 התווים הראשונים של ההודעה הראשונה. ניתן לשנות את הכותרת בכל עת בלחיצה כפולה בסרגל הצד.",
+    "autoTitleOffHint": "צ'אטים לא יקבלו כותרת אוטומטית ויופיעו כ\"צ'אט חדש\". ניתן להגדיר כותרת בלחיצה כפולה בסרגל הצד."
   },
   "dashboard": {
     "title": "שימוש בטוקנים",

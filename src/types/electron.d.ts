@@ -8,6 +8,19 @@ export interface ElectronAPI {
   chatDelete: (id: string) => Promise<void>;
   chatUpdateTitle: (id: string, title: string) => Promise<void>;
   chatSearch: (query: string) => Promise<SearchResult[]>;
+  chatExport: (request: {
+    chat: { id: string; title: string | null };
+    messages: Array<{
+      role: 'user' | 'assistant' | 'system';
+      content: string;
+      createdAt: number;
+      modelId?: string;
+      tokensInput: number;
+      tokensOutput: number;
+      cost: number;
+    }>;
+    format: 'pdf' | 'csv' | 'json' | 'txt';
+  }) => Promise<{ success: boolean; filePath?: string; canceled?: boolean }>;
 
   // Messages
   messageSend: (chatId: string, content: string, attachmentPaths?: string[]) => Promise<void>;

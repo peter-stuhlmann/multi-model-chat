@@ -42,7 +42,15 @@
     "contextUsage": "Contexte",
     "summarizeContext": "Résumer",
     "summarizing": "Résumé en cours...",
-    "contextSummarized": "J'ai retenu les points clés de notre conversation et les ai résumés comme suit :"
+    "contextSummarized": "J'ai retenu les points clés de notre conversation et les ai résumés comme suit :",
+    "exportChat": "Exporter le chat",
+    "exportPDF": "Document PDF",
+    "exportCSV": "Tableau CSV",
+    "exportJSON": "Données JSON",
+    "exportTXT": "Fichier texte",
+    "renameChat": "Renommer",
+    "exportSuccess": "Chat exporté avec succès",
+    "exportError": "Échec de l'exportation"
   },
   "currency": {
     "title": "Devise",
@@ -100,7 +108,10 @@
     "healthKeyInvalid": "Clé invalide",
     "healthKeyMissing": "Pas de clé",
     "healthLatency": "{{ms}}ms",
-    "healthCheckUrl": "URL de vérification (optionnel)"
+    "healthCheckUrl": "URL de vérification (optionnel)",
+    "autoTitle": "Génération automatique des titres",
+    "autoTitleOnHint": "Les titres de chat sont créés automatiquement à partir des 50 premiers caractères du premier message. Vous pouvez modifier le titre à tout moment en double-cliquant dans la barre latérale.",
+    "autoTitleOffHint": "Les chats n'auront pas de titre automatique et apparaîtront comme « Nouveau chat ». Vous pouvez définir un titre en double-cliquant dans la barre latérale."
   },
   "dashboard": {
     "title": "Utilisation des jetons",

@@ -25,6 +25,7 @@ interface SettingsState {
   activeModelId: string;
   activeContextWindow: number | null;
   currency: Currency;
+  autoTitle: boolean;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
   setLockScreen: (settings: Partial<LockScreenSettings>) => void;
@@ -34,6 +35,7 @@ interface SettingsState {
   setActiveProvider: (providerId: string, modelId: string) => void;
   setActiveContextWindow: (cw: number | null) => void;
   setCurrency: (currency: Currency) => void;
+  setAutoTitle: (autoTitle: boolean) => void;
   reset: () => void;
 }
 
@@ -54,6 +56,7 @@ const defaultState = {
   activeModelId: 'gpt-4o',
   activeContextWindow: null as number | null,
   currency: 'USD' as Currency,
+  autoTitle: false,
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -72,6 +75,7 @@ export const useSettingsStore = create<SettingsState>()(
       setActiveProvider: (activeProviderId, activeModelId) => set({ activeProviderId, activeModelId }),
       setActiveContextWindow: (activeContextWindow) => set({ activeContextWindow }),
       setCurrency: (currency) => set({ currency }),
+      setAutoTitle: (autoTitle) => set({ autoTitle }),
       reset: () => set(defaultState),
     }),
     {

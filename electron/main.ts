@@ -6,6 +6,7 @@ import { registerProviderHandlers } from './ipc/providerHandlers';
 import { registerAuthHandlers } from './ipc/authHandlers';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
 import { registerTokenHandlers } from './ipc/tokenHandlers';
+import { registerExportHandlers } from './ipc/exportHandlers';
 import { IPC_CHANNELS } from './ipc/channels';
 import { ProviderRegistry } from './providers/registry';
 import { KeyVault } from './keyVault';
@@ -34,6 +35,7 @@ async function createWindow() {
   registerAuthHandlers(db);
   registerSettingsHandlers(db);
   registerTokenHandlers(db);
+  registerExportHandlers();
 
   updateSplashProgress(80, 'Einstellungen laden...');
 

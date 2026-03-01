@@ -47,7 +47,7 @@ export const ModelSelector: React.FC = () => {
         // Fallback for dev/test mode
         setProviders([
           {
-            id: 'openai', name: 'OpenAI', hasKey: false,
+            id: 'openai', name: 'OpenAI', hasKey: true,
             models: [
               { modelId: 'gpt-4o', name: 'GPT-4o' },
               { modelId: 'gpt-4-turbo', name: 'GPT-4 Turbo' },
@@ -55,7 +55,7 @@ export const ModelSelector: React.FC = () => {
             ],
           },
           {
-            id: 'anthropic', name: 'Anthropic', hasKey: false,
+            id: 'anthropic', name: 'Anthropic', hasKey: true,
             models: [
               { modelId: 'claude-opus-4-6', name: 'Claude Opus 4.6' },
               { modelId: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' },
@@ -63,7 +63,7 @@ export const ModelSelector: React.FC = () => {
             ],
           },
           {
-            id: 'google', name: 'Google', hasKey: false,
+            id: 'google', name: 'Google', hasKey: true,
             models: [
               { modelId: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash' },
               { modelId: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
@@ -121,18 +121,20 @@ export const ModelSelector: React.FC = () => {
   const activeProviderData = providers.find((p) => p.id === activeProviderId);
   const needsKey = activeProviderData && !activeProviderData.hasKey;
 
-  // Build groups for GlassSelect with health status dots
-  const groups: GlassSelectGroup[] = providers.map((provider) => {
-    const providerHealth = healthStates[provider.id]?.status ?? 'idle';
-    return {
-      label: `${provider.name}${provider.hasKey ? '' : ` (${t('settings.apiKeyNotSet')})`}`,
-      options: provider.models.map((model) => ({
-        value: `${provider.id}:${model.modelId}`,
-        label: model.name,
-        icon: <StatusDot $status={providerHealth} />,
-      })),
-    };
-  });
+  // Build groups for GlassSelect — only show providers with an API key
+  const groups: GlassSelectGroup[] = providers
+    .filter((provider) => provider.hasKey)
+    .map((provider) => {
+      const providerHealth = healthStates[provider.id]?.status ?? 'idle';
+      return {
+        label: provider.name,
+        options: provider.models.map((model) => ({
+          value: `${provider.id}:${model.modelId}`,
+          label: model.name,
+          icon: <StatusDot $status={providerHealth} />,
+        })),
+      };
+    });
 
   return (
     <SelectorRow>
