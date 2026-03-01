@@ -197,7 +197,14 @@
     "license": "Licentie",
     "changelog": "Changelog",
     "viewOnGithub": "Bekijk op GitHub",
-    "donateHint": "Bevalt de app? Steun de ontwikkeling!"
+    "donateHint": "Bevalt de app? Steun de ontwikkeling!",
+    "changelog010_initial": "Eerste uitgave",
+    "changelog010_chat": "Multi-provider AI-chat (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Chatexport (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Token-gebruik dashboard met grafieken",
+    "changelog010_lock": "Vergrendelscherm met PIN/wachtwoord",
+    "changelog010_i18n": "Meertalig (11 talen)",
+    "changelog010_theme": "Glass UI-thema (licht/donker)"
   },
   "a11y": {
     "toggleSidebar": "Zijbalk in-/uitschakelen",

@@ -200,7 +200,14 @@
     "license": "License",
     "changelog": "Changelog",
     "viewOnGithub": "View on GitHub",
-    "donateHint": "Enjoying the app? Support its development!"
+    "donateHint": "Enjoying the app? Support its development!",
+    "changelog010_initial": "Initial release",
+    "changelog010_chat": "Multi-provider AI chat (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Chat export (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Token usage dashboard with charts",
+    "changelog010_lock": "Lock screen with PIN/password",
+    "changelog010_i18n": "i18n support (11 languages)",
+    "changelog010_theme": "Glass UI theme (light/dark)"
   },
   "a11y": {
     "toggleSidebar": "Toggle Sidebar",

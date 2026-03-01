@@ -198,7 +198,14 @@
     "license": "רישיון",
     "changelog": "יומן שינויים",
     "viewOnGithub": "צפה ב-GitHub",
-    "donateHint": "אוהבים את האפליקציה? תמכו בפיתוח!"
+    "donateHint": "אוהבים את האפליקציה? תמכו בפיתוח!",
+    "changelog010_initial": "גרסה ראשונה",
+    "changelog010_chat": "צ'אט AI מרובה ספקים (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "ייצוא שיחה (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "לוח בקרת שימוש בטוקנים עם גרפים",
+    "changelog010_lock": "מסך נעילה עם PIN/סיסמה",
+    "changelog010_i18n": "תמיכה רב-לשונית (11 שפות)",
+    "changelog010_theme": "ערכת נושא Glass UI (בהיר/כהה)"
   },
   "a11y": {
     "toggleSidebar": "הצג/הסתר סרגל צד",

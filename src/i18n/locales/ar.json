@@ -198,7 +198,14 @@
     "license": "الترخيص",
     "changelog": "سجل التغييرات",
     "viewOnGithub": "عرض على GitHub",
-    "donateHint": "أعجبك التطبيق؟ ادعم تطويره!"
+    "donateHint": "أعجبك التطبيق؟ ادعم تطويره!",
+    "changelog010_initial": "الإصدار الأول",
+    "changelog010_chat": "دردشة ذكاء اصطناعي متعددة المزودين (OpenAI، Anthropic، Google، Groq)",
+    "changelog010_export": "تصدير المحادثة (PDF، CSV، JSON، TXT)",
+    "changelog010_dashboard": "لوحة استخدام الرموز مع رسوم بيانية",
+    "changelog010_lock": "شاشة قفل برمز PIN/كلمة مرور",
+    "changelog010_i18n": "دعم متعدد اللغات (11 لغة)",
+    "changelog010_theme": "سمة Glass UI (فاتح/داكن)"
   },
   "a11y": {
     "toggleSidebar": "تبديل الشريط الجانبي",

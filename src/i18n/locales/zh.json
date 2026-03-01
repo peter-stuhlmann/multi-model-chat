@@ -198,7 +198,14 @@
     "license": "许可证",
     "changelog": "更新日志",
     "viewOnGithub": "在 GitHub 上查看",
-    "donateHint": "喜欢这个应用？支持开发！"
+    "donateHint": "喜欢这个应用？支持开发！",
+    "changelog010_initial": "首次发布",
+    "changelog010_chat": "多供应商 AI 聊天（OpenAI、Anthropic、Google、Groq）",
+    "changelog010_export": "聊天导出（PDF、CSV、JSON、TXT）",
+    "changelog010_dashboard": "令牌使用仪表盘及图表",
+    "changelog010_lock": "PIN/密码锁屏",
+    "changelog010_i18n": "多语言支持（11 种语言）",
+    "changelog010_theme": "Glass UI 主题（浅色/深色）"
   },
   "a11y": {
     "toggleSidebar": "切换侧边栏",

@@ -197,7 +197,14 @@
     "license": "Lisans",
     "changelog": "Değişiklik Günlüğü",
     "viewOnGithub": "GitHub'da görüntüle",
-    "donateHint": "Uygulamayı beğendiniz mi? Geliştirilmesini destekleyin!"
+    "donateHint": "Uygulamayı beğendiniz mi? Geliştirilmesini destekleyin!",
+    "changelog010_initial": "İlk sürüm",
+    "changelog010_chat": "Çoklu sağlayıcı AI sohbet (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Sohbet dışa aktarma (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Token kullanım paneli ve grafikler",
+    "changelog010_lock": "PIN/şifre ile kilit ekranı",
+    "changelog010_i18n": "Çoklu dil desteği (11 dil)",
+    "changelog010_theme": "Glass UI teması (açık/koyu)"
   },
   "a11y": {
     "toggleSidebar": "Kenar Çubuğunu Aç/Kapat",

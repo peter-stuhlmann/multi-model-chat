@@ -201,7 +201,14 @@
     "license": "Lizenz",
     "changelog": "Changelog",
     "viewOnGithub": "Auf GitHub ansehen",
-    "donateHint": "Dir gefällt die App? Unterstütze die Entwicklung!"
+    "donateHint": "Dir gefällt die App? Unterstütze die Entwicklung!",
+    "changelog010_initial": "Erstveröffentlichung",
+    "changelog010_chat": "Multi-Anbieter KI-Chat (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Chat-Export (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Token-Nutzung Dashboard mit Diagrammen",
+    "changelog010_lock": "Sperrbildschirm mit PIN/Passwort",
+    "changelog010_i18n": "Mehrsprachigkeit (11 Sprachen)",
+    "changelog010_theme": "Glass-UI-Design (hell/dunkel)"
   },
   "a11y": {
     "toggleSidebar": "Seitenleiste umschalten",

@@ -14,21 +14,21 @@ const LICENSE = 'MIT';
 interface ChangelogEntry {
   version: string;
   date: string;
-  changes: string[];
+  changeKeys: string[];
 }
 
 const changelog: ChangelogEntry[] = [
   {
     version: '0.1.0',
     date: '2025-03-01',
-    changes: [
-      'Initial release',
-      'Multi-provider AI chat (OpenAI, Anthropic, Google, Groq)',
-      'Chat export (PDF, CSV, JSON, TXT)',
-      'Token usage dashboard with charts',
-      'Lock screen with PIN/password',
-      'i18n support (11 languages)',
-      'Glass UI theme (light/dark)',
+    changeKeys: [
+      'about.changelog010_initial',
+      'about.changelog010_chat',
+      'about.changelog010_export',
+      'about.changelog010_dashboard',
+      'about.changelog010_lock',
+      'about.changelog010_i18n',
+      'about.changelog010_theme',
     ],
   },
 ];
@@ -345,8 +345,8 @@ export const AboutView: React.FC = () => {
                 <EntryDate>{entry.date}</EntryDate>
               </EntryHeader>
               <ChangeList>
-                {entry.changes.map((change, i) => (
-                  <ChangeItem key={i}>{change}</ChangeItem>
+                {entry.changeKeys.map((key, i) => (
+                  <ChangeItem key={i}>{t(key)}</ChangeItem>
                 ))}
               </ChangeList>
             </TimelineItem>

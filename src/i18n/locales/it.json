@@ -197,7 +197,14 @@
     "license": "Licenza",
     "changelog": "Changelog",
     "viewOnGithub": "Vedi su GitHub",
-    "donateHint": "Ti piace l'app? Sostieni lo sviluppo!"
+    "donateHint": "Ti piace l'app? Sostieni lo sviluppo!",
+    "changelog010_initial": "Versione iniziale",
+    "changelog010_chat": "Chat IA multi-provider (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Esportazione chat (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Dashboard utilizzo token con grafici",
+    "changelog010_lock": "Schermata di blocco con PIN/password",
+    "changelog010_i18n": "Supporto multilingue (11 lingue)",
+    "changelog010_theme": "Tema Glass UI (chiaro/scuro)"
   },
   "a11y": {
     "toggleSidebar": "Mostra/nascondi barra laterale",

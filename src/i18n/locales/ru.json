@@ -198,7 +198,14 @@
     "license": "Лицензия",
     "changelog": "Журнал изменений",
     "viewOnGithub": "Смотреть на GitHub",
-    "donateHint": "Нравится приложение? Поддержите разработку!"
+    "donateHint": "Нравится приложение? Поддержите разработку!",
+    "changelog010_initial": "Первый выпуск",
+    "changelog010_chat": "Мультипровайдерный ИИ-чат (OpenAI, Anthropic, Google, Groq)",
+    "changelog010_export": "Экспорт чата (PDF, CSV, JSON, TXT)",
+    "changelog010_dashboard": "Панель использования токенов с графиками",
+    "changelog010_lock": "Экран блокировки с PIN/паролем",
+    "changelog010_i18n": "Поддержка 11 языков",
+    "changelog010_theme": "Glass UI тема (светлая/тёмная)"
   },
   "a11y": {
     "toggleSidebar": "Переключить боковую панель",
