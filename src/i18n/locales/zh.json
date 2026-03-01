@@ -37,7 +37,21 @@
     "searchResults": "找到 {{count}} 个结果",
     "noSearchResults": "未找到结果",
     "searchResultsLabel": "搜索结果",
-    "costTooltip": "{{count}} 条此类消息花费 1 美分"
+    "costTooltipMinor": "{{count}} 条此类消息花费 1 {{unit}}",
+    "costTooltipMajor": "{{count}} 条此类消息花费 1 {{unit}}",
+    "contextUsage": "上下文",
+    "summarizeContext": "总结",
+    "summarizing": "正在总结...",
+    "contextSummarized": "[上下文已被总结以节省空间]"
+  },
+  "currency": {
+    "title": "货币",
+    "centUSD": "美分",
+    "dollarUSD": "美元",
+    "centEUR": "欧分",
+    "dollarEUR": "欧元",
+    "centGBP": "便士",
+    "dollarGBP": "英镑"
   },
   "sidebar": {
     "chats": "对话",
@@ -120,7 +134,11 @@
     "setPassword": "设置密码",
     "confirmPin": "确认 PIN码",
     "confirmPassword": "确认密码",
-    "mismatch": "输入不一致"
+    "mismatch": "输入不一致",
+    "masterPassword": "主密码",
+    "masterPasswordInfo": "请妥善保管此密码。它仅显示一次，可在忘记PIN或密码时使用。",
+    "masterPasswordCopied": "已复制！",
+    "masterPasswordUnderstood": "我知道了"
   },
   "splash": {
     "initDatabase": "正在初始化数据库...",

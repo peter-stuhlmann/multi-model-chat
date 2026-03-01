@@ -9,6 +9,7 @@ import { useVoice } from '@/hooks/useVoice';
 import { useUIStore } from '@/stores/uiStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { isRTL } from '@/i18n';
+import { verifyCredential } from '@/utils/crypto';
 import i18n from '@/i18n';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Sidebar } from '@/components/sidebar/Sidebar';
@@ -47,6 +48,7 @@ const AppContent: React.FC = () => {
     selectChat,
     deleteChat,
     abortStream,
+    summarizeContext,
   } = useChat();
   const { isListening, transcript, startListening, stopListening } = useVoice();
   const activeChatId = useUIStore((s) => s.activeChatId);
@@ -60,14 +62,31 @@ const AppContent: React.FC = () => {
   const [lockError, setLockError] = React.useState<string | undefined>();
   const [deleteChatId, setDeleteChatId] = useState<string | null>(null);
 
-  const handleUnlock = (credential: string) => {
-    // In real app, would verify via IPC: window.electronAPI.verifyAuth(credential)
-    // For now, any non-empty credential unlocks
-    if (credential.length > 0) {
+  const handleUnlock = async (credential: string) => {
+    if (!credential.length) {
+      setLockError(t('lock.wrongCredential'));
+      return;
+    }
+
+    const { credentialHash, masterPasswordHash } = lockScreen;
+
+    // If no hashes stored yet (legacy/first-time), accept any non-empty credential
+    if (!credentialHash) {
+      useUIStore.getState().setLocked(false);
+      setLockError(undefined);
+      return;
+    }
+
+    const [matchCredential, matchMaster] = await Promise.all([
+      verifyCredential(credential, credentialHash),
+      masterPasswordHash ? verifyCredential(credential, masterPasswordHash) : Promise.resolve(false),
+    ]);
+
+    if (matchCredential || matchMaster) {
       useUIStore.getState().setLocked(false);
       setLockError(undefined);
     } else {
-      setLockError('Invalid credential');
+      setLockError(t('lock.wrongCredential'));
     }
   };
 
@@ -147,6 +166,7 @@ const AppContent: React.FC = () => {
         streamingContent={streamingContent}
         onSend={sendMessage}
         onAbort={abortStream}
+        onSummarize={summarizeContext}
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}

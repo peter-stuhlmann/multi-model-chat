@@ -37,7 +37,21 @@
     "searchResults": "{{count}} resultado(s) encontrado(s)",
     "noSearchResults": "No se encontraron resultados",
     "searchResultsLabel": "Resultados de búsqueda",
-    "costTooltip": "{{count}} mensajes así cuestan 1 centavo de dólar"
+    "costTooltipMinor": "{{count}} mensajes así cuestan 1 {{unit}}",
+    "costTooltipMajor": "{{count}} mensajes así cuestan 1 {{unit}}",
+    "contextUsage": "Contexto",
+    "summarizeContext": "Resumir",
+    "summarizing": "Resumiendo...",
+    "contextSummarized": "[El contexto fue resumido para ahorrar espacio]"
+  },
+  "currency": {
+    "title": "Moneda",
+    "centUSD": "centavo de dólar",
+    "dollarUSD": "dólar",
+    "centEUR": "céntimo de euro",
+    "dollarEUR": "euro",
+    "centGBP": "penique",
+    "dollarGBP": "libra"
   },
   "sidebar": {
     "chats": "Chats",
@@ -119,7 +133,11 @@
     "setPassword": "Establecer contraseña",
     "confirmPin": "Confirmar PIN",
     "confirmPassword": "Confirmar contraseña",
-    "mismatch": "Las entradas no coinciden"
+    "mismatch": "Las entradas no coinciden",
+    "masterPassword": "Contraseña maestra",
+    "masterPasswordInfo": "Guarde esta contraseña de forma segura. Solo se mostrará una vez y puede usarse si olvida su PIN o contraseña.",
+    "masterPasswordCopied": "¡Copiado!",
+    "masterPasswordUnderstood": "Entendido"
   },
   "splash": {
     "initDatabase": "Inicializando base de datos...",

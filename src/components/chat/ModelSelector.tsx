@@ -65,6 +65,7 @@ export const ModelSelector: React.FC = () => {
   const activeProviderId = useSettingsStore((s) => s.activeProviderId);
   const activeModelId = useSettingsStore((s) => s.activeModelId);
   const setActiveProvider = useSettingsStore((s) => s.setActiveProvider);
+  const setActiveContextWindow = useSettingsStore((s) => s.setActiveContextWindow);
 
   const [providers, setProviders] = useState<ProviderGroup[]>([]);
 
@@ -119,18 +120,27 @@ export const ModelSelector: React.FC = () => {
         }
 
         setProviders(groups);
+
+        // Set context window for the currently active model
+        const { activeProviderId: pid, activeModelId: mid } = useSettingsStore.getState();
+        const activeGroup = groups.find((g) => g.id === pid);
+        const activeModel = activeGroup?.models.find((m) => m.modelId === mid);
+        setActiveContextWindow(activeModel?.contextWindow ?? null);
       } catch {
         // Silent fail
       }
     }
 
     loadProviders();
-  }, []);
+  }, [setActiveContextWindow]);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const [providerId, modelId] = e.target.value.split(':');
     if (providerId && modelId) {
       setActiveProvider(providerId, modelId);
+      const group = providers.find((p) => p.id === providerId);
+      const model = group?.models.find((m) => m.modelId === modelId);
+      setActiveContextWindow(model?.contextWindow ?? null);
     }
   };
 

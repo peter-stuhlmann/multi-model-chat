@@ -5,6 +5,7 @@ export interface TokenUsageEntry {
   providerId: string;
   modelId: string;
   date: string;
+  timestamp?: number;
   tokensInput: number;
   tokensOutput: number;
   cost: number;

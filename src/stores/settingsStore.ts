@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { Currency } from '@/utils/currency';
 
 export type Language = 'de' | 'en' | 'fr' | 'nl' | 'it' | 'es' | 'tr' | 'zh' | 'ru' | 'ar' | 'he';
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -9,6 +10,8 @@ interface LockScreenSettings {
   enabled: boolean;
   method: AuthMethod;
   autoLockMinutes: number;
+  credentialHash: string | null;
+  masterPasswordHash: string | null;
 }
 
 interface SettingsState {
@@ -20,6 +23,8 @@ interface SettingsState {
   microphoneDeviceId: string;
   activeProviderId: string;
   activeModelId: string;
+  activeContextWindow: number | null;
+  currency: Currency;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
   setLockScreen: (settings: Partial<LockScreenSettings>) => void;
@@ -27,6 +32,8 @@ interface SettingsState {
   setVoiceEnabled: (enabled: boolean) => void;
   setMicrophoneDeviceId: (deviceId: string) => void;
   setActiveProvider: (providerId: string, modelId: string) => void;
+  setActiveContextWindow: (cw: number | null) => void;
+  setCurrency: (currency: Currency) => void;
   reset: () => void;
 }
 
@@ -37,12 +44,16 @@ const defaultState = {
     enabled: false,
     method: 'pin' as AuthMethod,
     autoLockMinutes: 5,
+    credentialHash: null as string | null,
+    masterPasswordHash: null as string | null,
   },
   threeBackground: true,
   voiceEnabled: true,
   microphoneDeviceId: '',
   activeProviderId: 'openai',
   activeModelId: 'gpt-4o',
+  activeContextWindow: null as number | null,
+  currency: 'USD' as Currency,
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -59,10 +70,17 @@ export const useSettingsStore = create<SettingsState>()(
       setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled }),
       setMicrophoneDeviceId: (microphoneDeviceId) => set({ microphoneDeviceId }),
       setActiveProvider: (activeProviderId, activeModelId) => set({ activeProviderId, activeModelId }),
+      setActiveContextWindow: (activeContextWindow) => set({ activeContextWindow }),
+      setCurrency: (currency) => set({ currency }),
       reset: () => set(defaultState),
     }),
     {
       name: 'settings-store',
+      partialize: (state) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { activeContextWindow, ...rest } = state;
+        return rest;
+      },
     }
   )
 );

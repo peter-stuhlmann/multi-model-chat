@@ -12,7 +12,24 @@ export class AnthropicProvider extends BaseProvider {
     const systemMessage = messages.find((m) => m.role === 'system');
     const nonSystemMessages = messages
       .filter((m) => m.role !== 'system')
-      .map((m) => ({ role: m.role, content: m.content }));
+      .map((m) => {
+        if (m.attachments?.length) {
+          // Use content array format for messages with images (Anthropic vision)
+          const content: unknown[] = m.attachments.map((a) => {
+            // Strip "data:<mime>;base64," prefix to get raw base64
+            const base64 = a.dataUrl.replace(/^data:[^;]+;base64,/, '');
+            return {
+              type: 'image',
+              source: { type: 'base64', media_type: a.mimeType, data: base64 },
+            };
+          });
+          if (m.content) {
+            content.push({ type: 'text', text: m.content });
+          }
+          return { role: m.role, content };
+        }
+        return { role: m.role, content: m.content };
+      });
 
     const body: Record<string, unknown> = {
       model: modelId,

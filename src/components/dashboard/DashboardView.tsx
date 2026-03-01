@@ -10,6 +10,8 @@ import { CostTable, CostTableRow } from './CostTable';
 import { DateRangePicker, DateRange } from './DateRangePicker';
 import { ModelPieChart } from './ModelPieChart';
 import { generateDemoData } from './demoData';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency } from '@/utils/currency';
 
 const Container = styled.div`
   max-width: 700px;
@@ -144,6 +146,7 @@ function monthAgoStr(): string {
 
 export const DashboardView: React.FC = () => {
   const { t } = useTranslation();
+  const currency = useSettingsStore((s) => s.currency);
   const [period, setPeriod] = useState<Period>('month');
   const [chartMetric, setChartMetric] = useState<'tokens' | 'cost'>('tokens');
   const [customRange, setCustomRange] = useState<DateRange>({
@@ -198,7 +201,9 @@ export const DashboardView: React.FC = () => {
     totalInput,
     totalOutput,
     chartData,
+    granularity,
     budgets,
+    byProvider,
     byModel,
   } = useTokens(period, customRangeMemo);
 
@@ -311,7 +316,7 @@ export const DashboardView: React.FC = () => {
           <StatLabel>{t('dashboard.totalTokens')}</StatLabel>
         </StatCard>
         <StatCard>
-          <StatValue>${totalCost.toFixed(2)}</StatValue>
+          <StatValue>{formatCurrency(totalCost, currency)}</StatValue>
           <StatLabel>{t('dashboard.totalCost')}</StatLabel>
         </StatCard>
         <StatCard>
@@ -345,7 +350,7 @@ export const DashboardView: React.FC = () => {
             </GlassButton>
           </ChartControls>
         </div>
-        <UsageChart data={chartData} metric={chartMetric} />
+        <UsageChart data={chartData} metric={chartMetric} granularity={granularity} />
       </SectionCard>
 
       {/* Model Usage Pie Chart */}
@@ -384,7 +389,7 @@ export const DashboardView: React.FC = () => {
                 key={budget.providerId}
                 providerName={budget.providerId}
                 limit={budget.monthlyLimit}
-                used={budget.currentUsage}
+                used={byProvider.get(budget.providerId)?.cost ?? 0}
                 warningAt={budget.warningThreshold}
               />
             ))}

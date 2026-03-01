@@ -37,7 +37,21 @@
     "searchResults": "تم العثور على {{count}} نتيجة/نتائج",
     "noSearchResults": "لم يتم العثور على نتائج",
     "searchResultsLabel": "نتائج البحث",
-    "costTooltip": "{{count}} رسالة مثل هذه تكلف 1 سنت أمريكي"
+    "costTooltipMinor": "{{count}} رسالة مثل هذه تكلف 1 {{unit}}",
+    "costTooltipMajor": "{{count}} رسالة مثل هذه تكلف 1 {{unit}}",
+    "contextUsage": "السياق",
+    "summarizeContext": "تلخيص",
+    "summarizing": "جارٍ التلخيص...",
+    "contextSummarized": "[تم تلخيص السياق لتوفير المساحة]"
+  },
+  "currency": {
+    "title": "العملة",
+    "centUSD": "سنت أمريكي",
+    "dollarUSD": "دولار أمريكي",
+    "centEUR": "سنت يورو",
+    "dollarEUR": "يورو",
+    "centGBP": "بنس",
+    "dollarGBP": "جنيه إسترليني"
   },
   "sidebar": {
     "chats": "المحادثات",
@@ -120,7 +134,11 @@
     "setPassword": "تعيين كلمة المرور",
     "confirmPin": "تأكيد رمز PIN",
     "confirmPassword": "تأكيد كلمة المرور",
-    "mismatch": "الإدخالات غير متطابقة"
+    "mismatch": "الإدخالات غير متطابقة",
+    "masterPassword": "كلمة المرور الرئيسية",
+    "masterPasswordInfo": "احتفظ بكلمة المرور هذه في مكان آمن. ستظهر مرة واحدة فقط ويمكن استخدامها إذا نسيت رمز PIN أو كلمة المرور.",
+    "masterPasswordCopied": "تم النسخ!",
+    "masterPasswordUnderstood": "فهمت"
   },
   "splash": {
     "initDatabase": "جارٍ تهيئة قاعدة البيانات...",

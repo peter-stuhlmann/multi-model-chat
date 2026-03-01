@@ -1,6 +1,8 @@
 import React from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency } from '@/utils/currency';
 
 export interface CostTableRow {
   provider: string;
@@ -61,6 +63,7 @@ const NoData = styled.p`
 
 export const CostTable: React.FC<CostTableProps> = ({ data }) => {
   const { t } = useTranslation();
+  const currency = useSettingsStore((s) => s.currency);
 
   const sorted = [...data].sort((a, b) => b.cost - a.cost);
 
@@ -86,7 +89,7 @@ export const CostTable: React.FC<CostTableProps> = ({ data }) => {
             <td>{row.model}</td>
             <NumberCell>{row.tokensInput.toLocaleString()}</NumberCell>
             <NumberCell>{row.tokensOutput.toLocaleString()}</NumberCell>
-            <NumberCell>${row.cost.toFixed(4)}</NumberCell>
+            <NumberCell>{formatCurrency(row.cost, currency, 4)}</NumberCell>
           </tr>
         ))}
       </Tbody>

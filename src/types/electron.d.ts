@@ -154,6 +154,7 @@ export interface AttachmentData {
 export interface ChatMessageData {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  attachments?: { mimeType: string; dataUrl: string; filename?: string }[];
 }
 
 export interface StreamEndData {

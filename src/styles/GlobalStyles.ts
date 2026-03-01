@@ -29,6 +29,7 @@ export const GlobalStyles = createGlobalStyle`
     width: 100%;
     height: 100vh;
     display: flex;
+    user-select: none;
   }
 
   :focus-visible {

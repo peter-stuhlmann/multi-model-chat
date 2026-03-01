@@ -2,13 +2,17 @@ import React from 'react';
 import styled from 'styled-components';
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
 } from 'recharts';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency } from '@/utils/currency';
+import type { Currency } from '@/utils/currency';
+import type { ChartGranularity } from '@/hooks/useTokens';
 
 interface ChartDataPoint {
   date: string;
@@ -20,6 +24,7 @@ interface ChartDataPoint {
 interface UsageChartProps {
   data: ChartDataPoint[];
   metric: 'tokens' | 'cost';
+  granularity?: ChartGranularity;
 }
 
 const ChartContainer = styled.div`
@@ -52,9 +57,10 @@ interface CustomTooltipProps {
   payload?: Array<{ name: string; value: number; color: string }>;
   label?: string;
   metric: 'tokens' | 'cost';
+  currency: Currency;
 }
 
-const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label, metric }) => {
+const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label, metric, currency }) => {
   if (!active || !payload?.length) return null;
 
   return (
@@ -62,14 +68,37 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label, m
       <p>{label}</p>
       {payload.map((entry) => (
         <p key={entry.name} style={{ color: entry.color }}>
-          {entry.name}: {metric === 'cost' ? `$${entry.value.toFixed(4)}` : entry.value.toLocaleString()}
+          {entry.name}: {metric === 'cost' ? formatCurrency(entry.value, currency, 4) : entry.value.toLocaleString()}
         </p>
       ))}
     </TooltipWrapper>
   );
 };
 
-export const UsageChart: React.FC<UsageChartProps> = ({ data, metric }) => {
+function formatXTick(value: string, granularity: ChartGranularity): string {
+  if (granularity === 'minutely') {
+    // "2025-12-31 14:35" → "14:35"
+    const timePart = value.split(' ')[1];
+    return timePart || value;
+  }
+  if (granularity === 'hourly') {
+    // "2025-12-31 14:00" → "14:00"
+    const timePart = value.split(' ')[1];
+    return timePart || value;
+  }
+  if (granularity === 'monthly') {
+    // "2025-12" → "12/25"
+    const [y, m] = value.split('-');
+    return `${m}/${y.slice(2)}`;
+  }
+  // daily: "2025-12-31" → "31.12"
+  const parts = value.split('-');
+  return `${parts[2]}.${parts[1]}`;
+}
+
+export const UsageChart: React.FC<UsageChartProps> = ({ data, metric, granularity = 'daily' }) => {
+  const currency = useSettingsStore((s) => s.currency);
+
   if (data.length === 0) {
     return null;
   }
@@ -77,53 +106,46 @@ export const UsageChart: React.FC<UsageChartProps> = ({ data, metric }) => {
   return (
     <ChartContainer>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 10 }}>
+        <BarChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 10 }}>
           <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
           <XAxis
             dataKey="date"
             tick={{ fontSize: 12 }}
-            tickFormatter={(value: string) => {
-              const parts = value.split('-');
-              return `${parts[2]}.${parts[1]}`;
-            }}
+            tickFormatter={(value: string) => formatXTick(value, granularity)}
           />
           <YAxis
             tick={{ fontSize: 12 }}
             tickFormatter={(value: number) =>
-              metric === 'cost' ? `$${value.toFixed(2)}` : value.toLocaleString()
+              metric === 'cost' ? formatCurrency(value, currency) : value.toLocaleString()
             }
           />
-          <Tooltip content={<CustomTooltip metric={metric} />} />
+          <Tooltip content={<CustomTooltip metric={metric} currency={currency} />} />
           {metric === 'tokens' ? (
             <>
-              <Line
-                type="monotone"
+              <Bar
                 dataKey="tokensInput"
-                stroke="#6c5ce7"
+                fill="#6c5ce7"
                 name="Input"
-                strokeWidth={2}
-                dot={false}
+                stackId="tokens"
+                radius={[0, 0, 0, 0]}
               />
-              <Line
-                type="monotone"
+              <Bar
                 dataKey="tokensOutput"
-                stroke="#00cec9"
+                fill="#00cec9"
                 name="Output"
-                strokeWidth={2}
-                dot={false}
+                stackId="tokens"
+                radius={[4, 4, 0, 0]}
               />
             </>
           ) : (
-            <Line
-              type="monotone"
+            <Bar
               dataKey="cost"
-              stroke="#6c5ce7"
+              fill="#6c5ce7"
               name="Cost"
-              strokeWidth={2}
-              dot={false}
+              radius={[4, 4, 0, 0]}
             />
           )}
-        </LineChart>
+        </BarChart>
       </ResponsiveContainer>
     </ChartContainer>
   );

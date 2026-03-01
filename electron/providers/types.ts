@@ -9,9 +9,16 @@ export interface TokenUsage {
   outputTokens: number;
 }
 
+export interface ChatMessageAttachment {
+  mimeType: string;
+  dataUrl: string; // e.g. "data:image/png;base64,iVBOR..."
+  filename?: string;
+}
+
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  attachments?: ChatMessageAttachment[];
 }
 
 export interface ProviderConfig {

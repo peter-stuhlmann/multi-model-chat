@@ -37,7 +37,21 @@
     "searchResults": "{{count}} result(s) found",
     "noSearchResults": "No results found",
     "searchResultsLabel": "Search results",
-    "costTooltip": "{{count}} such messages cost 1 US cent"
+    "costTooltipMinor": "{{count}} such messages cost 1 {{unit}}",
+    "costTooltipMajor": "{{count}} such messages cost 1 {{unit}}",
+    "contextUsage": "Context",
+    "summarizeContext": "Summarize",
+    "summarizing": "Summarizing...",
+    "contextSummarized": "[Context was summarized to save space]"
+  },
+  "currency": {
+    "title": "Currency",
+    "centUSD": "US cent",
+    "dollarUSD": "US dollar",
+    "centEUR": "euro cent",
+    "dollarEUR": "euro",
+    "centGBP": "penny",
+    "dollarGBP": "pound"
   },
   "sidebar": {
     "chats": "Chats",
@@ -123,7 +137,11 @@
     "setPassword": "Set Password",
     "confirmPin": "Confirm PIN",
     "confirmPassword": "Confirm Password",
-    "mismatch": "Entries do not match"
+    "mismatch": "Entries do not match",
+    "masterPassword": "Master Password",
+    "masterPasswordInfo": "Keep this password safe. It will only be shown once and can be used if you forget your PIN or password.",
+    "masterPasswordCopied": "Copied!",
+    "masterPasswordUnderstood": "Got it"
   },
   "splash": {
     "initDatabase": "Initializing database...",

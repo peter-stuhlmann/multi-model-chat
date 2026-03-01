@@ -7,6 +7,7 @@ import { useTokenStore } from '@/stores/tokenStore';
 import { LanguageSelector } from './LanguageSelector';
 import { ProviderSettings, ProviderInfo } from './ProviderSettings';
 import { LockSettings } from './LockSettings';
+import { CurrencyTabSelector } from './CurrencyTabSelector';
 
 const FALLBACK_PROVIDERS: ProviderInfo[] = [
   { id: 'openai', name: 'OpenAI', type: 'openai', hasKey: false },
@@ -262,6 +263,12 @@ export const SettingsView: React.FC = () => {
       <SectionCard>
         <SectionTitle>{t('settings.language')}</SectionTitle>
         <LanguageSelector />
+      </SectionCard>
+
+      {/* Currency Section */}
+      <SectionCard>
+        <SectionTitle>{t('currency.title')}</SectionTitle>
+        <CurrencyTabSelector />
       </SectionCard>
 
       {/* Theme Section */}

@@ -37,7 +37,21 @@
     "searchResults": "{{count}} resultaat/resultaten gevonden",
     "noSearchResults": "Geen resultaten gevonden",
     "searchResultsLabel": "Zoekresultaten",
-    "costTooltip": "{{count}} van zulke berichten kosten 1 US cent"
+    "costTooltipMinor": "{{count}} van zulke berichten kosten 1 {{unit}}",
+    "costTooltipMajor": "{{count}} van zulke berichten kosten 1 {{unit}}",
+    "contextUsage": "Context",
+    "summarizeContext": "Samenvatten",
+    "summarizing": "Samenvatten...",
+    "contextSummarized": "[Context is samengevat om ruimte te besparen]"
+  },
+  "currency": {
+    "title": "Valuta",
+    "centUSD": "US-cent",
+    "dollarUSD": "US-dollar",
+    "centEUR": "eurocent",
+    "dollarEUR": "euro",
+    "centGBP": "penny",
+    "dollarGBP": "pond"
   },
   "sidebar": {
     "chats": "Gesprekken",
@@ -119,7 +133,11 @@
     "setPassword": "Wachtwoord instellen",
     "confirmPin": "PIN bevestigen",
     "confirmPassword": "Wachtwoord bevestigen",
-    "mismatch": "Invoer komt niet overeen"
+    "mismatch": "Invoer komt niet overeen",
+    "masterPassword": "Hoofdwachtwoord",
+    "masterPasswordInfo": "Bewaar dit wachtwoord veilig. Het wordt slechts één keer getoond en kan worden gebruikt als u uw PIN of wachtwoord vergeet.",
+    "masterPasswordCopied": "Gekopieerd!",
+    "masterPasswordUnderstood": "Begrepen"
   },
   "splash": {
     "initDatabase": "Database wordt geïnitialiseerd...",

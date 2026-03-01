@@ -46,6 +46,7 @@ export function useChat() {
   // Use refs to avoid stale closures in IPC listeners
   const activeChatIdRef = useRef(activeChatId);
   activeChatIdRef.current = activeChatId;
+  const isSummarizingRef = useRef(false);
 
   const activeMessages = messages.filter((m) => m.chatId === activeChatId);
 
@@ -70,27 +71,52 @@ export function useChat() {
       const { activeProviderId, activeModelId } = useSettingsStore.getState();
       const cost = calculateCost(usage.inputTokens, usage.outputTokens, activeModelId);
 
-      const assistantMessage: Message = {
-        id: uuidv4(),
-        chatId,
-        role: 'assistant',
-        content: fullText,
-        tokensInput: usage.inputTokens,
-        tokensOutput: usage.outputTokens,
-        cost,
-        createdAt: Date.now(),
-        modelId: activeModelId,
-      };
+      if (isSummarizingRef.current) {
+        // Summarization mode: replace all messages with the summary
+        isSummarizingRef.current = false;
+        const allMsgs = useChatStore.getState().messages;
+        const otherMsgs = allMsgs.filter((m) => m.chatId !== chatId);
+        useChatStore.getState().setMessages([
+          ...otherMsgs,
+          {
+            id: uuidv4(),
+            chatId,
+            role: 'system',
+            content: fullText,
+            tokensInput: 0,
+            tokensOutput: 0,
+            cost: 0,
+            createdAt: Date.now(),
+            modelId: activeModelId,
+          },
+        ]);
+        setStreaming(false);
+        clearStreamContent();
+      } else {
+        // Normal mode: append assistant message
+        const assistantMessage: Message = {
+          id: uuidv4(),
+          chatId,
+          role: 'assistant',
+          content: fullText,
+          tokensInput: usage.inputTokens,
+          tokensOutput: usage.outputTokens,
+          cost,
+          createdAt: Date.now(),
+          modelId: activeModelId,
+        };
 
-      addMessage(assistantMessage);
-      setStreaming(false);
-      clearStreamContent();
+        addMessage(assistantMessage);
+        setStreaming(false);
+        clearStreamContent();
+      }
 
       // Track token usage
       useTokenStore.getState().addUsage({
         providerId: activeProviderId,
         modelId: activeModelId,
         date: new Date().toISOString().split('T')[0],
+        timestamp: Date.now(),
         tokensInput: usage.inputTokens,
         tokensOutput: usage.outputTokens,
         cost,
@@ -198,12 +224,23 @@ export function useChat() {
       setStreaming(true);
       clearStreamContent();
 
-      // Build message history for the API
+      // Build message history for the API (include image attachments)
       const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
-      const apiMessages = allMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
+      const apiMessages = allMessages.map((m) => {
+        const msg: { role: 'user' | 'assistant' | 'system'; content: string; attachments?: { mimeType: string; dataUrl: string; filename?: string }[] } = {
+          role: m.role as 'user' | 'assistant' | 'system',
+          content: m.content,
+        };
+        const imageAttachments = m.attachments?.filter((a) => a.mimeType.startsWith('image/'));
+        if (imageAttachments && imageAttachments.length > 0) {
+          msg.attachments = imageAttachments.map((a) => ({
+            mimeType: a.mimeType,
+            dataUrl: a.dataUrl,
+            filename: a.filename,
+          }));
+        }
+        return msg;
+      });
 
       // Use IPC to stream through the main process
       if (window.electronAPI?.messageStream) {
@@ -287,6 +324,7 @@ export function useChat() {
         providerId: activeProviderId,
         modelId: activeModelId,
         date: new Date().toISOString().split('T')[0],
+        timestamp: Date.now(),
         tokensInput: estimatedInput,
         tokensOutput: estimatedOutput,
         cost,
@@ -316,6 +354,52 @@ export function useChat() {
     [chats, activeChatId, setChats, setMessages, setActiveChatId]
   );
 
+  const summarizeContext = useCallback(async () => {
+    const chatId = activeChatId;
+    if (!chatId) return;
+
+    const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+    if (allMessages.length === 0) return;
+
+    // Build the conversation for the API
+    const apiMessages: { role: 'user' | 'assistant' | 'system'; content: string }[] = [
+      {
+        role: 'system' as const,
+        content: 'Summarize this entire conversation concisely. Preserve: key decisions, code snippets, technical details, and all important context. This summary will replace the full history as context for continuing the conversation. Write only the summary, no preamble.',
+      },
+      ...allMessages.map((m) => ({
+        role: m.role as 'user' | 'assistant' | 'system',
+        content: m.content,
+      })),
+    ];
+
+    isSummarizingRef.current = true;
+    setStreaming(true);
+    clearStreamContent();
+
+    if (window.electronAPI?.messageStream) {
+      const { activeProviderId, activeModelId } = useSettingsStore.getState();
+      try {
+        await window.electronAPI.messageStream(activeProviderId, activeModelId, apiMessages);
+      } catch (error) {
+        isSummarizingRef.current = false;
+        const errMsg = error instanceof Error ? error.message : String(error);
+        addMessage({
+          id: uuidv4(),
+          chatId,
+          role: 'assistant',
+          content: `**Error summarizing:** ${errMsg}`,
+          tokensInput: 0,
+          tokensOutput: 0,
+          cost: 0,
+          createdAt: Date.now(),
+          modelId: activeModelId,
+        });
+        setStreaming(false);
+      }
+    }
+  }, [activeChatId, addMessage, setStreaming, clearStreamContent]);
+
   return {
     chats,
     activeMessages,
@@ -327,6 +411,7 @@ export function useChat() {
     selectChat,
     deleteChat,
     abortStream,
+    summarizeContext,
     appendStreamContent,
     clearStreamContent,
   };

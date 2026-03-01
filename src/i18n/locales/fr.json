@@ -37,7 +37,21 @@
     "searchResults": "{{count}} résultat(s) trouvé(s)",
     "noSearchResults": "Aucun résultat trouvé",
     "searchResultsLabel": "Résultats de recherche",
-    "costTooltip": "{{count}} messages de ce type coûtent 1 centime US"
+    "costTooltipMinor": "{{count}} messages de ce type coûtent 1 {{unit}}",
+    "costTooltipMajor": "{{count}} messages de ce type coûtent 1 {{unit}}",
+    "contextUsage": "Contexte",
+    "summarizeContext": "Résumer",
+    "summarizing": "Résumé en cours...",
+    "contextSummarized": "[Le contexte a été résumé pour économiser de l'espace]"
+  },
+  "currency": {
+    "title": "Devise",
+    "centUSD": "centime US",
+    "dollarUSD": "dollar US",
+    "centEUR": "centime d'euro",
+    "dollarEUR": "euro",
+    "centGBP": "penny",
+    "dollarGBP": "livre"
   },
   "sidebar": {
     "chats": "Discussions",
@@ -119,7 +133,11 @@
     "setPassword": "Définir le mot de passe",
     "confirmPin": "Confirmer le code PIN",
     "confirmPassword": "Confirmer le mot de passe",
-    "mismatch": "Les saisies ne correspondent pas"
+    "mismatch": "Les saisies ne correspondent pas",
+    "masterPassword": "Mot de passe maître",
+    "masterPasswordInfo": "Conservez ce mot de passe en lieu sûr. Il ne sera affiché qu'une seule fois et peut être utilisé si vous oubliez votre PIN ou mot de passe.",
+    "masterPasswordCopied": "Copié !",
+    "masterPasswordUnderstood": "Compris"
   },
   "splash": {
     "initDatabase": "Initialisation de la base de données...",

@@ -2,6 +2,8 @@ import React from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassCard } from '@/components/ui';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency } from '@/utils/currency';
 
 interface BudgetWidgetProps {
   providerName: string;
@@ -83,6 +85,7 @@ export const BudgetWidget: React.FC<BudgetWidgetProps> = ({
   warningAt,
 }) => {
   const { t } = useTranslation();
+  const currency = useSettingsStore((s) => s.currency);
   const percent = limit > 0 ? Math.round((used / limit) * 100) : 0;
   const state: 'normal' | 'warning' | 'exceeded' =
     used > limit ? 'exceeded' : used / limit >= warningAt ? 'warning' : 'normal';
@@ -114,7 +117,7 @@ export const BudgetWidget: React.FC<BudgetWidgetProps> = ({
       <Details>
         <StatusText $state={state}>{t(statusKey)}</StatusText>
         <StatusText $state={state}>
-          ${used.toFixed(2)} / ${limit.toFixed(2)}
+          {formatCurrency(used, currency)} / {formatCurrency(limit, currency)}
         </StatusText>
       </Details>
     </Card>

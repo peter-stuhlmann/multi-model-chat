@@ -246,11 +246,11 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
                 <ProviderName>{provider.name}</ProviderName>
                 <ProviderType> ({provider.type})</ProviderType>
               </div>
-              <KeyBadge $hasKey={provider.hasKey}>
-                {provider.hasKey
-                  ? t('settings.apiKeySet')
-                  : t('settings.apiKeyNotSet')}
-              </KeyBadge>
+              {!provider.hasKey && (
+                <KeyBadge $hasKey={false}>
+                  {t('settings.apiKeyNotSet')}
+                </KeyBadge>
+              )}
             </ProviderInfo_>
             <ButtonGroup>
               {provider.hasKey ? (

@@ -31,4 +31,42 @@ describe('settingsStore', () => {
   it('has threejs background enabled by default', () => {
     expect(useSettingsStore.getState().threeBackground).toBe(true);
   });
+
+  it('has null credentialHash by default', () => {
+    expect(useSettingsStore.getState().lockScreen.credentialHash).toBeNull();
+  });
+
+  it('has null masterPasswordHash by default', () => {
+    expect(useSettingsStore.getState().lockScreen.masterPasswordHash).toBeNull();
+  });
+
+  it('can set credentialHash and masterPasswordHash', () => {
+    useSettingsStore.getState().setLockScreen({
+      credentialHash: 'abc123',
+      masterPasswordHash: 'def456',
+    });
+    const { credentialHash, masterPasswordHash } = useSettingsStore.getState().lockScreen;
+    expect(credentialHash).toBe('abc123');
+    expect(masterPasswordHash).toBe('def456');
+  });
+
+  it('preserves other lock settings when updating hashes', () => {
+    useSettingsStore.getState().setLockScreen({ enabled: true, method: 'password' });
+    useSettingsStore.getState().setLockScreen({ credentialHash: 'hash1' });
+    const lock = useSettingsStore.getState().lockScreen;
+    expect(lock.enabled).toBe(true);
+    expect(lock.method).toBe('password');
+    expect(lock.credentialHash).toBe('hash1');
+  });
+
+  it('resets credential hashes on reset', () => {
+    useSettingsStore.getState().setLockScreen({
+      credentialHash: 'hash',
+      masterPasswordHash: 'hash2',
+    });
+    useSettingsStore.getState().reset();
+    const lock = useSettingsStore.getState().lockScreen;
+    expect(lock.credentialHash).toBeNull();
+    expect(lock.masterPasswordHash).toBeNull();
+  });
 });

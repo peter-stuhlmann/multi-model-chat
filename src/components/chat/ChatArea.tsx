@@ -5,6 +5,7 @@ import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
 import { ModelSelector } from './ModelSelector';
+import { ContextBar } from './ContextBar';
 import type { MessageAttachment } from '@/stores/chatStore';
 
 interface Message {
@@ -25,6 +26,7 @@ interface ChatAreaProps {
   streamingContent?: string;
   onSend: (content: string, files?: File[]) => void;
   onAbort?: () => void;
+  onSummarize?: () => void;
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
@@ -80,16 +82,20 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   streamingContent,
   onSend,
   onAbort,
+  onSummarize,
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
 }) => {
   const { t } = useTranslation();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messageListRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messageListRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, streamingContent, isLoading]);
 
   const hasMessages = messages.length > 0;
@@ -97,11 +103,18 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   return (
     <Container>
       <ModelSelector />
+      {onSummarize && (
+        <ContextBar
+          messages={messages}
+          isStreaming={isLoading}
+          onSummarize={onSummarize}
+        />
+      )}
       <SrLiveRegion role="status" aria-live="polite" aria-atomic="true">
         {isLoading ? 'AI is generating a response...' : ''}
       </SrLiveRegion>
       {hasMessages ? (
-        <MessageList>
+        <MessageList ref={messageListRef}>
           {messages.map((msg) => (
             <MessageBubble
               key={msg.id}
@@ -119,7 +132,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             <MessageBubble role="assistant" content={streamingContent} />
           )}
           {isLoading && !streamingContent && <TypingIndicator />}
-          <div ref={messagesEndRef} />
         </MessageList>
       ) : (
         <EmptyState>

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassButton, GlassInput, GlassModal } from '@/components/ui';
 import { useSettingsStore, AuthMethod } from '@/stores/settingsStore';
+import { generateMasterPassword, hashCredential } from '@/utils/crypto';
 
 const Section = styled.div`
   display: flex;
@@ -104,6 +105,28 @@ const ModalActions = styled.div`
   justify-content: flex-end;
 `;
 
+const MasterPasswordDisplay = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background: ${({ theme }) => theme.glass.background};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: ${({ theme }) => theme.typography.sizes.lg};
+  letter-spacing: 1px;
+  word-break: break-all;
+  user-select: text;
+`;
+
+const WarningText = styled.p`
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  color: ${({ theme }) => theme.colors.warning};
+  margin: ${({ theme }) => `${theme.spacing.sm} 0 0`};
+  line-height: 1.5;
+`;
+
 export const LockSettings: React.FC = () => {
   const { t } = useTranslation();
   const { lockScreen, setLockScreen } = useSettingsStore();
@@ -111,6 +134,9 @@ export const LockSettings: React.FC = () => {
   const [credential, setCredential] = useState('');
   const [confirmCredential, setConfirmCredential] = useState('');
   const [setupError, setSetupError] = useState('');
+  const [masterModalOpen, setMasterModalOpen] = useState(false);
+  const [masterPassword, setMasterPassword] = useState('');
+  const [masterCopied, setMasterCopied] = useState(false);
 
   const handleToggle = () => {
     setLockScreen({ enabled: !lockScreen.enabled });
@@ -131,17 +157,45 @@ export const LockSettings: React.FC = () => {
     setSetupModalOpen(true);
   };
 
-  const handleSaveSetup = () => {
+  const handleSaveSetup = async () => {
     if (credential !== confirmCredential) {
       setSetupError(t('lock.mismatch'));
       return;
     }
     if (!credential.trim()) return;
-    // In real app, would call IPC to save credential
+
+    const master = generateMasterPassword();
+    const [credHash, masterHash] = await Promise.all([
+      hashCredential(credential),
+      hashCredential(master),
+    ]);
+
+    setLockScreen({ credentialHash: credHash, masterPasswordHash: masterHash });
     setSetupModalOpen(false);
     setCredential('');
     setConfirmCredential('');
     setSetupError('');
+
+    setMasterPassword(master);
+    setMasterCopied(false);
+    setMasterModalOpen(true);
+  };
+
+  const handleCopyMaster = useCallback(() => {
+    const textarea = document.createElement('textarea');
+    textarea.value = masterPassword;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    setMasterCopied(true);
+  }, [masterPassword]);
+
+  const handleCloseMasterModal = () => {
+    setMasterModalOpen(false);
+    setMasterPassword('');
   };
 
   const isPin = lockScreen.method === 'pin';
@@ -253,6 +307,26 @@ export const LockSettings: React.FC = () => {
           </GlassButton>
           <GlassButton variant="primary" onClick={handleSaveSetup}>
             {t('app.save')}
+          </GlassButton>
+        </ModalActions>
+      </GlassModal>
+
+      {/* Master Password Modal */}
+      <GlassModal
+        open={masterModalOpen}
+        onClose={handleCloseMasterModal}
+        title={t('lock.masterPassword')}
+      >
+        <MasterPasswordDisplay>
+          {masterPassword}
+        </MasterPasswordDisplay>
+        <WarningText>{t('lock.masterPasswordInfo')}</WarningText>
+        <ModalActions>
+          <GlassButton onClick={handleCopyMaster}>
+            {masterCopied ? t('lock.masterPasswordCopied') : t('chat.copy')}
+          </GlassButton>
+          <GlassButton variant="primary" onClick={handleCloseMasterModal}>
+            {t('lock.masterPasswordUnderstood')}
           </GlassButton>
         </ModalActions>
       </GlassModal>

@@ -37,7 +37,21 @@
     "searchResults": "{{count}} Ergebnis(se) gefunden",
     "noSearchResults": "Keine Ergebnisse gefunden",
     "searchResultsLabel": "Suchergebnisse",
-    "costTooltip": "{{count}} solcher Nachrichten kosten 1 US-Cent"
+    "costTooltipMinor": "{{count}} solcher Nachrichten kosten 1 {{unit}}",
+    "costTooltipMajor": "{{count}} solcher Nachrichten kosten 1 {{unit}}",
+    "contextUsage": "Context",
+    "summarizeContext": "Zusammenfassen",
+    "summarizing": "Zusammenfassen...",
+    "contextSummarized": "[Context wurde zusammengefasst um Platz zu sparen]"
+  },
+  "currency": {
+    "title": "Währung",
+    "centUSD": "US-Cent",
+    "dollarUSD": "US-Dollar",
+    "centEUR": "Eurocent",
+    "dollarEUR": "Euro",
+    "centGBP": "Penny",
+    "dollarGBP": "Pfund"
   },
   "sidebar": {
     "chats": "Chats",
@@ -124,7 +138,11 @@
     "setPassword": "Passwort festlegen",
     "confirmPin": "PIN bestätigen",
     "confirmPassword": "Passwort bestätigen",
-    "mismatch": "Eingaben stimmen nicht überein"
+    "mismatch": "Eingaben stimmen nicht überein",
+    "masterPassword": "Master-Passwort",
+    "masterPasswordInfo": "Bewahren Sie dieses Passwort sicher auf. Es wird nur einmal angezeigt und kann verwendet werden, falls Sie Ihre PIN oder Ihr Passwort vergessen.",
+    "masterPasswordCopied": "Kopiert!",
+    "masterPasswordUnderstood": "Verstanden"
   },
   "splash": {
     "initDatabase": "Datenbank wird initialisiert...",

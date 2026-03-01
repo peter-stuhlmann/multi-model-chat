@@ -37,7 +37,21 @@
     "searchResults": "נמצאו {{count}} תוצאות",
     "noSearchResults": "לא נמצאו תוצאות",
     "searchResultsLabel": "תוצאות חיפוש",
-    "costTooltip": "{{count}} הודעות כאלה עולות 1 סנט אמריקאי"
+    "costTooltipMinor": "{{count}} הודעות כאלה עולות 1 {{unit}}",
+    "costTooltipMajor": "{{count}} הודעות כאלה עולות 1 {{unit}}",
+    "contextUsage": "הקשר",
+    "summarizeContext": "סכם",
+    "summarizing": "מסכם...",
+    "contextSummarized": "[ההקשר סוכם כדי לחסוך מקום]"
+  },
+  "currency": {
+    "title": "מטבע",
+    "centUSD": "סנט אמריקאי",
+    "dollarUSD": "דולר אמריקאי",
+    "centEUR": "סנט יורו",
+    "dollarEUR": "יורו",
+    "centGBP": "פני",
+    "dollarGBP": "לירה שטרלינג"
   },
   "sidebar": {
     "chats": "שיחות",
@@ -120,7 +134,11 @@
     "setPassword": "הגדרת סיסמה",
     "confirmPin": "אישור קוד PIN",
     "confirmPassword": "אישור סיסמה",
-    "mismatch": "הערכים אינם תואמים"
+    "mismatch": "הערכים אינם תואמים",
+    "masterPassword": "סיסמת מאסטר",
+    "masterPasswordInfo": "שמור סיסמה זו במקום בטוח. היא תוצג פעם אחת בלבד וניתן להשתמש בה אם שכחת את ה-PIN או הסיסמה שלך.",
+    "masterPasswordCopied": "הועתק!",
+    "masterPasswordUnderstood": "הבנתי"
   },
   "splash": {
     "initDatabase": "מאתחל מסד נתונים...",

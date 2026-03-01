@@ -37,7 +37,21 @@
     "searchResults": "{{count}} sonuç bulundu",
     "noSearchResults": "Sonuç bulunamadı",
     "searchResultsLabel": "Arama sonuçları",
-    "costTooltip": "Bu tür {{count}} mesaj 1 ABD senti tutar"
+    "costTooltipMinor": "Bu tür {{count}} mesaj 1 {{unit}} tutar",
+    "costTooltipMajor": "Bu tür {{count}} mesaj 1 {{unit}} tutar",
+    "contextUsage": "Bağlam",
+    "summarizeContext": "Özetle",
+    "summarizing": "Özetleniyor...",
+    "contextSummarized": "[Bağlam, yer kazanmak için özetlendi]"
+  },
+  "currency": {
+    "title": "Para Birimi",
+    "centUSD": "ABD senti",
+    "dollarUSD": "ABD doları",
+    "centEUR": "euro senti",
+    "dollarEUR": "euro",
+    "centGBP": "peni",
+    "dollarGBP": "sterlin"
   },
   "sidebar": {
     "chats": "Sohbetler",
@@ -119,7 +133,11 @@
     "setPassword": "Şifre Belirle",
     "confirmPin": "PIN'i Onayla",
     "confirmPassword": "Şifreyi Onayla",
-    "mismatch": "Girişler eşleşmiyor"
+    "mismatch": "Girişler eşleşmiyor",
+    "masterPassword": "Ana Parola",
+    "masterPasswordInfo": "Bu parolayı güvenli bir yerde saklayın. Yalnızca bir kez gösterilecek ve PIN veya parolanızı unutursanız kullanılabilir.",
+    "masterPasswordCopied": "Kopyalandı!",
+    "masterPasswordUnderstood": "Anladım"
   },
   "splash": {
     "initDatabase": "Veritabanı başlatılıyor...",

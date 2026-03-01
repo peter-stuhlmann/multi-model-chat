@@ -74,10 +74,16 @@ export function generateDemoData(): { usage: TokenUsageEntry[]; budgets: Budget[
         (tokensInput / 1_000_000) * model.inputPrice +
         (tokensOutput / 1_000_000) * model.outputPrice;
 
+      // Spread sessions across working hours (8-22)
+      const hour = 8 + Math.floor(rand() * 14);
+      const minute = Math.floor(rand() * 60);
+      const ts = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute).getTime();
+
       entries.push({
         providerId: model.providerId,
         modelId: model.modelId,
         date: dateStr,
+        timestamp: ts,
         tokensInput,
         tokensOutput,
         cost: Math.round(cost * 1_000_000) / 1_000_000, // round to 6 decimal places

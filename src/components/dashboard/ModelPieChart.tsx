@@ -8,6 +8,9 @@ import {
   Tooltip,
   Sector,
 } from 'recharts';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency } from '@/utils/currency';
+import type { Currency } from '@/utils/currency';
 
 interface ModelPieData {
   name: string;
@@ -60,9 +63,10 @@ interface CustomTooltipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; payload: { name: string; tokens: number; cost: number; percent: number } }>;
   metric: 'tokens' | 'cost';
+  currency: Currency;
 }
 
-const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, metric }) => {
+const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, metric, currency }) => {
   if (!active || !payload?.length) return null;
   const entry = payload[0].payload;
 
@@ -72,7 +76,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, metric }
       {metric === 'tokens' ? (
         <p>{entry.tokens.toLocaleString()} Tokens</p>
       ) : (
-        <p>${entry.cost.toFixed(4)}</p>
+        <p>{formatCurrency(entry.cost, currency, 4)}</p>
       )}
       <p>{(entry.percent * 100).toFixed(1)}%</p>
     </TooltipWrapper>
@@ -122,6 +126,7 @@ const renderActiveShape = (props: any) => {
 };
 
 export const ModelPieChart: React.FC<ModelPieChartProps> = ({ data, metric }) => {
+  const currency = useSettingsStore((s) => s.currency);
   const [activeIndex, setActiveIndex] = useState<number | undefined>(undefined);
 
   if (data.length === 0) return null;
@@ -162,7 +167,7 @@ export const ModelPieChart: React.FC<ModelPieChartProps> = ({ data, metric }) =>
               />
             ))}
           </Pie>
-          <Tooltip content={<CustomTooltip metric={metric} />} />
+          <Tooltip content={<CustomTooltip metric={metric} currency={currency} />} />
         </PieChart>
       </ResponsiveContainer>
     </ChartContainer>

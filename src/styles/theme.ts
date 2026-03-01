@@ -1,5 +1,5 @@
 export const lightTheme = {
-  mode: 'light' as const,
+  mode: 'light' as 'light' | 'dark',
   colors: {
     background: '#f0f0f5',
     surface: '#ffffff',
@@ -7,8 +7,8 @@ export const lightTheme = {
     text: '#1a1a2e',
     textSecondary: '#4a4a6a',
     textMuted: '#8888a8',
-    primary: '#6c5ce7',
-    primaryHover: '#5a4bd6',
+    primary: '#7c6cf7',
+    primaryHover: '#6c5ce7',
     secondary: '#00cec9',
     accent: 'linear-gradient(135deg, #6c5ce7, #00cec9)',
     error: '#e74c3c',
@@ -80,11 +80,13 @@ export const lightTheme = {
     splash: 400,
     toast: 500,
   },
-} as const;
+};
 
-export const darkTheme: typeof lightTheme = {
+export type AppTheme = typeof lightTheme;
+
+export const darkTheme: AppTheme = {
   ...lightTheme,
-  mode: 'dark' as const,
+  mode: 'dark',
   colors: {
     background: '#0a0a1a',
     surface: '#141428',
@@ -111,8 +113,6 @@ export const darkTheme: typeof lightTheme = {
     innerShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)',
   },
 };
-
-export type AppTheme = typeof lightTheme;
 
 export const media = {
   xs: `@media (max-width: 480px)`,

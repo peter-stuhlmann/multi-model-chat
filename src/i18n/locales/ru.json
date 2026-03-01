@@ -37,7 +37,21 @@
     "searchResults": "Найдено результатов: {{count}}",
     "noSearchResults": "Результаты не найдены",
     "searchResultsLabel": "Результаты поиска",
-    "costTooltip": "{{count}} таких сообщений стоят 1 цент США"
+    "costTooltipMinor": "{{count}} таких сообщений стоят 1 {{unit}}",
+    "costTooltipMajor": "{{count}} таких сообщений стоят 1 {{unit}}",
+    "contextUsage": "Контекст",
+    "summarizeContext": "Сжать",
+    "summarizing": "Сжатие...",
+    "contextSummarized": "[Контекст был сжат для экономии места]"
+  },
+  "currency": {
+    "title": "Валюта",
+    "centUSD": "цент США",
+    "dollarUSD": "доллар США",
+    "centEUR": "евроцент",
+    "dollarEUR": "евро",
+    "centGBP": "пенни",
+    "dollarGBP": "фунт"
   },
   "sidebar": {
     "chats": "Чаты",
@@ -120,7 +134,11 @@
     "setPassword": "Установить пароль",
     "confirmPin": "Подтвердить PIN-код",
     "confirmPassword": "Подтвердить пароль",
-    "mismatch": "Введённые данные не совпадают"
+    "mismatch": "Введённые данные не совпадают",
+    "masterPassword": "Мастер-пароль",
+    "masterPasswordInfo": "Сохраните этот пароль в безопасном месте. Он будет показан только один раз и может быть использован, если вы забудете PIN или пароль.",
+    "masterPasswordCopied": "Скопировано!",
+    "masterPasswordUnderstood": "Понятно"
   },
   "splash": {
     "initDatabase": "Инициализация базы данных...",

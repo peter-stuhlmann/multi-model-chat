@@ -7,6 +7,8 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import type { MessageAttachment } from '@/stores/chatStore';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { formatCurrency, getMinorUnitValue, getMajorUnitValue, getMinorThreshold } from '@/utils/currency';
 import { Lightbox } from './Lightbox';
 
 interface MessageBubbleProps {
@@ -34,6 +36,7 @@ const Bubble = styled.div<{ $role: string }>`
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   word-wrap: break-word;
   overflow-wrap: break-word;
+  user-select: text;
 
   ${({ $role, theme }) =>
     $role === 'user'
@@ -155,8 +158,8 @@ const MetaRow = styled.div`
   gap: ${({ theme }) => theme.spacing.sm};
   margin-top: ${({ theme }) => theme.spacing.xs};
   font-size: ${({ theme }) => theme.typography.sizes.xs};
-  color: ${({ theme }) => theme.colors.text};
-  opacity: 0.85;
+  color: inherit;
+  opacity: 0.7;
 `;
 
 const TokenBadge = styled.div`
@@ -292,13 +295,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
+  const currency = useSettingsStore((s) => s.currency);
   const hasTokenInfo = role === 'assistant' && (tokensInput !== undefined || tokensOutput !== undefined);
   const isEstimated = role === 'assistant' && content.includes('[abgebrochen]');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
   const costRef = useRef<HTMLSpanElement>(null);
 
-  const messagesPerCent = cost && cost > 0 ? Math.floor(0.01 / cost) : 0;
+  const hasCostTooltip = cost !== undefined && cost > 0;
+  const showMajorScale = cost !== undefined && cost > getMinorThreshold(currency);
+  const messagesPerMinor = cost && cost > 0 ? getMinorUnitValue(currency) / cost : 0;
+  const messagesPerMajor = cost && cost > 0 ? getMajorUnitValue(currency) / cost : 0;
 
   const showTooltip = useCallback(() => {
     if (!costRef.current) return;
@@ -350,7 +357,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               pre: CodeBlockWrapper,
             }}
           >
-            {content}
+            {role === 'user' ? content.replace(/\n(?!\n)/g, '  \n') : content}
           </Markdown>
         )}
         {(createdAt || hasTokenInfo || modelId) && (
@@ -377,13 +384,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   <CostWrapper
                     ref={costRef}
                     tabIndex={0}
-                    aria-describedby={messagesPerCent > 0 ? tooltipId : undefined}
+                    aria-describedby={hasCostTooltip ? tooltipId : undefined}
                     onMouseEnter={showTooltip}
                     onMouseLeave={hideTooltip}
                     onFocus={showTooltip}
                     onBlur={hideTooltip}
                   >
-                    {isEstimated ? '~' : ''}${cost.toFixed(4)}
+                    {isEstimated ? '~' : ''}{formatCurrency(cost, currency, 4)}
                   </CostWrapper>
                 )}
               </TokenBadge>
@@ -398,9 +405,18 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           onClose={() => setLightboxIndex(null)}
         />
       )}
-      {tooltipPos && messagesPerCent > 0 && createPortal(
+      {tooltipPos && hasCostTooltip && createPortal(
         <CostTooltip role="tooltip" id={tooltipId} $top={tooltipPos.top} $left={tooltipPos.left}>
-          {t('chat.costTooltip', { count: messagesPerCent })}
+          {showMajorScale
+            ? t('chat.costTooltipMajor', {
+                count: messagesPerMajor >= 1 ? Math.floor(messagesPerMajor) : messagesPerMajor.toFixed(2),
+                unit: t(`currency.dollar${currency}`),
+              } as Record<string, unknown>)
+            : t('chat.costTooltipMinor', {
+                count: messagesPerMinor >= 1 ? Math.floor(messagesPerMinor) : messagesPerMinor.toFixed(2),
+                unit: t(`currency.cent${currency}`),
+              } as Record<string, unknown>)
+          }
         </CostTooltip>,
         document.body
       )}

@@ -11,7 +11,20 @@ export class OpenAIProvider extends BaseProvider {
   buildRequestBody(messages: ChatMessage[], modelId: string): Record<string, unknown> {
     return {
       model: modelId,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      messages: messages.map((m) => {
+        if (m.attachments?.length) {
+          // Use content array format for messages with images (OpenAI vision)
+          const content: unknown[] = m.attachments.map((a) => ({
+            type: 'image_url',
+            image_url: { url: a.dataUrl },
+          }));
+          if (m.content) {
+            content.push({ type: 'text', text: m.content });
+          }
+          return { role: m.role, content };
+        }
+        return { role: m.role, content: m.content };
+      }),
       stream: true,
       stream_options: { include_usage: true },
     };

@@ -12,10 +12,20 @@ export class GoogleProvider extends BaseProvider {
     const systemMessage = messages.find((m) => m.role === 'system');
     const nonSystemMessages = messages.filter((m) => m.role !== 'system');
 
-    const contents = nonSystemMessages.map((m) => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
-    }));
+    const contents = nonSystemMessages.map((m) => {
+      const parts: unknown[] = [];
+      if (m.attachments?.length) {
+        for (const a of m.attachments) {
+          // Strip "data:<mime>;base64," prefix to get raw base64
+          const base64 = a.dataUrl.replace(/^data:[^;]+;base64,/, '');
+          parts.push({ inline_data: { mime_type: a.mimeType, data: base64 } });
+        }
+      }
+      if (m.content) {
+        parts.push({ text: m.content });
+      }
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts };
+    });
 
     const body: Record<string, unknown> = { contents };
 
