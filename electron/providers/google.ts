@@ -1,0 +1,113 @@
+import { BaseProvider } from './base';
+import type { ChatMessage, StreamCallbacks, ProviderConfig, ModelConfig, TokenUsage } from './types';
+
+export class GoogleProvider extends BaseProvider {
+  private abortController: AbortController | null = null;
+
+  constructor(config: ProviderConfig, models: ModelConfig[]) {
+    super(config, models);
+  }
+
+  buildRequestBody(messages: ChatMessage[], _modelId: string): Record<string, unknown> {
+    const systemMessage = messages.find((m) => m.role === 'system');
+    const nonSystemMessages = messages.filter((m) => m.role !== 'system');
+
+    const contents = nonSystemMessages.map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    }));
+
+    const body: Record<string, unknown> = { contents };
+
+    if (systemMessage) {
+      body.systemInstruction = { parts: [{ text: systemMessage.content }] };
+    }
+
+    return body;
+  }
+
+  buildUrl(modelId: string, apiKey: string): string {
+    return `${this.config.baseUrl}/models/${modelId}:streamGenerateContent?alt=sse&key=${apiKey}`;
+  }
+
+  async sendMessage(
+    messages: ChatMessage[],
+    modelId: string,
+    apiKey: string,
+    callbacks: StreamCallbacks
+  ): Promise<void> {
+    this.abortController = new AbortController();
+    let fullText = '';
+    const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
+
+    try {
+      const response = await fetch(this.buildUrl(modelId, apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.buildRequestBody(messages, modelId)),
+        signal: this.abortController.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Google API error: ${response.status} ${response.statusText}`);
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('No response body');
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || !trimmed.startsWith('data: ')) continue;
+
+          const data = trimmed.slice(6);
+
+          try {
+            const parsed = JSON.parse(data);
+
+            // Extract text from Gemini response format
+            const text = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) {
+              fullText += text;
+              callbacks.onChunk(text);
+            }
+
+            // Extract usage metadata
+            if (parsed.usageMetadata) {
+              usage.inputTokens = parsed.usageMetadata.promptTokenCount || 0;
+              usage.outputTokens = parsed.usageMetadata.candidatesTokenCount || 0;
+            }
+          } catch {
+            // Skip malformed JSON lines
+          }
+        }
+      }
+
+      callbacks.onEnd(fullText, usage);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        callbacks.onEnd(fullText, usage);
+      } else {
+        callbacks.onError(error instanceof Error ? error : new Error(String(error)));
+      }
+    } finally {
+      this.abortController = null;
+    }
+  }
+
+  abort(): void {
+    this.abortController?.abort();
+  }
+}

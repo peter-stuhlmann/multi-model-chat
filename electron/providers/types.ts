@@ -1,0 +1,31 @@
+export interface StreamCallbacks {
+  onChunk: (text: string) => void;
+  onEnd: (fullText: string, usage: TokenUsage) => void;
+  onError: (error: Error) => void;
+}
+
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+export interface ProviderConfig {
+  id: string;
+  name: string;
+  type: 'openai' | 'anthropic' | 'google' | 'groq' | 'custom';
+  baseUrl: string;
+  apiVersion?: string;
+}
+
+export interface ModelConfig {
+  modelId: string;
+  name: string;
+  contextWindow?: number;
+  priceInput?: number;
+  priceOutput?: number;
+}
