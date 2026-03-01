@@ -17,10 +17,11 @@ import { Sidebar } from '@/components/sidebar/Sidebar';
 import { ChatArea } from '@/components/chat/ChatArea';
 import { SettingsView } from '@/components/settings/SettingsView';
 import { DashboardView } from '@/components/dashboard/DashboardView';
+import { AboutView } from '@/components/about/AboutView';
 import { LockScreen } from '@/components/lock/LockScreen';
 import { GlassModal, GlassButton, ToastContainer } from '@/components/ui';
 
-type View = 'chat' | 'settings' | 'dashboard';
+type View = 'chat' | 'settings' | 'dashboard' | 'about';
 
 const ConfirmText = styled.p`
   font-size: ${({ theme }) => theme.typography.sizes.md};
@@ -168,6 +169,7 @@ const AppContent: React.FC = () => {
   const renderMainView = () => {
     if (view === 'settings') return <SettingsView />;
     if (view === 'dashboard') return <DashboardView />;
+    if (view === 'about') return <AboutView />;
 
     return (
       <ChatArea
@@ -199,7 +201,7 @@ const AppContent: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles />
-      <AppLayout>
+      <AppLayout onAbout={() => setView('about')}>
         <Sidebar
           chats={filteredChats}
           activeChatId={activeChatId || undefined}

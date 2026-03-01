@@ -188,7 +188,17 @@
     "maximize": "最大化",
     "closeWindow": "关闭窗口",
     "toggleTheme": "切换主题",
-    "devTools": "开发者工具"
+    "devTools": "开发者工具",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "关于",
+    "version": "版本",
+    "author": "开发者",
+    "license": "许可证",
+    "changelog": "更新日志",
+    "viewOnGithub": "在 GitHub 上查看",
+    "donateHint": "喜欢这个应用？支持开发！"
   },
   "a11y": {
     "toggleSidebar": "切换侧边栏",

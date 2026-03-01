@@ -188,7 +188,17 @@
     "maximize": "تكبير",
     "closeWindow": "إغلاق النافذة",
     "toggleTheme": "تبديل المظهر",
-    "devTools": "أدوات المطور"
+    "devTools": "أدوات المطور",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "حول",
+    "version": "الإصدار",
+    "author": "تم التطوير بواسطة",
+    "license": "الترخيص",
+    "changelog": "سجل التغييرات",
+    "viewOnGithub": "عرض على GitHub",
+    "donateHint": "أعجبك التطبيق؟ ادعم تطويره!"
   },
   "a11y": {
     "toggleSidebar": "تبديل الشريط الجانبي",

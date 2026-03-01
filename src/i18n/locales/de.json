@@ -191,7 +191,17 @@
     "maximize": "Maximieren",
     "closeWindow": "Fenster schließen",
     "toggleTheme": "Design wechseln",
-    "devTools": "Entwicklertools"
+    "devTools": "Entwicklertools",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "Über",
+    "version": "Version",
+    "author": "Entwickelt von",
+    "license": "Lizenz",
+    "changelog": "Changelog",
+    "viewOnGithub": "Auf GitHub ansehen",
+    "donateHint": "Dir gefällt die App? Unterstütze die Entwicklung!"
   },
   "a11y": {
     "toggleSidebar": "Seitenleiste umschalten",

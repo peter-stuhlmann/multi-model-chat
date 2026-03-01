@@ -163,19 +163,35 @@ const CloseIcon = () => (
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
+interface MenuItemDef {
+  label: string;
+  shortcut?: string;
+  action: () => void;
+  icon?: 'external';
+}
+
 interface MenuDef {
   label: string;
-  items: (
-    | { label: string; shortcut?: string; action: () => void }
-    | 'separator'
-  )[];
+  items: (MenuItemDef | 'separator')[];
+}
+
+interface TitleBarProps {
+  onAbout?: () => void;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-export const TitleBar: React.FC = () => {
+const ExternalLinkIcon = () => (
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </svg>
+);
+
+export const TitleBar: React.FC<TitleBarProps> = ({ onAbout }) => {
   const { t } = useTranslation();
   const { resolvedTheme, toggleTheme } = useTheme();
   const [openMenu, setOpenMenu] = useState<number | null>(null);
@@ -281,7 +297,9 @@ export const TitleBar: React.FC = () => {
     {
       label: t('menu.help'),
       items: [
-        { label: t('menu.about'), action: () => {} },
+        { label: t('menu.about'), action: () => onAbout?.() },
+        'separator',
+        { label: t('menu.github'), action: () => window.electronAPI?.openExternal('https://github.com/peter-stuhlmann/multi-model-chat'), icon: 'external' as const },
       ],
     },
   ];
@@ -326,6 +344,7 @@ export const TitleBar: React.FC = () => {
                     >
                       {item.label}
                       {item.shortcut && <Shortcut>{item.shortcut}</Shortcut>}
+                      {item.icon === 'external' && <Shortcut><ExternalLinkIcon /></Shortcut>}
                     </MenuItem>
                   ),
                 )}

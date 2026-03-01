@@ -75,6 +75,9 @@ export interface ElectronAPI {
   windowZoomOut: () => void;
   windowZoomReset: () => void;
   windowFullscreen: () => void;
+
+  // Shell
+  openExternal: (url: string) => void;
 }
 
 export interface ChatData {

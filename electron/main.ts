@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, session, shell } from 'electron';
 import path from 'path';
 import { createSplashWindow, updateSplashProgress, closeSplashWindow } from './splash';
 import { registerChatHandlers } from './ipc/chatHandlers';
@@ -79,6 +79,13 @@ async function createWindow() {
   });
   ipcMain.on(IPC_CHANNELS.WINDOW_FULLSCREEN, () => {
     mainWindow?.setFullScreen(!mainWindow.isFullScreen());
+  });
+
+  // Shell
+  ipcMain.on(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, (_e, url: string) => {
+    if (typeof url === 'string' && /^https?:\/\//.test(url)) {
+      shell.openExternal(url);
+    }
   });
 
   // Grant microphone permission for Web Speech API

@@ -187,7 +187,17 @@
     "maximize": "Maximaliseren",
     "closeWindow": "Venster sluiten",
     "toggleTheme": "Thema wisselen",
-    "devTools": "Ontwikkelaarshulpmiddelen"
+    "devTools": "Ontwikkelaarshulpmiddelen",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "Over",
+    "version": "Versie",
+    "author": "Ontwikkeld door",
+    "license": "Licentie",
+    "changelog": "Changelog",
+    "viewOnGithub": "Bekijk op GitHub",
+    "donateHint": "Bevalt de app? Steun de ontwikkeling!"
   },
   "a11y": {
     "toggleSidebar": "Zijbalk in-/uitschakelen",

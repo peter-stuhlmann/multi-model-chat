@@ -5,6 +5,7 @@ import { TitleBar } from './TitleBar';
 
 interface AppLayoutProps {
   children: React.ReactNode;
+  onAbout?: () => void;
 }
 
 const Root = styled.div`
@@ -57,7 +58,7 @@ const MainContent = styled.main`
   min-width: 0;
 `;
 
-export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
+export const AppLayout: React.FC<AppLayoutProps> = ({ children, onAbout }) => {
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
 
@@ -68,7 +69,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <Root>
-      <TitleBar />
+      <TitleBar onAbout={onAbout} />
       <LayoutContainer>
         <Overlay $visible={sidebarOpen} onClick={toggleSidebar} aria-hidden="true" />
         <SidebarArea $open={sidebarOpen} role="navigation">

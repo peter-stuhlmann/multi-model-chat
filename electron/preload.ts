@@ -118,4 +118,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   windowZoomOut: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_ZOOM_OUT),
   windowZoomReset: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_ZOOM_RESET),
   windowFullscreen: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_FULLSCREEN),
+
+  // Shell
+  openExternal: (url: string) => ipcRenderer.send(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, url),
 });

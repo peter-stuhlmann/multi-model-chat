@@ -190,7 +190,17 @@
     "maximize": "Maximize",
     "closeWindow": "Close Window",
     "toggleTheme": "Toggle Theme",
-    "devTools": "Developer Tools"
+    "devTools": "Developer Tools",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "author": "Developed by",
+    "license": "License",
+    "changelog": "Changelog",
+    "viewOnGithub": "View on GitHub",
+    "donateHint": "Enjoying the app? Support its development!"
   },
   "a11y": {
     "toggleSidebar": "Toggle Sidebar",

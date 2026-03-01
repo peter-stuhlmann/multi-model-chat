@@ -67,6 +67,9 @@ export const IPC_CHANNELS = {
   WINDOW_ZOOM_OUT: 'window:zoomOut',
   WINDOW_ZOOM_RESET: 'window:zoomReset',
   WINDOW_FULLSCREEN: 'window:fullscreen',
+
+  // Shell
+  SHELL_OPEN_EXTERNAL: 'shell:openExternal',
 } as const;
 
 export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];

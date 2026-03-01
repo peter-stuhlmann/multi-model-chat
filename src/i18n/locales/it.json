@@ -187,7 +187,17 @@
     "maximize": "Massimizza",
     "closeWindow": "Chiudi finestra",
     "toggleTheme": "Cambia tema",
-    "devTools": "Strumenti di sviluppo"
+    "devTools": "Strumenti di sviluppo",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "Informazioni",
+    "version": "Versione",
+    "author": "Sviluppato da",
+    "license": "Licenza",
+    "changelog": "Changelog",
+    "viewOnGithub": "Vedi su GitHub",
+    "donateHint": "Ti piace l'app? Sostieni lo sviluppo!"
   },
   "a11y": {
     "toggleSidebar": "Mostra/nascondi barra laterale",

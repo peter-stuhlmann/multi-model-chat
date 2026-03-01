@@ -188,7 +188,17 @@
     "maximize": "הגדל",
     "closeWindow": "סגור חלון",
     "toggleTheme": "החלף ערכת נושא",
-    "devTools": "כלי מפתחים"
+    "devTools": "כלי מפתחים",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "אודות",
+    "version": "גרסה",
+    "author": "פותח על ידי",
+    "license": "רישיון",
+    "changelog": "יומן שינויים",
+    "viewOnGithub": "צפה ב-GitHub",
+    "donateHint": "אוהבים את האפליקציה? תמכו בפיתוח!"
   },
   "a11y": {
     "toggleSidebar": "הצג/הסתר סרגל צד",

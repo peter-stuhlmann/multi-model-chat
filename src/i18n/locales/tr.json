@@ -187,7 +187,17 @@
     "maximize": "Büyüt",
     "closeWindow": "Pencereyi Kapat",
     "toggleTheme": "Tema Değiştir",
-    "devTools": "Geliştirici Araçları"
+    "devTools": "Geliştirici Araçları",
+    "github": "GitHub"
+  },
+  "about": {
+    "title": "Hakkında",
+    "version": "Sürüm",
+    "author": "Geliştiren",
+    "license": "Lisans",
+    "changelog": "Değişiklik Günlüğü",
+    "viewOnGithub": "GitHub'da görüntüle",
+    "donateHint": "Uygulamayı beğendiniz mi? Geliştirilmesini destekleyin!"
   },
   "a11y": {
     "toggleSidebar": "Kenar Çubuğunu Aç/Kapat",
