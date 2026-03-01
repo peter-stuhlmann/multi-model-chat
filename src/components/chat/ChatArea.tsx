@@ -1,6 +1,7 @@
-import React, { useRef, useEffect } from 'react';
-import styled from 'styled-components';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
+import styled, { keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
@@ -77,6 +78,33 @@ const SrLiveRegion = styled.div`
   border-width: 0;
 `;
 
+const pulse = keyframes`
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+`;
+
+const LoadMoreIndicator = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${({ theme }) => theme.spacing.md};
+  gap: ${({ theme }) => theme.spacing.sm};
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+`;
+
+const LoadingDot = styled.span<{ $delay: number }>`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.colors.textMuted};
+  animation: ${pulse} 1.2s ease-in-out infinite;
+  animation-delay: ${({ $delay }) => $delay}s;
+`;
+
+const INITIAL_VISIBLE = 30;
+const LOAD_MORE_BATCH = 30;
+
 export const ChatArea: React.FC<ChatAreaProps> = ({
   messages,
   isLoading = false,
@@ -92,9 +120,99 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const messageListRef = useRef<HTMLDivElement>(null);
   const prevMsgCountRef = useRef(0);
   const prevLastMsgIdRef = useRef<string | undefined>();
+  const isAnimatingRef = useRef(false);
+  const activeChatId = useUIStore((s) => s.activeChatId);
+  const prevChatIdRef = useRef<string | null>(null);
+  const isLoadingMoreRef = useRef(false);
+
+  // Lazy loading: only render the most recent N messages
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+  const hasMore = messages.length > visibleCount;
+  const visibleMessages = hasMore ? messages.slice(-visibleCount) : messages;
+
+  // Reset visible count on chat switch
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE);
+  }, [activeChatId]);
+
+  // Load more when scrolling to top — preserve scroll position
+  const handleScroll = useCallback(() => {
+    const el = messageListRef.current;
+    if (!el || isAnimatingRef.current || isLoadingMoreRef.current) return;
+
+    if (el.scrollTop < 100 && hasMore) {
+      isLoadingMoreRef.current = true;
+      const prevScrollHeight = el.scrollHeight;
+
+      setVisibleCount((prev) => prev + LOAD_MORE_BATCH);
+
+      // Restore scroll position after React renders the new messages
+      requestAnimationFrame(() => {
+        const newScrollHeight = el.scrollHeight;
+        el.scrollTop = newScrollHeight - prevScrollHeight;
+        isLoadingMoreRef.current = false;
+      });
+    }
+  }, [hasMore]);
+
+  useEffect(() => {
+    const el = messageListRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
+  // Stagger fade-in animation on chat switch
+  useEffect(() => {
+    const el = messageListRef.current;
+    const chatChanged = activeChatId !== prevChatIdRef.current;
+    prevChatIdRef.current = activeChatId;
+
+    if (!chatChanged || !el || messages.length === 0) return;
+
+    const items = el.querySelectorAll('[data-message-id]');
+    if (items.length === 0) return;
+
+    isAnimatingRef.current = true;
+
+    // Scroll to bottom first, then determine which messages are in the viewport
+    el.scrollTo({ top: el.scrollHeight });
+
+    const viewTop = el.scrollTop;
+    const viewBottom = viewTop + el.clientHeight;
+
+    const visibleItems: Element[] = [];
+    items.forEach((item) => {
+      const top = (item as HTMLElement).offsetTop;
+      const bottom = top + (item as HTMLElement).offsetHeight;
+      if (bottom >= viewTop && top <= viewBottom) {
+        visibleItems.push(item);
+      }
+    });
+
+    // Only hide & animate messages in the viewport; rest stays visible
+    if (visibleItems.length === 0) {
+      isAnimatingRef.current = false;
+      return;
+    }
+
+    gsap.set(visibleItems, { opacity: 0 });
+
+    gsap.to(visibleItems, {
+      opacity: 1,
+      duration: 0.3,
+      stagger: 0.1,
+      ease: 'power2.out',
+      onComplete: () => {
+        isAnimatingRef.current = false;
+      },
+    });
+  }, [activeChatId, messages]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
+    if (isAnimatingRef.current) return;
+
     const el = messageListRef.current;
     if (!el) return;
 
@@ -120,6 +238,28 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   useEffect(() => {
     if (!scrollToMessageId || !messageListRef.current) return;
 
+    // If the target message is outside the visible window, expand it
+    const targetIndex = messages.findIndex((m) => m.id === scrollToMessageId);
+    if (targetIndex !== -1) {
+      const needed = messages.length - targetIndex;
+      if (needed > visibleCount) {
+        setVisibleCount(needed);
+        // Wait for render, then scroll
+        requestAnimationFrame(() => {
+          const el = messageListRef.current?.querySelector(
+            `[data-message-id="${scrollToMessageId}"]`
+          );
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => clearScrollTarget(), 1500);
+          } else {
+            clearScrollTarget();
+          }
+        });
+        return;
+      }
+    }
+
     const el = messageListRef.current.querySelector(
       `[data-message-id="${scrollToMessageId}"]`
     );
@@ -129,7 +269,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     } else {
       clearScrollTarget();
     }
-  }, [scrollToMessageId, clearScrollTarget]);
+  }, [scrollToMessageId, clearScrollTarget, messages, visibleCount]);
 
   const hasMessages = messages.length > 0;
 
@@ -148,7 +288,14 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       </SrLiveRegion>
       {hasMessages ? (
         <MessageList ref={messageListRef}>
-          {messages.map((msg) => (
+          {hasMore && (
+            <LoadMoreIndicator>
+              <LoadingDot $delay={0} />
+              <LoadingDot $delay={0.2} />
+              <LoadingDot $delay={0.4} />
+            </LoadMoreIndicator>
+          )}
+          {visibleMessages.map((msg) => (
             <div key={msg.id} data-message-id={msg.id}>
               <MessageBubble
                 role={msg.role}
