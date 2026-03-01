@@ -94,7 +94,16 @@
     "budgetMonthlyLimit": "Monatslimit (USD)",
     "budgetWarningAt": "Warnung bei (%)",
     "budgetNone": "Kein Budget festgelegt",
-    "budgetPerProvider": "Budget pro Anbieter"
+    "budgetPerProvider": "Budget pro Anbieter",
+    "healthCheck": "Prüfen",
+    "healthChecking": "Prüfe...",
+    "healthReachable": "Erreichbar",
+    "healthUnreachable": "Nicht erreichbar",
+    "healthKeyValid": "Key gültig",
+    "healthKeyInvalid": "Key ungültig",
+    "healthKeyMissing": "Kein Key",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "Health-Check-URL (optional)"
   },
   "dashboard": {
     "title": "Token-Verbrauch",

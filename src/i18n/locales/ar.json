@@ -90,7 +90,17 @@
     "voiceEnabled": "الإدخال الصوتي مفعّل",
     "dataExport": "تصدير البيانات",
     "dataImport": "استيراد البيانات",
-    "budget": "الميزانية"
+    "budget": "الميزانية",
+    "budgetPerProvider": "الميزانية لكل مزود",
+    "healthCheck": "فحص",
+    "healthChecking": "جاري الفحص...",
+    "healthReachable": "متاح",
+    "healthUnreachable": "غير متاح",
+    "healthKeyValid": "المفتاح صالح",
+    "healthKeyInvalid": "المفتاح غير صالح",
+    "healthKeyMissing": "لا يوجد مفتاح",
+    "healthLatency": "{{ms}}مل‌ث",
+    "healthCheckUrl": "رابط فحص الحالة (اختياري)"
   },
   "dashboard": {
     "title": "استخدام الرموز",

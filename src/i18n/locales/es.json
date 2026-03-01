@@ -90,7 +90,17 @@
     "voiceEnabled": "Entrada de voz activada",
     "dataExport": "Exportar datos",
     "dataImport": "Importar datos",
-    "budget": "Presupuesto"
+    "budget": "Presupuesto",
+    "budgetPerProvider": "Presupuesto por proveedor",
+    "healthCheck": "Verificar",
+    "healthChecking": "Verificando...",
+    "healthReachable": "Accesible",
+    "healthUnreachable": "Inaccesible",
+    "healthKeyValid": "Clave válida",
+    "healthKeyInvalid": "Clave inválida",
+    "healthKeyMissing": "Sin clave",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "URL de verificación (opcional)"
   },
   "dashboard": {
     "title": "Uso de tokens",

@@ -62,6 +62,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, provider),
   providerRemove: (providerId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_REMOVE, providerId),
+  providerHealthCheck: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_HEALTH_CHECK, providerId),
 
   // Models
   modelListByProvider: (providerId: string) =>

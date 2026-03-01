@@ -3,6 +3,7 @@ import { IPC_CHANNELS } from './channels';
 import type { ProviderRegistry } from '../providers/registry';
 import type { KeyVault } from '../keyVault';
 import type { ChatMessage } from '../providers/types';
+import { checkProviderHealth } from '../providers/healthCheck';
 
 let activeProvider: { abort: () => void } | null = null;
 
@@ -70,6 +71,23 @@ export function registerProviderHandlers(
       provider.models || []
     );
     return { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, isActive: true, hasKey: false };
+  });
+
+  // Health check for a provider
+  ipcMain.handle(IPC_CHANNELS.PROVIDER_HEALTH_CHECK, async (_event, providerId: string) => {
+    const provider = registry.getProvider(providerId);
+    if (!provider) {
+      return {
+        providerId,
+        reachable: false,
+        keyValid: null,
+        latencyMs: null,
+        error: `Provider "${providerId}" not found`,
+        checkedAt: Date.now(),
+      };
+    }
+    const apiKey = keyVault.getKey(providerId);
+    return checkProviderHealth(provider.config, apiKey);
   });
 
   // Remove provider

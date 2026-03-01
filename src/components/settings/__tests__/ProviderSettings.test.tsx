@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '../../../test/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '../../../test/test-utils';
 import { ProviderSettings } from '../ProviderSettings';
 
 describe('ProviderSettings', () => {
@@ -7,6 +7,23 @@ describe('ProviderSettings', () => {
     { id: 'openai', name: 'OpenAI', type: 'openai' as const, hasKey: false },
     { id: 'anthropic', name: 'Anthropic', type: 'anthropic' as const, hasKey: true },
   ];
+
+  const mockHealthCheck = vi.fn();
+
+  beforeEach(() => {
+    mockHealthCheck.mockReset();
+    Object.defineProperty(window, 'electronAPI', {
+      value: {
+        providerHealthCheck: mockHealthCheck,
+        providerList: vi.fn().mockResolvedValue([]),
+        providerSaveKey: vi.fn(),
+        providerDeleteKey: vi.fn(),
+        providerAddCustom: vi.fn(),
+      },
+      writable: true,
+      configurable: true,
+    });
+  });
 
   it('renders provider list', () => {
     render(<ProviderSettings providers={mockProviders} onSaveKey={() => {}} onDeleteKey={() => {}} />);
@@ -25,6 +42,55 @@ describe('ProviderSettings', () => {
     render(<ProviderSettings providers={mockProviders} onSaveKey={() => {}} onDeleteKey={() => {}} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('renders a check button for each provider', () => {
+    render(<ProviderSettings providers={mockProviders} onSaveKey={() => {}} onDeleteKey={() => {}} />);
+    const checkButtons = screen.getAllByText(/prüfen|check/i);
+    expect(checkButtons.length).toBe(mockProviders.length);
+  });
+
+  it('shows status after successful health check', async () => {
+    mockHealthCheck.mockResolvedValue({
+      providerId: 'openai',
+      reachable: true,
+      keyValid: true,
+      latencyMs: 150,
+      checkedAt: Date.now(),
+    });
+
+    const { user } = render(
+      <ProviderSettings providers={mockProviders} onSaveKey={() => {}} onDeleteKey={() => {}} />
+    );
+
+    const checkButtons = screen.getAllByText(/prüfen|check/i);
+    await user.click(checkButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/150ms/)).toBeInTheDocument();
+    });
+  });
+
+  it('shows unreachable status on failed health check', async () => {
+    mockHealthCheck.mockResolvedValue({
+      providerId: 'openai',
+      reachable: false,
+      keyValid: null,
+      latencyMs: null,
+      error: 'Connection refused',
+      checkedAt: Date.now(),
+    });
+
+    const { user } = render(
+      <ProviderSettings providers={mockProviders} onSaveKey={() => {}} onDeleteKey={() => {}} />
+    );
+
+    const checkButtons = screen.getAllByText(/prüfen|check/i);
+    await user.click(checkButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/nicht erreichbar|unreachable/i)).toBeInTheDocument();
+    });
   });
 
   it('calls onDeleteKey when delete is confirmed', async () => {

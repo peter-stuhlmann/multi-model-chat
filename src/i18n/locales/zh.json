@@ -90,7 +90,17 @@
     "voiceEnabled": "语音输入已启用",
     "dataExport": "导出数据",
     "dataImport": "导入数据",
-    "budget": "预算"
+    "budget": "预算",
+    "budgetPerProvider": "按提供商预算",
+    "healthCheck": "检查",
+    "healthChecking": "检查中...",
+    "healthReachable": "可达",
+    "healthUnreachable": "不可达",
+    "healthKeyValid": "密钥有效",
+    "healthKeyInvalid": "密钥无效",
+    "healthKeyMissing": "无密钥",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "健康检查URL（可选）"
   },
   "dashboard": {
     "title": "令牌使用量",

@@ -90,7 +90,17 @@
     "voiceEnabled": "Saisie vocale activée",
     "dataExport": "Exporter les données",
     "dataImport": "Importer les données",
-    "budget": "Budget"
+    "budget": "Budget",
+    "budgetPerProvider": "Budget par fournisseur",
+    "healthCheck": "Vérifier",
+    "healthChecking": "Vérification...",
+    "healthReachable": "Accessible",
+    "healthUnreachable": "Inaccessible",
+    "healthKeyValid": "Clé valide",
+    "healthKeyInvalid": "Clé invalide",
+    "healthKeyMissing": "Pas de clé",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "URL de vérification (optionnel)"
   },
   "dashboard": {
     "title": "Utilisation des jetons",

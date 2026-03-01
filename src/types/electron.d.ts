@@ -25,6 +25,7 @@ export interface ElectronAPI {
   providerHasKey: (providerId: string) => Promise<boolean>;
   providerAddCustom: (provider: CustomProviderInput) => Promise<ProviderData>;
   providerRemove: (providerId: string) => Promise<void>;
+  providerHealthCheck: (providerId: string) => Promise<HealthCheckResult>;
 
   // Models
   modelListByProvider: (providerId: string) => Promise<ModelData[]>;
@@ -160,6 +161,15 @@ export interface ChatMessageData {
 export interface StreamEndData {
   fullText: string;
   usage: { inputTokens: number; outputTokens: number };
+}
+
+export interface HealthCheckResult {
+  providerId: string;
+  reachable: boolean;
+  keyValid: boolean | null;
+  latencyMs: number | null;
+  error?: string;
+  checkedAt: number;
 }
 
 declare global {

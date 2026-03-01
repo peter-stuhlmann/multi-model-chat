@@ -90,7 +90,17 @@
     "voiceEnabled": "Голосовой ввод включён",
     "dataExport": "Экспорт данных",
     "dataImport": "Импорт данных",
-    "budget": "Бюджет"
+    "budget": "Бюджет",
+    "budgetPerProvider": "Бюджет по поставщику",
+    "healthCheck": "Проверить",
+    "healthChecking": "Проверка...",
+    "healthReachable": "Доступен",
+    "healthUnreachable": "Недоступен",
+    "healthKeyValid": "Ключ действителен",
+    "healthKeyInvalid": "Ключ недействителен",
+    "healthKeyMissing": "Нет ключа",
+    "healthLatency": "{{ms}}мс",
+    "healthCheckUrl": "URL проверки (необязательно)"
   },
   "dashboard": {
     "title": "Использование токенов",

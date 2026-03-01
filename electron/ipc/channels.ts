@@ -24,6 +24,7 @@ export const IPC_CHANNELS = {
   PROVIDER_HAS_KEY: 'provider:hasKey',
   PROVIDER_ADD_CUSTOM: 'provider:addCustom',
   PROVIDER_REMOVE: 'provider:remove',
+  PROVIDER_HEALTH_CHECK: 'provider:healthCheck',
 
   // Models
   MODEL_LIST: 'model:list',

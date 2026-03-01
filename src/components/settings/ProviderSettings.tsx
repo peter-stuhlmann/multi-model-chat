@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassButton, GlassInput, GlassModal } from '@/components/ui';
+import type { HealthCheckResult } from '@/types/electron';
 
 export interface ProviderInfo {
   id: string;
@@ -15,6 +16,13 @@ interface ProviderSettingsProps {
   onSaveKey: (providerId: string, key: string) => void;
   onDeleteKey: (providerId: string) => void;
   onAddCustom?: (provider: ProviderInfo) => void;
+}
+
+type HealthStatus = 'idle' | 'checking' | 'healthy' | 'degraded' | 'unreachable';
+
+interface HealthState {
+  status: HealthStatus;
+  result?: HealthCheckResult;
 }
 
 const ProviderList = styled.div`
@@ -113,6 +121,34 @@ const AddButton = styled.div`
   margin-top: ${({ theme }) => theme.spacing.sm};
 `;
 
+const pulse = keyframes`
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+`;
+
+const StatusDot = styled.span<{ $status: HealthStatus }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  background: ${({ $status, theme }) => {
+    switch ($status) {
+      case 'healthy': return theme.colors.success;
+      case 'degraded': return theme.colors.warning;
+      case 'unreachable': return theme.colors.error;
+      case 'checking': return theme.colors.textMuted;
+      default: return theme.colors.textMuted + '60';
+    }
+  }};
+  animation: ${({ $status }) => ($status === 'checking' ? pulse : 'none')} 1s ease-in-out infinite;
+`;
+
+const StatusLabel = styled.span`
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
 export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   providers,
   onSaveKey,
@@ -134,6 +170,61 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   const [customModelId, setCustomModelId] = useState('');
   const [customModelName, setCustomModelName] = useState('');
   const [customApiKey, setCustomApiKey] = useState('');
+  const [customHealthCheckUrl, setCustomHealthCheckUrl] = useState('');
+
+  // Health check state
+  const [healthStates, setHealthStates] = useState<Record<string, HealthState>>({});
+
+  const handleHealthCheck = async (providerId: string) => {
+    setHealthStates((prev) => ({
+      ...prev,
+      [providerId]: { status: 'checking' },
+    }));
+
+    try {
+      if (!window.electronAPI) return;
+      const result = await window.electronAPI.providerHealthCheck(providerId);
+
+      let status: HealthStatus = 'unreachable';
+      if (result.reachable && result.keyValid === true) {
+        status = 'healthy';
+      } else if (result.reachable) {
+        status = 'degraded';
+      }
+
+      setHealthStates((prev) => ({
+        ...prev,
+        [providerId]: { status, result },
+      }));
+    } catch {
+      setHealthStates((prev) => ({
+        ...prev,
+        [providerId]: { status: 'unreachable' },
+      }));
+    }
+  };
+
+  const getStatusLabel = (providerId: string): string | null => {
+    const state = healthStates[providerId];
+    if (!state || state.status === 'idle') return null;
+    if (state.status === 'checking') return t('settings.healthChecking');
+    if (!state.result) return null;
+
+    const { reachable, keyValid, latencyMs } = state.result;
+    const parts: string[] = [];
+
+    if (!reachable) {
+      parts.push(t('settings.healthUnreachable'));
+    } else {
+      parts.push(t('settings.healthReachable'));
+      if (keyValid === true) parts.push(t('settings.healthKeyValid'));
+      else if (keyValid === false) parts.push(t('settings.healthKeyInvalid'));
+      else parts.push(t('settings.healthKeyMissing'));
+      if (latencyMs != null) parts.push(t('settings.healthLatency', { ms: latencyMs }));
+    }
+
+    return parts.join(' · ');
+  };
 
   const handleAddKey = (provider: ProviderInfo) => {
     setSelectedProvider(provider);
@@ -190,6 +281,7 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
     setCustomModelId('');
     setCustomModelName('');
     setCustomApiKey('');
+    setCustomHealthCheckUrl('');
     setCustomModalOpen(true);
   };
 
@@ -239,41 +331,65 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   return (
     <>
       <ProviderList>
-        {providers.map((provider) => (
-          <ProviderRow key={provider.id}>
-            <ProviderInfo_>
-              <div>
-                <ProviderName>{provider.name}</ProviderName>
-                <ProviderType> ({provider.type})</ProviderType>
-              </div>
-              {!provider.hasKey && (
-                <KeyBadge $hasKey={false}>
-                  {t('settings.apiKeyNotSet')}
-                </KeyBadge>
-              )}
-            </ProviderInfo_>
-            <ButtonGroup>
-              {provider.hasKey ? (
-                <>
-                  <GlassButton size="sm" onClick={() => handleChangeKey(provider)}>
-                    {t('settings.apiKeyChange')}
-                  </GlassButton>
-                  <GlassButton
-                    size="sm"
-                    variant="danger"
-                    onClick={() => handleDeleteKey(provider)}
-                  >
-                    {t('settings.apiKeyDelete')}
-                  </GlassButton>
-                </>
-              ) : (
-                <GlassButton size="sm" variant="primary" onClick={() => handleAddKey(provider)}>
-                  {t('settings.apiKey')}
+        {providers.map((provider) => {
+          const healthState = healthStates[provider.id];
+          const statusLabel = getStatusLabel(provider.id);
+
+          return (
+            <ProviderRow key={provider.id}>
+              <ProviderInfo_>
+                <StatusDot
+                  $status={healthState?.status || 'idle'}
+                  title={statusLabel || undefined}
+                />
+                <div>
+                  <ProviderName>{provider.name}</ProviderName>
+                  <ProviderType> ({provider.type})</ProviderType>
+                  {statusLabel && (
+                    <>
+                      {' '}
+                      <StatusLabel>{statusLabel}</StatusLabel>
+                    </>
+                  )}
+                </div>
+                {!provider.hasKey && (
+                  <KeyBadge $hasKey={false}>
+                    {t('settings.apiKeyNotSet')}
+                  </KeyBadge>
+                )}
+              </ProviderInfo_>
+              <ButtonGroup>
+                <GlassButton
+                  size="sm"
+                  onClick={() => handleHealthCheck(provider.id)}
+                  disabled={healthState?.status === 'checking'}
+                >
+                  {healthState?.status === 'checking'
+                    ? t('settings.healthChecking')
+                    : t('settings.healthCheck')}
                 </GlassButton>
-              )}
-            </ButtonGroup>
-          </ProviderRow>
-        ))}
+                {provider.hasKey ? (
+                  <>
+                    <GlassButton size="sm" onClick={() => handleChangeKey(provider)}>
+                      {t('settings.apiKeyChange')}
+                    </GlassButton>
+                    <GlassButton
+                      size="sm"
+                      variant="danger"
+                      onClick={() => handleDeleteKey(provider)}
+                    >
+                      {t('settings.apiKeyDelete')}
+                    </GlassButton>
+                  </>
+                ) : (
+                  <GlassButton size="sm" variant="primary" onClick={() => handleAddKey(provider)}>
+                    {t('settings.apiKey')}
+                  </GlassButton>
+                )}
+              </ButtonGroup>
+            </ProviderRow>
+          );
+        })}
       </ProviderList>
 
       <AddButton>
@@ -394,6 +510,15 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
             value={customApiKey}
             onChange={(e) => setCustomApiKey(e.target.value)}
             placeholder="sk-..."
+          />
+        </FormField>
+        <FormField>
+          <GlassInput
+            id="custom-health-check-url"
+            label={t('settings.healthCheckUrl')}
+            value={customHealthCheckUrl}
+            onChange={(e) => setCustomHealthCheckUrl(e.target.value)}
+            placeholder="https://api.example.com/health"
           />
         </FormField>
         <ModalActions>

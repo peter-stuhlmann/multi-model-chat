@@ -90,7 +90,17 @@
     "voiceEnabled": "Sesli giriş etkin",
     "dataExport": "Verileri Dışa Aktar",
     "dataImport": "Verileri İçe Aktar",
-    "budget": "Bütçe"
+    "budget": "Bütçe",
+    "budgetPerProvider": "Sağlayıcı başına bütçe",
+    "healthCheck": "Kontrol",
+    "healthChecking": "Kontrol ediliyor...",
+    "healthReachable": "Erişilebilir",
+    "healthUnreachable": "Erişilemez",
+    "healthKeyValid": "Anahtar geçerli",
+    "healthKeyInvalid": "Anahtar geçersiz",
+    "healthKeyMissing": "Anahtar yok",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "Sağlık kontrolü URL'si (isteğe bağlı)"
   },
   "dashboard": {
     "title": "Token Kullanımı",

@@ -90,7 +90,17 @@
     "voiceEnabled": "Spraakinvoer ingeschakeld",
     "dataExport": "Gegevens exporteren",
     "dataImport": "Gegevens importeren",
-    "budget": "Budget"
+    "budget": "Budget",
+    "budgetPerProvider": "Budget per provider",
+    "healthCheck": "Controleren",
+    "healthChecking": "Controleren...",
+    "healthReachable": "Bereikbaar",
+    "healthUnreachable": "Onbereikbaar",
+    "healthKeyValid": "Key geldig",
+    "healthKeyInvalid": "Key ongeldig",
+    "healthKeyMissing": "Geen key",
+    "healthLatency": "{{ms}}ms",
+    "healthCheckUrl": "Health-check-URL (optioneel)"
   },
   "dashboard": {
     "title": "Tokenverbruik",

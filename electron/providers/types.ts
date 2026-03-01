@@ -27,6 +27,16 @@ export interface ProviderConfig {
   type: 'openai' | 'anthropic' | 'google' | 'groq' | 'custom';
   baseUrl: string;
   apiVersion?: string;
+  healthCheckUrl?: string;
+}
+
+export interface HealthCheckResult {
+  providerId: string;
+  reachable: boolean;
+  keyValid: boolean | null;
+  latencyMs: number | null;
+  error?: string;
+  checkedAt: number;
 }
 
 export interface ModelConfig {

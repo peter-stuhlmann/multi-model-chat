@@ -90,7 +90,17 @@
     "voiceEnabled": "קלט קולי מופעל",
     "dataExport": "ייצוא נתונים",
     "dataImport": "ייבוא נתונים",
-    "budget": "תקציב"
+    "budget": "תקציב",
+    "budgetPerProvider": "תקציב לכל ספק",
+    "healthCheck": "בדיקה",
+    "healthChecking": "בודק...",
+    "healthReachable": "נגיש",
+    "healthUnreachable": "לא נגיש",
+    "healthKeyValid": "מפתח תקין",
+    "healthKeyInvalid": "מפתח לא תקין",
+    "healthKeyMissing": "אין מפתח",
+    "healthLatency": "{{ms}}מ\"ש",
+    "healthCheckUrl": "כתובת בדיקת תקינות (אופציונלי)"
   },
   "dashboard": {
     "title": "שימוש בטוקנים",
