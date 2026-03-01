@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { IPC_CHANNELS } from '../channels';
+
+describe('IPC Channels', () => {
+  it('has chat channels', () => {
+    expect(IPC_CHANNELS.CHAT_CREATE).toBe('chat:create');
+    expect(IPC_CHANNELS.CHAT_LIST).toBe('chat:list');
+    expect(IPC_CHANNELS.CHAT_SEARCH).toBe('chat:search');
+  });
+
+  it('has message channels', () => {
+    expect(IPC_CHANNELS.MESSAGE_SEND).toBe('message:send');
+    expect(IPC_CHANNELS.MESSAGE_STREAM_CHUNK).toBe('message:stream:chunk');
+  });
+
+  it('has provider channels', () => {
+    expect(IPC_CHANNELS.PROVIDER_SAVE_KEY).toBe('provider:saveKey');
+    expect(IPC_CHANNELS.PROVIDER_DELETE_KEY).toBe('provider:deleteKey');
+  });
+
+  it('has auth channels', () => {
+    expect(IPC_CHANNELS.AUTH_VERIFY).toBe('auth:verify');
+    expect(IPC_CHANNELS.AUTH_BIOMETRIC_AVAILABLE).toBe('auth:biometricAvailable');
+  });
+
+  it('all channel values are unique', () => {
+    const values = Object.values(IPC_CHANNELS);
+    const uniqueValues = new Set(values);
+    expect(uniqueValues.size).toBe(values.length);
+  });
+});

@@ -1,0 +1,59 @@
+export const IPC_CHANNELS = {
+  // Chat
+  CHAT_CREATE: 'chat:create',
+  CHAT_LIST: 'chat:list',
+  CHAT_GET: 'chat:get',
+  CHAT_DELETE: 'chat:delete',
+  CHAT_UPDATE_TITLE: 'chat:updateTitle',
+  CHAT_SEARCH: 'chat:search',
+
+  // Messages
+  MESSAGE_SEND: 'message:send',
+  MESSAGE_STREAM: 'message:stream',
+  MESSAGE_STREAM_CHUNK: 'message:stream:chunk',
+  MESSAGE_STREAM_END: 'message:stream:end',
+  MESSAGE_STREAM_ERROR: 'message:stream:error',
+  MESSAGE_LIST: 'message:list',
+
+  // Providers
+  PROVIDER_LIST: 'provider:list',
+  PROVIDER_GET: 'provider:get',
+  PROVIDER_SAVE_KEY: 'provider:saveKey',
+  PROVIDER_DELETE_KEY: 'provider:deleteKey',
+  PROVIDER_HAS_KEY: 'provider:hasKey',
+  PROVIDER_ADD_CUSTOM: 'provider:addCustom',
+  PROVIDER_REMOVE: 'provider:remove',
+
+  // Models
+  MODEL_LIST: 'model:list',
+  MODEL_LIST_BY_PROVIDER: 'model:listByProvider',
+
+  // Auth
+  AUTH_SET_PIN: 'auth:setPin',
+  AUTH_SET_PASSWORD: 'auth:setPassword',
+  AUTH_VERIFY: 'auth:verify',
+  AUTH_HAS_CREDENTIALS: 'auth:hasCredentials',
+  AUTH_CLEAR: 'auth:clear',
+  AUTH_BIOMETRIC_AVAILABLE: 'auth:biometricAvailable',
+  AUTH_BIOMETRIC_VERIFY: 'auth:biometricVerify',
+
+  // Tokens
+  TOKEN_USAGE_GET: 'token:usageGet',
+  TOKEN_BUDGET_GET: 'token:budgetGet',
+  TOKEN_BUDGET_SET: 'token:budgetSet',
+  TOKEN_EXPORT_CSV: 'token:exportCsv',
+
+  // Settings
+  SETTINGS_GET: 'settings:get',
+  SETTINGS_SET: 'settings:set',
+
+  // Files
+  FILE_SAVE_ATTACHMENT: 'file:saveAttachment',
+  FILE_GET_ATTACHMENT: 'file:getAttachment',
+
+  // App
+  APP_GET_VERSION: 'app:getVersion',
+  APP_GET_PLATFORM: 'app:getPlatform',
+} as const;
+
+export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];

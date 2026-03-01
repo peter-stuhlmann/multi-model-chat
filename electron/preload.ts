@@ -1,5 +1,103 @@
-import { contextBridge } from 'electron';
+import { contextBridge, ipcRenderer } from 'electron';
+import { IPC_CHANNELS } from './ipc/channels';
 
 contextBridge.exposeInMainWorld('electronAPI', {
   platform: process.platform,
+
+  // Chat
+  chatCreate: (providerId: string, modelId: string, title?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_CREATE, providerId, modelId, title),
+  chatList: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_LIST),
+  chatGet: (id: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_GET, id),
+  chatDelete: (id: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_DELETE, id),
+  chatUpdateTitle: (id: string, title: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_UPDATE_TITLE, id, title),
+  chatSearch: (query: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CHAT_SEARCH, query),
+
+  // Messages
+  messageSend: (chatId: string, content: string, attachmentPaths?: string[]) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_SEND, chatId, content, attachmentPaths),
+  messageList: (chatId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_LIST, chatId),
+  onStreamChunk: (callback: (chunk: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, chunk: string) => callback(chunk);
+    ipcRenderer.on(IPC_CHANNELS.MESSAGE_STREAM_CHUNK, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.MESSAGE_STREAM_CHUNK, handler);
+    };
+  },
+  onStreamEnd: (callback: (message: unknown) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, message: unknown) => callback(message);
+    ipcRenderer.on(IPC_CHANNELS.MESSAGE_STREAM_END, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.MESSAGE_STREAM_END, handler);
+    };
+  },
+  onStreamError: (callback: (error: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, error: string) => callback(error);
+    ipcRenderer.on(IPC_CHANNELS.MESSAGE_STREAM_ERROR, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.MESSAGE_STREAM_ERROR, handler);
+    };
+  },
+
+  // Providers
+  providerList: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_LIST),
+  providerSaveKey: (providerId: string, key: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_SAVE_KEY, providerId, key),
+  providerDeleteKey: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_DELETE_KEY, providerId),
+  providerHasKey: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_HAS_KEY, providerId),
+  providerAddCustom: (provider: unknown) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, provider),
+  providerRemove: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.PROVIDER_REMOVE, providerId),
+
+  // Models
+  modelListByProvider: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MODEL_LIST_BY_PROVIDER, providerId),
+
+  // Auth
+  authSetPin: (pin: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_SET_PIN, pin),
+  authSetPassword: (password: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_SET_PASSWORD, password),
+  authVerify: (credential: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_VERIFY, credential),
+  authHasCredentials: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_HAS_CREDENTIALS),
+  authClear: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_CLEAR),
+  authBiometricAvailable: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_BIOMETRIC_AVAILABLE),
+  authBiometricVerify: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.AUTH_BIOMETRIC_VERIFY),
+
+  // Tokens
+  tokenUsageGet: (params: unknown) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TOKEN_USAGE_GET, params),
+  tokenBudgetGet: (providerId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TOKEN_BUDGET_GET, providerId),
+  tokenBudgetSet: (providerId: string, limit: number, warning?: number) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TOKEN_BUDGET_SET, providerId, limit, warning),
+  tokenExportCsv: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TOKEN_EXPORT_CSV),
+
+  // Settings
+  settingsGet: (key: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_GET, key),
+  settingsSet: (key: string, value: unknown) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SET, key, value),
+
+  // Files
+  fileSaveAttachment: (filePath: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE_ATTACHMENT, filePath),
+  fileGetAttachment: (id: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_ATTACHMENT, id),
 });
