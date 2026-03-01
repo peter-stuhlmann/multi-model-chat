@@ -29,7 +29,14 @@
     "cost": "Cost",
     "attachFile": "Attach File",
     "voiceInput": "Voice Input",
-    "voiceOutput": "Voice Output"
+    "voiceOutput": "Voice Output",
+    "voiceRecording": "Recording",
+    "voiceStopRecording": "Stop Recording",
+    "voiceNotSupported": "Voice input not supported",
+    "removeAttachment": "Remove attachment",
+    "searchResults": "{{count}} result(s) found",
+    "noSearchResults": "No results found",
+    "searchResultsLabel": "Search results"
   },
   "sidebar": {
     "chats": "Chats",

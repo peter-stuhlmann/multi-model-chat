@@ -29,7 +29,14 @@
     "cost": "Kosten",
     "attachFile": "Datei anhängen",
     "voiceInput": "Spracheingabe",
-    "voiceOutput": "Sprachausgabe"
+    "voiceOutput": "Sprachausgabe",
+    "voiceRecording": "Aufnahme läuft",
+    "voiceStopRecording": "Aufnahme stoppen",
+    "voiceNotSupported": "Spracheingabe nicht unterstützt",
+    "removeAttachment": "Anhang entfernen",
+    "searchResults": "{{count}} Ergebnis(se) gefunden",
+    "noSearchResults": "Keine Ergebnisse gefunden",
+    "searchResultsLabel": "Suchergebnisse"
   },
   "sidebar": {
     "chats": "Chats",
