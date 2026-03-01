@@ -2,6 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { useSettingsStore } from '@/stores/settingsStore';
 import type { Currency } from '@/utils/currency';
+import { startPosition } from '@/styles/rtl';
 
 const TABS: { code: Currency; label: string }[] = [
   { code: 'USD', label: '$ USD' },
@@ -24,14 +25,16 @@ const Pill = styled.div<{ $index: number }>`
   position: absolute;
   top: 3px;
   bottom: 3px;
-  left: 3px;
+  ${startPosition('3px')}
   width: calc((100% - 6px) / 3);
   border-radius: ${({ theme }) => theme.borderRadius.md};
   background: ${({ theme }) => theme.colors.primary};
   box-shadow: 0 2px 8px ${({ theme }) => theme.colors.primary}40;
-  transform: translateX(${({ $index }) => $index * 100}%);
   transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 0;
+
+  [dir='ltr'] & { transform: translateX(${({ $index }) => $index * 100}%); }
+  [dir='rtl'] & { transform: translateX(${({ $index }) => $index * -100}%); }
 `;
 
 const Tab = styled.button<{ $active: boolean }>`
