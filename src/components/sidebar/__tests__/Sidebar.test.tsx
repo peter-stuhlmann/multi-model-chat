@@ -1,11 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '../../../test/test-utils';
 import { Sidebar } from '../Sidebar';
-
-// Mock the i18n
-vi.mock('@/i18n', () => ({
-  default: { t: (key: string) => key, language: 'de' },
-}));
 
 describe('Sidebar', () => {
   it('renders the new chat button', () => {

@@ -1,0 +1,114 @@
+import React, { useRef, useEffect } from 'react';
+import styled from 'styled-components';
+import { useTranslation } from 'react-i18next';
+import { MessageBubble } from './MessageBubble';
+import { ChatInput } from './ChatInput';
+import { TypingIndicator } from './TypingIndicator';
+
+interface Message {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  tokensInput?: number;
+  tokensOutput?: number;
+  cost?: number;
+}
+
+interface ChatAreaProps {
+  messages: Message[];
+  isLoading?: boolean;
+  streamingContent?: string;
+  onSend: (content: string) => void;
+  onAttach?: () => void;
+  onVoice?: () => void;
+}
+
+const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+`;
+
+const MessageList = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: ${({ theme }) => `${theme.spacing.md} 0`};
+`;
+
+const EmptyState = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-size: ${({ theme }) => theme.typography.sizes.lg};
+  gap: ${({ theme }) => theme.spacing.md};
+`;
+
+const EmptyIcon = styled.div`
+  font-size: 3rem;
+  opacity: 0.3;
+`;
+
+export const ChatArea: React.FC<ChatAreaProps> = ({
+  messages,
+  isLoading = false,
+  streamingContent,
+  onSend,
+  onAttach,
+  onVoice,
+}) => {
+  const { t } = useTranslation();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom on new messages
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, streamingContent, isLoading]);
+
+  const hasMessages = messages.length > 0;
+
+  return (
+    <Container>
+      {hasMessages ? (
+        <MessageList>
+          {messages.map((msg) => (
+            <MessageBubble
+              key={msg.id}
+              role={msg.role}
+              content={msg.content}
+              tokensInput={msg.tokensInput}
+              tokensOutput={msg.tokensOutput}
+              cost={msg.cost}
+            />
+          ))}
+          {streamingContent && (
+            <MessageBubble role="assistant" content={streamingContent} />
+          )}
+          {isLoading && !streamingContent && <TypingIndicator />}
+          <div ref={messagesEndRef} />
+        </MessageList>
+      ) : (
+        <EmptyState>
+          <EmptyIcon>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </EmptyIcon>
+          <span>{t('chat.startChat')}</span>
+        </EmptyState>
+      )}
+      <ChatInput
+        onSend={onSend}
+        onAttach={onAttach}
+        onVoice={onVoice}
+        loading={isLoading}
+      />
+    </Container>
+  );
+};
