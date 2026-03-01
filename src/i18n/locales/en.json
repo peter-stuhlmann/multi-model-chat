@@ -42,7 +42,7 @@
     "contextUsage": "Context",
     "summarizeContext": "Summarize",
     "summarizing": "Summarizing...",
-    "contextSummarized": "[Context was summarized to save space]"
+    "contextSummarized": "I have noted the key points of our conversation so far and summarized them as follows:"
   },
   "currency": {
     "title": "Currency",

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useHealthStore } from '@/stores/healthStore';
+import { GlassSelect, type GlassSelectGroup } from '@/components/ui';
+import { StatusDot } from '@/components/shared/StatusDot';
 
 interface ModelOption {
   modelId: string;
@@ -21,38 +23,7 @@ const SelectorRow = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
-  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.md}`};
-`;
-
-const SelectWrapper = styled.div`
-  ${glassPanel}
-  display: inline-flex;
-  align-items: center;
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-  padding: 0;
-  overflow: hidden;
-`;
-
-const StyledSelect = styled.select`
-  background: transparent;
-  border: none;
-  outline: none;
-  color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.fontFamily};
-  font-size: ${({ theme }) => theme.typography.sizes.sm};
-  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
-  cursor: pointer;
-  min-width: 180px;
-
-  option, optgroup {
-    background: ${({ theme }) => theme.colors.surface};
-    color: ${({ theme }) => theme.colors.text};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: -2px;
-  }
+  padding: ${({ theme }) => theme.spacing.md};
 `;
 
 const KeyHint = styled.span`
@@ -66,6 +37,7 @@ export const ModelSelector: React.FC = () => {
   const activeModelId = useSettingsStore((s) => s.activeModelId);
   const setActiveProvider = useSettingsStore((s) => s.setActiveProvider);
   const setActiveContextWindow = useSettingsStore((s) => s.setActiveContextWindow);
+  const healthStates = useHealthStore((s) => s.states);
 
   const [providers, setProviders] = useState<ProviderGroup[]>([]);
 
@@ -134,8 +106,9 @@ export const ModelSelector: React.FC = () => {
     loadProviders();
   }, [setActiveContextWindow]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const [providerId, modelId] = e.target.value.split(':');
+  const handleChange = (value: string) => {
+    const [providerId, ...modelParts] = value.split(':');
+    const modelId = modelParts.join(':');
     if (providerId && modelId) {
       setActiveProvider(providerId, modelId);
       const group = providers.find((p) => p.id === providerId);
@@ -148,34 +121,28 @@ export const ModelSelector: React.FC = () => {
   const activeProviderData = providers.find((p) => p.id === activeProviderId);
   const needsKey = activeProviderData && !activeProviderData.hasKey;
 
+  // Build groups for GlassSelect with health status dots
+  const groups: GlassSelectGroup[] = providers.map((provider) => {
+    const providerHealth = healthStates[provider.id]?.status ?? 'idle';
+    return {
+      label: `${provider.name}${provider.hasKey ? '' : ` (${t('settings.apiKeyNotSet')})`}`,
+      options: provider.models.map((model) => ({
+        value: `${provider.id}:${model.modelId}`,
+        label: model.name,
+        icon: <StatusDot $status={providerHealth} />,
+      })),
+    };
+  });
+
   return (
     <SelectorRow>
-      <SelectWrapper>
-        <StyledSelect
-          value={currentValue}
-          onChange={handleChange}
-          aria-label={t('chat.model')}
-        >
-          {providers.map((provider) => (
-            <optgroup
-              key={provider.id}
-              label={`${provider.name}${provider.hasKey ? '' : ' (no key)'}`}
-            >
-              {provider.models.map((model) => (
-                <option
-                  key={`${provider.id}:${model.modelId}`}
-                  value={`${provider.id}:${model.modelId}`}
-                >
-                  {model.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </StyledSelect>
-      </SelectWrapper>
-      {needsKey && (
-        <KeyHint>{t('settings.apiKeyNotSet')}</KeyHint>
-      )}
+      <GlassSelect
+        value={currentValue}
+        onChange={handleChange}
+        groups={groups}
+        aria-label={t('chat.model')}
+      />
+      {needsKey && <KeyHint>{t('settings.apiKeyNotSet')}</KeyHint>}
     </SelectorRow>
   );
 };

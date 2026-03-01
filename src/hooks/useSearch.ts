@@ -4,6 +4,7 @@ import { useChatStore } from '@/stores/chatStore';
 export interface SearchResult {
   chatId: string;
   chatTitle: string;
+  messageId?: string;
   messageContent: string;
   highlight: string;
 }
@@ -59,6 +60,7 @@ export function useSearch(): UseSearchReturn {
             apiResults.map((r) => ({
               chatId: r.chatId,
               chatTitle: r.chatTitle,
+              messageId: (r as Record<string, unknown>).messageId as string | undefined,
               messageContent: r.content,
               highlight: r.highlight,
             }))
@@ -99,6 +101,7 @@ export function useSearch(): UseSearchReturn {
             found.push({
               chatId: msg.chatId,
               chatTitle: chat?.title || 'New Chat',
+              messageId: msg.id,
               messageContent: msg.content,
               highlight: buildSnippet(msg.content, q),
             });

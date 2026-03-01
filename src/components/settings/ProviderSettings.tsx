@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassButton, GlassInput, GlassModal } from '@/components/ui';
-import type { HealthCheckResult } from '@/types/electron';
+import { useHealthStore } from '@/stores/healthStore';
+import { StatusDot } from '@/components/shared/StatusDot';
 
 export interface ProviderInfo {
   id: string;
@@ -18,33 +19,31 @@ interface ProviderSettingsProps {
   onAddCustom?: (provider: ProviderInfo) => void;
 }
 
-type HealthStatus = 'idle' | 'checking' | 'healthy' | 'degraded' | 'unreachable';
-
-interface HealthState {
-  status: HealthStatus;
-  result?: HealthCheckResult;
-}
-
 const ProviderList = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.sm};
 `;
 
-const ProviderRow = styled.div`
+const ProviderCard = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   background: ${({ theme }) => theme.glass.background};
   border: 1px solid ${({ theme }) => theme.glass.border};
 `;
 
-const ProviderInfo_ = styled.div`
+const ProviderHeader = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
+`;
+
+const ProviderMeta = styled.div`
+  flex: 1;
+  min-width: 0;
 `;
 
 const ProviderName = styled.span`
@@ -72,9 +71,24 @@ const KeyBadge = styled.span<{ $hasKey: boolean }>`
   white-space: nowrap;
 `;
 
-const ButtonGroup = styled.div`
+const HealthInfo = styled.div`
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  padding-left: ${({ theme }) => theme.spacing.md};
+`;
+
+const ProviderActions = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.xs};
+  flex-wrap: wrap;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    flex-direction: column;
+
+    & > button {
+      width: 100%;
+    }
+  }
 `;
 
 const ModalActions = styled.div`
@@ -121,34 +135,6 @@ const AddButton = styled.div`
   margin-top: ${({ theme }) => theme.spacing.sm};
 `;
 
-const pulse = keyframes`
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
-`;
-
-const StatusDot = styled.span<{ $status: HealthStatus }>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-  background: ${({ $status, theme }) => {
-    switch ($status) {
-      case 'healthy': return theme.colors.success;
-      case 'degraded': return theme.colors.warning;
-      case 'unreachable': return theme.colors.error;
-      case 'checking': return theme.colors.textMuted;
-      default: return theme.colors.textMuted + '60';
-    }
-  }};
-  animation: ${({ $status }) => ($status === 'checking' ? pulse : 'none')} 1s ease-in-out infinite;
-`;
-
-const StatusLabel = styled.span`
-  font-size: ${({ theme }) => theme.typography.sizes.xs};
-  color: ${({ theme }) => theme.colors.textMuted};
-`;
-
 export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   providers,
   onSaveKey,
@@ -172,37 +158,9 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   const [customApiKey, setCustomApiKey] = useState('');
   const [customHealthCheckUrl, setCustomHealthCheckUrl] = useState('');
 
-  // Health check state
-  const [healthStates, setHealthStates] = useState<Record<string, HealthState>>({});
-
-  const handleHealthCheck = async (providerId: string) => {
-    setHealthStates((prev) => ({
-      ...prev,
-      [providerId]: { status: 'checking' },
-    }));
-
-    try {
-      if (!window.electronAPI) return;
-      const result = await window.electronAPI.providerHealthCheck(providerId);
-
-      let status: HealthStatus = 'unreachable';
-      if (result.reachable && result.keyValid === true) {
-        status = 'healthy';
-      } else if (result.reachable) {
-        status = 'degraded';
-      }
-
-      setHealthStates((prev) => ({
-        ...prev,
-        [providerId]: { status, result },
-      }));
-    } catch {
-      setHealthStates((prev) => ({
-        ...prev,
-        [providerId]: { status: 'unreachable' },
-      }));
-    }
-  };
+  // Health check state from global store
+  const healthStates = useHealthStore((s) => s.states);
+  const checkProvider = useHealthStore((s) => s.checkProvider);
 
   const getStatusLabel = (providerId: string): string | null => {
     const state = healthStates[providerId];
@@ -336,32 +294,31 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
           const statusLabel = getStatusLabel(provider.id);
 
           return (
-            <ProviderRow key={provider.id}>
-              <ProviderInfo_>
+            <ProviderCard key={provider.id}>
+              <ProviderHeader>
                 <StatusDot
                   $status={healthState?.status || 'idle'}
                   title={statusLabel || undefined}
                 />
-                <div>
+                <ProviderMeta>
                   <ProviderName>{provider.name}</ProviderName>
                   <ProviderType> ({provider.type})</ProviderType>
-                  {statusLabel && (
-                    <>
-                      {' '}
-                      <StatusLabel>{statusLabel}</StatusLabel>
-                    </>
-                  )}
-                </div>
+                </ProviderMeta>
                 {!provider.hasKey && (
                   <KeyBadge $hasKey={false}>
                     {t('settings.apiKeyNotSet')}
                   </KeyBadge>
                 )}
-              </ProviderInfo_>
-              <ButtonGroup>
+              </ProviderHeader>
+
+              {statusLabel && (
+                <HealthInfo>{statusLabel}</HealthInfo>
+              )}
+
+              <ProviderActions>
                 <GlassButton
                   size="sm"
-                  onClick={() => handleHealthCheck(provider.id)}
+                  onClick={() => checkProvider(provider.id)}
                   disabled={healthState?.status === 'checking'}
                 >
                   {healthState?.status === 'checking'
@@ -386,8 +343,8 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
                     {t('settings.apiKey')}
                   </GlassButton>
                 )}
-              </ButtonGroup>
-            </ProviderRow>
+              </ProviderActions>
+            </ProviderCard>
           );
         })}
       </ProviderList>

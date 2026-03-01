@@ -42,7 +42,7 @@
     "contextUsage": "上下文",
     "summarizeContext": "总结",
     "summarizing": "正在总结...",
-    "contextSummarized": "[上下文已被总结以节省空间]"
+    "contextSummarized": "我已记住我们对话的要点，并总结如下："
   },
   "currency": {
     "title": "货币",

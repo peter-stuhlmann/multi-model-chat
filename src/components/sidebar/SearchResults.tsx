@@ -8,7 +8,7 @@ import type { SearchResult } from '@/hooks/useSearch';
 interface SearchResultsProps {
   results: SearchResult[];
   query?: string;
-  onSelectChat: (chatId: string) => void;
+  onSelectResult: (chatId: string, messageId?: string) => void;
 }
 
 const ResultsContainer = styled.div`
@@ -88,7 +88,7 @@ const StatusRegion = styled.div`
 export const SearchResults: React.FC<SearchResultsProps> = ({
   results,
   query = '',
-  onSelectChat,
+  onSelectResult,
 }) => {
   const { t } = useTranslation();
   const listRef = useRef<HTMLUListElement>(null);
@@ -133,11 +133,11 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
               key={`${result.chatId}-${result.messageContent.slice(0, 20)}`}
               role="listitem"
               tabIndex={0}
-              onClick={() => onSelectChat(result.chatId)}
+              onClick={() => onSelectResult(result.chatId, result.messageId)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  onSelectChat(result.chatId);
+                  onSelectResult(result.chatId, result.messageId);
                 }
               }}
             >

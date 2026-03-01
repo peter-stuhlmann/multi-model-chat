@@ -42,7 +42,7 @@
     "contextUsage": "Контекст",
     "summarizeContext": "Сжать",
     "summarizing": "Сжатие...",
-    "contextSummarized": "[Контекст был сжат для экономии места]"
+    "contextSummarized": "Я запомнил ключевые моменты нашего разговора и подвёл их итог следующим образом:"
   },
   "currency": {
     "title": "Валюта",

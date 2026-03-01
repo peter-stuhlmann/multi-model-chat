@@ -1,10 +1,11 @@
-import React, { useCallback, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { glassPanel } from '@/styles/glass';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 import rehypeHighlight from 'rehype-highlight';
 import type { MessageAttachment } from '@/stores/chatStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -20,6 +21,7 @@ interface MessageBubbleProps {
   createdAt?: number;
   modelId?: string;
   attachments?: MessageAttachment[];
+  highlightTerm?: string | null;
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -37,6 +39,7 @@ const Bubble = styled.div<{ $role: string }>`
   word-wrap: break-word;
   overflow-wrap: break-word;
   user-select: text;
+  --highlight-bg: ${({ theme }) => theme.colors.warning}60;
 
   ${({ $role, theme }) =>
     $role === 'user'
@@ -292,6 +295,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   createdAt,
   modelId,
   attachments,
+  highlightTerm,
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
@@ -301,6 +305,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
   const costRef = useRef<HTMLSpanElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
 
   const hasCostTooltip = cost !== undefined && cost > 0;
   const showMajorScale = cost !== undefined && cost > getMinorThreshold(currency);
@@ -317,9 +322,54 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   const imageAttachments = attachments?.filter((a) => a.mimeType.startsWith('image/')) ?? [];
 
+  // Search term highlighting via DOM manipulation
+  useEffect(() => {
+    if (!bubbleRef.current) return;
+
+    // Remove previous highlights
+    bubbleRef.current.querySelectorAll('mark[data-search-highlight]').forEach((m) => {
+      const parent = m.parentNode;
+      if (parent) {
+        parent.replaceChild(document.createTextNode(m.textContent || ''), m);
+        parent.normalize();
+      }
+    });
+
+    if (!highlightTerm) return;
+
+    const term = highlightTerm.toLowerCase();
+    const walker = document.createTreeWalker(
+      bubbleRef.current,
+      NodeFilter.SHOW_TEXT,
+      null,
+    );
+
+    const matches: { node: Text; index: number }[] = [];
+    let textNode: Text | null;
+    while ((textNode = walker.nextNode() as Text | null)) {
+      const idx = textNode.textContent?.toLowerCase().indexOf(term) ?? -1;
+      if (idx !== -1) matches.push({ node: textNode, index: idx });
+    }
+
+    // Apply highlights in reverse order to not invalidate positions
+    for (let i = matches.length - 1; i >= 0; i--) {
+      const { node, index } = matches[i];
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + highlightTerm.length);
+      const mark = document.createElement('mark');
+      mark.setAttribute('data-search-highlight', 'true');
+      mark.style.background = 'var(--highlight-bg, rgba(243, 156, 18, 0.4))';
+      mark.style.color = 'inherit';
+      mark.style.borderRadius = '2px';
+      mark.style.padding = '0 1px';
+      range.surroundContents(mark);
+    }
+  }, [highlightTerm, content]);
+
   return (
     <BubbleWrapper $role={role}>
-      <Bubble $role={role}>
+      <Bubble $role={role} ref={bubbleRef}>
         {attachments && attachments.length > 0 && (
           <AttachmentGrid>
             {attachments.map((att) => {
@@ -351,13 +401,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         )}
         {content && (
           <Markdown
-            remarkPlugins={[remarkGfm]}
+            remarkPlugins={role === 'user' ? [remarkGfm, remarkBreaks] : [remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
             components={{
               pre: CodeBlockWrapper,
             }}
           >
-            {role === 'user' ? content.replace(/\n(?!\n)/g, '  \n') : content}
+            {content}
           </Markdown>
         )}
         {(createdAt || hasTokenInfo || modelId) && (

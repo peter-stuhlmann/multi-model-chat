@@ -6,11 +6,15 @@ interface UIState {
   isLocked: boolean;
   activeChatId: string | null;
   searchQuery: string;
+  scrollToMessageId: string | null;
+  highlightTerm: string | null;
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
   setLocked: (locked: boolean) => void;
   setActiveChatId: (id: string | null) => void;
   setSearchQuery: (query: string) => void;
+  setScrollTarget: (messageId: string | null, term: string | null) => void;
+  clearScrollTarget: () => void;
   reset: () => void;
 }
 
@@ -19,6 +23,8 @@ const defaultState = {
   isLocked: false,
   activeChatId: null as string | null,
   searchQuery: '',
+  scrollToMessageId: null as string | null,
+  highlightTerm: null as string | null,
 };
 
 export const useUIStore = create<UIState>()(
@@ -30,6 +36,8 @@ export const useUIStore = create<UIState>()(
       setLocked: (isLocked) => set({ isLocked }),
       setActiveChatId: (activeChatId) => set({ activeChatId }),
       setSearchQuery: (searchQuery) => set({ searchQuery }),
+      setScrollTarget: (messageId, term) => set({ scrollToMessageId: messageId, highlightTerm: term }),
+      clearScrollTarget: () => set({ scrollToMessageId: null, highlightTerm: null }),
       reset: () => set(defaultState),
     }),
     {

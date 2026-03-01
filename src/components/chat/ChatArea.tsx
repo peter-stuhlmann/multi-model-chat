@@ -6,6 +6,7 @@ import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
 import { ModelSelector } from './ModelSelector';
 import { ContextBar } from './ContextBar';
+import { useUIStore } from '@/stores/uiStore';
 import type { MessageAttachment } from '@/stores/chatStore';
 
 interface Message {
@@ -89,14 +90,46 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 }) => {
   const { t } = useTranslation();
   const messageListRef = useRef<HTMLDivElement>(null);
+  const prevMsgCountRef = useRef(0);
+  const prevLastMsgIdRef = useRef<string | undefined>();
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
     const el = messageListRef.current;
-    if (el) {
+    if (!el) return;
+
+    const lastMsg = messages[messages.length - 1];
+    const msgCount = messages.length;
+    const lastMsgId = lastMsg?.id;
+
+    const hasNewMessage = msgCount !== prevMsgCountRef.current || lastMsgId !== prevLastMsgIdRef.current;
+
+    if (hasNewMessage || streamingContent || isLoading) {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }
+
+    prevMsgCountRef.current = msgCount;
+    prevLastMsgIdRef.current = lastMsgId;
   }, [messages, streamingContent, isLoading]);
+
+  // Scroll-to-message from search results
+  const scrollToMessageId = useUIStore((s) => s.scrollToMessageId);
+  const highlightTerm = useUIStore((s) => s.highlightTerm);
+  const clearScrollTarget = useUIStore((s) => s.clearScrollTarget);
+
+  useEffect(() => {
+    if (!scrollToMessageId || !messageListRef.current) return;
+
+    const el = messageListRef.current.querySelector(
+      `[data-message-id="${scrollToMessageId}"]`
+    );
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => clearScrollTarget(), 1500);
+    } else {
+      clearScrollTarget();
+    }
+  }, [scrollToMessageId, clearScrollTarget]);
 
   const hasMessages = messages.length > 0;
 
@@ -116,17 +149,19 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       {hasMessages ? (
         <MessageList ref={messageListRef}>
           {messages.map((msg) => (
-            <MessageBubble
-              key={msg.id}
-              role={msg.role}
-              content={msg.content}
-              tokensInput={msg.tokensInput}
-              tokensOutput={msg.tokensOutput}
-              cost={msg.cost}
-              createdAt={msg.createdAt}
-              modelId={msg.modelId}
-              attachments={msg.attachments}
-            />
+            <div key={msg.id} data-message-id={msg.id}>
+              <MessageBubble
+                role={msg.role}
+                content={msg.content}
+                tokensInput={msg.tokensInput}
+                tokensOutput={msg.tokensOutput}
+                cost={msg.cost}
+                createdAt={msg.createdAt}
+                modelId={msg.modelId}
+                attachments={msg.attachments}
+                highlightTerm={highlightTerm}
+              />
+            </div>
           ))}
           {streamingContent && (
             <MessageBubble role="assistant" content={streamingContent} />

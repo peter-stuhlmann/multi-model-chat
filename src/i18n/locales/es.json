@@ -42,7 +42,7 @@
     "contextUsage": "Contexto",
     "summarizeContext": "Resumir",
     "summarizing": "Resumiendo...",
-    "contextSummarized": "[El contexto fue resumido para ahorrar espacio]"
+    "contextSummarized": "He tomado nota de los puntos clave de nuestra conversación y los he resumido de la siguiente manera:"
   },
   "currency": {
     "title": "Moneda",

@@ -42,7 +42,7 @@
     "contextUsage": "Contexte",
     "summarizeContext": "Résumer",
     "summarizing": "Résumé en cours...",
-    "contextSummarized": "[Le contexte a été résumé pour économiser de l'espace]"
+    "contextSummarized": "J'ai retenu les points clés de notre conversation et les ai résumés comme suit :"
   },
   "currency": {
     "title": "Devise",

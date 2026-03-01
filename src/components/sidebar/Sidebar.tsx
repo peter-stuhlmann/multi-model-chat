@@ -7,6 +7,7 @@ import { SearchResults } from './SearchResults';
 import { ChatItem, type ChatItemData } from './ChatItem';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { useSearch } from '@/hooks/useSearch';
+import { useUIStore } from '@/stores/uiStore';
 
 interface SidebarProps {
   chats: ChatItemData[];
@@ -174,7 +175,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {hasActiveSearch ? (
         <ChatList>
-          <SearchResults results={results} query={query} onSelectChat={onSelectChat} />
+          <SearchResults
+            results={results}
+            query={query}
+            onSelectResult={(chatId, messageId) => {
+              if (messageId) {
+                useUIStore.getState().setScrollTarget(messageId, query);
+              }
+              onSelectChat(chatId);
+            }}
+          />
         </ChatList>
       ) : (
         <ChatList>

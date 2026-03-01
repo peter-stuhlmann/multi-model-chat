@@ -4,6 +4,8 @@ import { useChatStore, type Message, type MessageAttachment } from '@/stores/cha
 import { useUIStore } from '@/stores/uiStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTokenStore } from '@/stores/tokenStore';
+import { useHealthStore } from '@/stores/healthStore';
+import i18n from '@/i18n';
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -76,13 +78,14 @@ export function useChat() {
         isSummarizingRef.current = false;
         const allMsgs = useChatStore.getState().messages;
         const otherMsgs = allMsgs.filter((m) => m.chatId !== chatId);
+        const prefix = i18n.t('chat.contextSummarized');
         useChatStore.getState().setMessages([
           ...otherMsgs,
           {
             id: uuidv4(),
             chatId,
             role: 'system',
-            content: fullText,
+            content: `*${prefix}*\n\n${fullText}`,
             tokensInput: 0,
             tokensOutput: 0,
             cost: 0,
@@ -245,6 +248,9 @@ export function useChat() {
       // Use IPC to stream through the main process
       if (window.electronAPI?.messageStream) {
         const { activeProviderId, activeModelId } = useSettingsStore.getState();
+
+        // Fire-and-forget health check for the active provider (updates dots in background)
+        useHealthStore.getState().checkProvider(activeProviderId);
 
         try {
           await window.electronAPI.messageStream(activeProviderId, activeModelId, apiMessages);

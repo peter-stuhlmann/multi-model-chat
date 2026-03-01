@@ -20,44 +20,44 @@ const mockResults: SearchResult[] = [
 
 describe('SearchResults', () => {
   it('renders search results', () => {
-    render(<SearchResults results={mockResults} onSelectChat={() => {}} />);
+    render(<SearchResults results={mockResults} onSelectResult={() => {}} />);
     expect(screen.getByText('Test Chat')).toBeInTheDocument();
     expect(screen.getByText('Another Chat')).toBeInTheDocument();
   });
 
   it('shows no results message when results is empty and query has content', () => {
-    render(<SearchResults results={[]} query="test" onSelectChat={() => {}} />);
+    render(<SearchResults results={[]} query="test" onSelectResult={() => {}} />);
     // Text appears in both the visible area and the aria-live status region
     const matches = screen.getAllByText(/keine ergebnisse/i);
     expect(matches.length).toBeGreaterThanOrEqual(1);
   });
 
   it('does not render when no query and no results', () => {
-    const { container } = render(<SearchResults results={[]} onSelectChat={() => {}} />);
+    const { container } = render(<SearchResults results={[]} onSelectResult={() => {}} />);
     expect(container.firstChild).toBeNull();
   });
 
-  it('calls onSelectChat when result is clicked', async () => {
-    const onSelectChat = vi.fn();
-    const { user } = render(<SearchResults results={mockResults} onSelectChat={onSelectChat} />);
+  it('calls onSelectResult when result is clicked', async () => {
+    const onSelectResult = vi.fn();
+    const { user } = render(<SearchResults results={mockResults} onSelectResult={onSelectResult} />);
     await user.click(screen.getByText('Test Chat'));
-    expect(onSelectChat).toHaveBeenCalledWith('1');
+    expect(onSelectResult).toHaveBeenCalledWith('1', undefined);
   });
 
   it('has aria-live region for result count', () => {
-    render(<SearchResults results={mockResults} query="world" onSelectChat={() => {}} />);
+    render(<SearchResults results={mockResults} query="world" onSelectResult={() => {}} />);
     const liveRegion = screen.getByRole('status');
     expect(liveRegion).toHaveAttribute('aria-live', 'polite');
   });
 
   it('renders results as a list', () => {
-    render(<SearchResults results={mockResults} onSelectChat={() => {}} />);
+    render(<SearchResults results={mockResults} onSelectResult={() => {}} />);
     expect(screen.getByRole('list')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('displays message snippet', () => {
-    render(<SearchResults results={mockResults} onSelectChat={() => {}} />);
+    render(<SearchResults results={mockResults} onSelectResult={() => {}} />);
     expect(screen.getByText(/Hello/)).toBeInTheDocument();
   });
 });

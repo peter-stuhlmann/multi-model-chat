@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '../../../test/test-utils';
 import { ProviderSettings } from '../ProviderSettings';
+import { useHealthStore } from '@/stores/healthStore';
 
 describe('ProviderSettings', () => {
   const mockProviders = [
@@ -11,6 +12,7 @@ describe('ProviderSettings', () => {
   const mockHealthCheck = vi.fn();
 
   beforeEach(() => {
+    useHealthStore.getState().reset();
     mockHealthCheck.mockReset();
     Object.defineProperty(window, 'electronAPI', {
       value: {

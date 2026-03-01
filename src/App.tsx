@@ -10,6 +10,7 @@ import { useUIStore } from '@/stores/uiStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { isRTL } from '@/i18n';
 import { verifyCredential } from '@/utils/crypto';
+import { useHealthStore } from '@/stores/healthStore';
 import i18n from '@/i18n';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Sidebar } from '@/components/sidebar/Sidebar';
@@ -89,6 +90,22 @@ const AppContent: React.FC = () => {
       setLockError(t('lock.wrongCredential'));
     }
   };
+
+  // Auto health-check on mount + 60s interval
+  useEffect(() => {
+    async function runHealthChecks() {
+      if (!window.electronAPI) return;
+      try {
+        const providers = await window.electronAPI.providerList();
+        useHealthStore.getState().checkAllProviders(providers.map((p) => p.id));
+      } catch {
+        // Silent fail
+      }
+    }
+    runHealthChecks();
+    const interval = setInterval(runHealthChecks, 60_000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Update html lang and dir attributes
   useEffect(() => {
