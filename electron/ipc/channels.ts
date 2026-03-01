@@ -13,6 +13,7 @@ export const IPC_CHANNELS = {
   MESSAGE_STREAM_CHUNK: 'message:stream:chunk',
   MESSAGE_STREAM_END: 'message:stream:end',
   MESSAGE_STREAM_ERROR: 'message:stream:error',
+  MESSAGE_STREAM_ABORT: 'message:stream:abort',
   MESSAGE_LIST: 'message:list',
 
   // Providers
@@ -54,6 +55,16 @@ export const IPC_CHANNELS = {
   // App
   APP_GET_VERSION: 'app:getVersion',
   APP_GET_PLATFORM: 'app:getPlatform',
+
+  // Window controls
+  WINDOW_MINIMIZE: 'window:minimize',
+  WINDOW_MAXIMIZE: 'window:maximize',
+  WINDOW_CLOSE: 'window:close',
+  WINDOW_DEV_TOOLS: 'window:devTools',
+  WINDOW_ZOOM_IN: 'window:zoomIn',
+  WINDOW_ZOOM_OUT: 'window:zoomOut',
+  WINDOW_ZOOM_RESET: 'window:zoomReset',
+  WINDOW_FULLSCREEN: 'window:fullscreen',
 } as const;
 
 export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];

@@ -1,34 +1,94 @@
 import { useMemo } from 'react';
 import { useTokenStore, TokenUsageEntry } from '@/stores/tokenStore';
 
-export type Period = 'day' | 'week' | 'month';
+export type Period =
+  | 'hour'
+  | '12hours'
+  | '24hours'
+  | 'week'
+  | 'lastWeek'
+  | 'month'
+  | 'lastMonth'
+  | 'year'
+  | 'lastYear'
+  | 'custom';
 
-function filterByPeriod(entries: TokenUsageEntry[], period: Period): TokenUsageEntry[] {
+export interface CustomRange {
+  from: string; // ISO date string YYYY-MM-DD
+  to: string;   // ISO date string YYYY-MM-DD
+}
+
+function filterByPeriod(
+  entries: TokenUsageEntry[],
+  period: Period,
+  customRange?: CustomRange
+): TokenUsageEntry[] {
   const now = new Date();
-  let cutoff: Date;
+  let cutoffStart: Date;
+  let cutoffEnd: Date | null = null;
 
   switch (period) {
-    case 'day':
-      cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    case 'hour':
+      cutoffStart = new Date(now.getTime() - 60 * 60 * 1000);
+      break;
+    case '12hours':
+      cutoffStart = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+      break;
+    case '24hours':
+      cutoffStart = new Date(now.getTime() - 24 * 60 * 60 * 1000);
       break;
     case 'week': {
-      const dayOfWeek = now.getDay();
-      cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay(); // Monday=1
+      cutoffStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek + 1);
+      break;
+    }
+    case 'lastWeek': {
+      const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
+      cutoffEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek + 1);
+      cutoffStart = new Date(cutoffEnd.getTime() - 7 * 24 * 60 * 60 * 1000);
       break;
     }
     case 'month':
-      cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
+      cutoffStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      break;
+    case 'lastMonth':
+      cutoffStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      cutoffEnd = new Date(now.getFullYear(), now.getMonth(), 1);
+      break;
+    case 'year':
+      cutoffStart = new Date(now.getFullYear(), 0, 1);
+      break;
+    case 'lastYear':
+      cutoffStart = new Date(now.getFullYear() - 1, 0, 1);
+      cutoffEnd = new Date(now.getFullYear(), 0, 1);
+      break;
+    case 'custom':
+      if (customRange) {
+        cutoffStart = new Date(customRange.from);
+        cutoffEnd = new Date(customRange.to + 'T23:59:59');
+      } else {
+        cutoffStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
       break;
   }
 
-  const cutoffStr = cutoff.toISOString().slice(0, 10);
-  return entries.filter((e) => e.date >= cutoffStr);
+  const startStr = cutoffStart.toISOString().slice(0, 10);
+  const endStr = cutoffEnd ? cutoffEnd.toISOString().slice(0, 10) : null;
+
+  return entries.filter((e) => {
+    if (e.date < startStr) return false;
+    if (endStr && e.date >= endStr) return false;
+    return true;
+  });
 }
 
-export function useTokens(period: Period = 'month') {
+export function useTokens(period: Period = 'month', customRange?: CustomRange) {
   const { usage, budgets } = useTokenStore();
 
-  const filtered = useMemo(() => filterByPeriod(usage, period), [usage, period]);
+  const filtered = useMemo(
+    () => filterByPeriod(usage, period, customRange),
+    [usage, period, customRange]
+  );
 
   const totalTokens = useMemo(
     () => filtered.reduce((sum, e) => sum + e.tokensInput + e.tokensOutput, 0),

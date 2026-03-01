@@ -14,6 +14,7 @@ interface ProviderSettingsProps {
   providers: ProviderInfo[];
   onSaveKey: (providerId: string, key: string) => void;
   onDeleteKey: (providerId: string) => void;
+  onAddCustom?: (provider: ProviderInfo) => void;
 }
 
 const ProviderList = styled.div`
@@ -50,13 +51,17 @@ const ProviderType = styled.span`
 
 const KeyBadge = styled.span<{ $hasKey: boolean }>`
   font-size: ${({ theme }) => theme.typography.sizes.xs};
-  padding: ${({ theme }) => `2px ${theme.spacing.sm}`};
+  padding: ${({ theme }) => `4px ${theme.spacing.sm}`};
   border-radius: ${({ theme }) => theme.borderRadius.full};
   background: ${({ $hasKey, theme }) =>
-    $hasKey ? theme.colors.success + '20' : theme.colors.warning + '20'};
+    $hasKey ? theme.colors.success + '30' : theme.colors.warning + '30'};
   color: ${({ $hasKey, theme }) =>
     $hasKey ? theme.colors.success : theme.colors.warning};
-  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  font-weight: ${({ theme }) => theme.typography.weights.semibold};
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  white-space: nowrap;
 `;
 
 const ButtonGroup = styled.div`
@@ -71,17 +76,64 @@ const ModalActions = styled.div`
   justify-content: flex-end;
 `;
 
+const FormField = styled.div`
+  margin-top: ${({ theme }) => theme.spacing.sm};
+`;
+
+const StyledSelect = styled.select`
+  width: 100%;
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.text};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    border-color: ${({ theme }) => theme.colors.primary};
+  }
+
+  option {
+    background: ${({ theme }) => theme.colors.surface};
+    color: ${({ theme }) => theme.colors.text};
+  }
+`;
+
+const FieldLabel = styled.label`
+  display: block;
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  margin-bottom: 4px;
+`;
+
+const AddButton = styled.div`
+  margin-top: ${({ theme }) => theme.spacing.sm};
+`;
+
 export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
   providers,
   onSaveKey,
   onDeleteKey,
+  onAddCustom,
 }) => {
   const { t } = useTranslation();
   const [keyModalOpen, setKeyModalOpen] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo | null>(null);
   const [keyValue, setKeyValue] = useState('');
+
+  // Custom provider form state
+  const [customName, setCustomName] = useState('');
+  const [customBaseUrl, setCustomBaseUrl] = useState('');
+  const [customType, setCustomType] = useState<string>('openai');
+  const [customModelId, setCustomModelId] = useState('');
+  const [customModelName, setCustomModelName] = useState('');
+  const [customApiKey, setCustomApiKey] = useState('');
 
   const handleAddKey = (provider: ProviderInfo) => {
     setSelectedProvider(provider);
@@ -126,9 +178,63 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
     setKeyModalOpen(false);
     setConfirmModalOpen(false);
     setDeleteModalOpen(false);
+    setCustomModalOpen(false);
     setKeyValue('');
     setSelectedProvider(null);
   };
+
+  const handleOpenCustomModal = () => {
+    setCustomName('');
+    setCustomBaseUrl('');
+    setCustomType('openai');
+    setCustomModelId('');
+    setCustomModelName('');
+    setCustomApiKey('');
+    setCustomModalOpen(true);
+  };
+
+  const handleSaveCustom = async () => {
+    if (!customName.trim() || !customBaseUrl.trim() || !customModelId.trim()) return;
+
+    const providerId = customName.trim().toLowerCase().replace(/\s+/g, '-');
+
+    // Add provider via IPC
+    if (window.electronAPI) {
+      try {
+        await window.electronAPI.providerAddCustom({
+          name: customName.trim(),
+          baseUrl: customBaseUrl.trim(),
+          models: [{
+            name: customModelName.trim() || customModelId.trim(),
+            modelId: customModelId.trim(),
+          }],
+        });
+
+        // Save API key if provided
+        if (customApiKey.trim()) {
+          await window.electronAPI.providerSaveKey(providerId, customApiKey.trim());
+        }
+      } catch {
+        // Silent fail
+      }
+    }
+
+    // Update local state
+    const newProvider: ProviderInfo = {
+      id: providerId,
+      name: customName.trim(),
+      type: customType,
+      hasKey: !!customApiKey.trim(),
+    };
+
+    if (onAddCustom) {
+      onAddCustom(newProvider);
+    }
+
+    setCustomModalOpen(false);
+  };
+
+  const customValid = customName.trim() && customBaseUrl.trim() && customModelId.trim();
 
   return (
     <>
@@ -169,6 +275,12 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
           </ProviderRow>
         ))}
       </ProviderList>
+
+      <AddButton>
+        <GlassButton size="sm" onClick={handleOpenCustomModal}>
+          + {t('settings.customProvider')}
+        </GlassButton>
+      </AddButton>
 
       {/* Key Input Modal */}
       <GlassModal
@@ -218,6 +330,76 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
           <GlassButton onClick={closeAllModals}>{t('app.cancel')}</GlassButton>
           <GlassButton variant="danger" onClick={handleConfirmDelete}>
             {t('app.delete')}
+          </GlassButton>
+        </ModalActions>
+      </GlassModal>
+
+      {/* Custom Provider Modal */}
+      <GlassModal
+        open={customModalOpen}
+        onClose={closeAllModals}
+        title={t('settings.customProvider')}
+      >
+        <GlassInput
+          id="custom-name"
+          label="Name"
+          value={customName}
+          onChange={(e) => setCustomName(e.target.value)}
+          placeholder="My Provider"
+        />
+        <FormField>
+          <GlassInput
+            id="custom-base-url"
+            label="Base URL (Endpoint)"
+            value={customBaseUrl}
+            onChange={(e) => setCustomBaseUrl(e.target.value)}
+            placeholder="https://api.example.com/v1"
+          />
+        </FormField>
+        <FormField>
+          <FieldLabel htmlFor="custom-type">API-Typ</FieldLabel>
+          <StyledSelect
+            id="custom-type"
+            value={customType}
+            onChange={(e) => setCustomType(e.target.value)}
+          >
+            <option value="openai">OpenAI-kompatibel</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="google">Google Gemini</option>
+          </StyledSelect>
+        </FormField>
+        <FormField>
+          <GlassInput
+            id="custom-model-id"
+            label="Model ID"
+            value={customModelId}
+            onChange={(e) => setCustomModelId(e.target.value)}
+            placeholder="gpt-4o, claude-3-opus, etc."
+          />
+        </FormField>
+        <FormField>
+          <GlassInput
+            id="custom-model-name"
+            label="Model Name (optional)"
+            value={customModelName}
+            onChange={(e) => setCustomModelName(e.target.value)}
+            placeholder="My Custom Model"
+          />
+        </FormField>
+        <FormField>
+          <GlassInput
+            id="custom-api-key"
+            label={t('settings.apiKey')}
+            type="password"
+            value={customApiKey}
+            onChange={(e) => setCustomApiKey(e.target.value)}
+            placeholder="sk-..."
+          />
+        </FormField>
+        <ModalActions>
+          <GlassButton onClick={closeAllModals}>{t('app.cancel')}</GlassButton>
+          <GlassButton variant="primary" onClick={handleSaveCustom} disabled={!customValid}>
+            {t('app.save')}
           </GlassButton>
         </ModalActions>
       </GlassModal>

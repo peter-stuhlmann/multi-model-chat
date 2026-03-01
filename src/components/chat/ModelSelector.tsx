@@ -1,24 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 interface ModelOption {
-  id: string;
+  modelId: string;
   name: string;
+  contextWindow?: number;
 }
 
 interface ProviderGroup {
-  providerId: string;
-  providerName: string;
+  id: string;
+  name: string;
+  hasKey: boolean;
   models: ModelOption[];
 }
 
-interface ModelSelectorProps {
-  providers: ProviderGroup[];
-  selectedModel: string | null;
-  onSelect: (modelId: string, providerId: string) => void;
-}
+const SelectorRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.md}`};
+`;
 
 const SelectWrapper = styled.div`
   ${glassPanel}
@@ -38,7 +42,7 @@ const StyledSelect = styled.select`
   font-size: ${({ theme }) => theme.typography.sizes.sm};
   padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
   cursor: pointer;
-  min-width: 160px;
+  min-width: 180px;
 
   option, optgroup {
     background: ${({ theme }) => theme.colors.surface};
@@ -51,51 +55,117 @@ const StyledSelect = styled.select`
   }
 `;
 
-export const ModelSelector: React.FC<ModelSelectorProps> = ({
-  providers,
-  selectedModel,
-  onSelect,
-}) => {
+const KeyHint = styled.span`
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.warning};
+`;
+
+export const ModelSelector: React.FC = () => {
   const { t } = useTranslation();
+  const activeProviderId = useSettingsStore((s) => s.activeProviderId);
+  const activeModelId = useSettingsStore((s) => s.activeModelId);
+  const setActiveProvider = useSettingsStore((s) => s.setActiveProvider);
+
+  const [providers, setProviders] = useState<ProviderGroup[]>([]);
+
+  useEffect(() => {
+    async function loadProviders() {
+      if (!window.electronAPI) {
+        // Fallback for dev/test mode
+        setProviders([
+          {
+            id: 'openai', name: 'OpenAI', hasKey: false,
+            models: [
+              { modelId: 'gpt-4o', name: 'GPT-4o' },
+              { modelId: 'gpt-4-turbo', name: 'GPT-4 Turbo' },
+              { modelId: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo' },
+            ],
+          },
+          {
+            id: 'anthropic', name: 'Anthropic', hasKey: false,
+            models: [
+              { modelId: 'claude-opus-4-6', name: 'Claude Opus 4.6' },
+              { modelId: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' },
+              { modelId: 'claude-haiku-4-5-20251001', name: 'Claude Haiku 4.5' },
+            ],
+          },
+          {
+            id: 'google', name: 'Google', hasKey: false,
+            models: [
+              { modelId: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash' },
+              { modelId: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
+            ],
+          },
+        ]);
+        return;
+      }
+
+      try {
+        const providerList = await window.electronAPI.providerList();
+        const groups: ProviderGroup[] = [];
+
+        for (const p of providerList) {
+          const models = await window.electronAPI.modelListByProvider(p.id);
+          groups.push({
+            id: p.id,
+            name: p.name,
+            hasKey: p.hasKey,
+            models: models.map((m) => ({
+              modelId: m.modelId,
+              name: m.name,
+              contextWindow: m.contextWindow,
+            })),
+          });
+        }
+
+        setProviders(groups);
+      } catch {
+        // Silent fail
+      }
+    }
+
+    loadProviders();
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    // value format: "providerId:modelId"
-    const [providerId, modelId] = value.split(':');
+    const [providerId, modelId] = e.target.value.split(':');
     if (providerId && modelId) {
-      onSelect(modelId, providerId);
+      setActiveProvider(providerId, modelId);
     }
   };
 
-  const currentValue = providers.reduce<string | undefined>((found, provider) => {
-    if (found) return found;
-    const model = provider.models.find((m) => m.id === selectedModel);
-    if (model) return `${provider.providerId}:${model.id}`;
-    return undefined;
-  }, undefined);
+  const currentValue = `${activeProviderId}:${activeModelId}`;
+  const activeProviderData = providers.find((p) => p.id === activeProviderId);
+  const needsKey = activeProviderData && !activeProviderData.hasKey;
 
   return (
-    <SelectWrapper>
-      <StyledSelect
-        value={currentValue || ''}
-        onChange={handleChange}
-        aria-label={t('chat.model')}
-      >
-        {!currentValue && (
-          <option value="" disabled>
-            {t('chat.model')}
-          </option>
-        )}
-        {providers.map((provider) => (
-          <optgroup key={provider.providerId} label={provider.providerName}>
-            {provider.models.map((model) => (
-              <option key={model.id} value={`${provider.providerId}:${model.id}`}>
-                {model.name}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </StyledSelect>
-    </SelectWrapper>
+    <SelectorRow>
+      <SelectWrapper>
+        <StyledSelect
+          value={currentValue}
+          onChange={handleChange}
+          aria-label={t('chat.model')}
+        >
+          {providers.map((provider) => (
+            <optgroup
+              key={provider.id}
+              label={`${provider.name}${provider.hasKey ? '' : ' (no key)'}`}
+            >
+              {provider.models.map((model) => (
+                <option
+                  key={`${provider.id}:${model.modelId}`}
+                  value={`${provider.id}:${model.modelId}`}
+                >
+                  {model.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </StyledSelect>
+      </SelectWrapper>
+      {needsKey && (
+        <KeyHint>{t('settings.apiKeyNotSet')}</KeyHint>
+      )}
+    </SelectorRow>
   );
 };

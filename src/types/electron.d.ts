@@ -12,8 +12,10 @@ export interface ElectronAPI {
   // Messages
   messageSend: (chatId: string, content: string, attachmentPaths?: string[]) => Promise<void>;
   messageList: (chatId: string) => Promise<MessageData[]>;
+  messageStream: (providerId: string, modelId: string, messages: ChatMessageData[]) => Promise<{ started: boolean }>;
+  messageStreamAbort: () => Promise<{ aborted: boolean }>;
   onStreamChunk: (callback: (chunk: string) => void) => () => void;
-  onStreamEnd: (callback: (message: MessageData) => void) => () => void;
+  onStreamEnd: (callback: (data: StreamEndData) => void) => () => void;
   onStreamError: (callback: (error: string) => void) => () => void;
 
   // Providers
@@ -49,6 +51,16 @@ export interface ElectronAPI {
   // Files
   fileSaveAttachment: (filePath: string) => Promise<AttachmentData>;
   fileGetAttachment: (id: string) => Promise<string>;
+
+  // Window controls
+  windowMinimize: () => void;
+  windowMaximize: () => void;
+  windowClose: () => void;
+  windowDevTools: () => void;
+  windowZoomIn: () => void;
+  windowZoomOut: () => void;
+  windowZoomReset: () => void;
+  windowFullscreen: () => void;
 }
 
 export interface ChatData {
@@ -137,6 +149,16 @@ export interface AttachmentData {
   mimeType: string;
   size: number;
   path: string;
+}
+
+export interface ChatMessageData {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+export interface StreamEndData {
+  fullText: string;
+  usage: { inputTokens: number; outputTokens: number };
 }
 
 declare global {

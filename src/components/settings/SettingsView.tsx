@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassCard, GlassButton } from '@/components/ui';
 import { useSettingsStore, ThemeMode } from '@/stores/settingsStore';
+import { useTokenStore } from '@/stores/tokenStore';
 import { LanguageSelector } from './LanguageSelector';
 import { ProviderSettings, ProviderInfo } from './ProviderSettings';
 import { LockSettings } from './LockSettings';
 
-const HARDCODED_PROVIDERS: ProviderInfo[] = [
+const FALLBACK_PROVIDERS: ProviderInfo[] = [
   { id: 'openai', name: 'OpenAI', type: 'openai', hasKey: false },
   { id: 'anthropic', name: 'Anthropic', type: 'anthropic', hasKey: false },
-  { id: 'google', name: 'Google AI', type: 'google', hasKey: false },
-  { id: 'mistral', name: 'Mistral', type: 'mistral', hasKey: false },
-  { id: 'ollama', name: 'Ollama (Local)', type: 'ollama', hasKey: false },
+  { id: 'google', name: 'Google', type: 'google', hasKey: false },
+  { id: 'groq', name: 'Groq', type: 'groq', hasKey: false },
 ];
 
 const Container = styled.div`
@@ -82,10 +82,85 @@ const Toggle = styled.button<{ $active: boolean }>`
   }
 `;
 
+const StyledSelect = styled.select`
+  width: 100%;
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.text};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    border-color: ${({ theme }) => theme.colors.primary};
+  }
+
+  option {
+    background: ${({ theme }) => theme.colors.surface};
+    color: ${({ theme }) => theme.colors.text};
+  }
+`;
+
 const DataButtonGroup = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.sm};
 `;
+
+const BudgetList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
+const BudgetRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
+const BudgetProviderName = styled.span`
+  min-width: 90px;
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  color: ${({ theme }) => theme.colors.text};
+  text-transform: capitalize;
+`;
+
+const BudgetInput = styled.input`
+  flex: 1;
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.text};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  width: 100px;
+
+  &:focus-visible {
+    border-color: ${({ theme }) => theme.colors.primary};
+  }
+
+  &::placeholder {
+    color: ${({ theme }) => theme.colors.textMuted};
+  }
+`;
+
+const BudgetInputLabel = styled.span`
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  white-space: nowrap;
+`;
+
+interface AudioDevice {
+  deviceId: string;
+  label: string;
+}
 
 export const SettingsView: React.FC = () => {
   const { t } = useTranslation();
@@ -96,22 +171,81 @@ export const SettingsView: React.FC = () => {
     setThreeBackground,
     voiceEnabled,
     setVoiceEnabled,
+    microphoneDeviceId,
+    setMicrophoneDeviceId,
   } = useSettingsStore();
 
-  const [providers, setProviders] = useState<ProviderInfo[]>(HARDCODED_PROVIDERS);
+  const { budgets, updateBudget } = useTokenStore();
+  const [providers, setProviders] = useState<ProviderInfo[]>(FALLBACK_PROVIDERS);
+  const [audioDevices, setAudioDevices] = useState<AudioDevice[]>([]);
 
-  const handleSaveKey = (providerId: string, _key: string) => {
+  // Load providers from IPC
+  useEffect(() => {
+    async function loadProviders() {
+      if (!window.electronAPI) return;
+      try {
+        const list = await window.electronAPI.providerList();
+        setProviders(
+          list.map((p) => ({
+            id: p.id,
+            name: p.name,
+            type: p.type,
+            hasKey: p.hasKey,
+          }))
+        );
+      } catch {
+        // Fallback to static list
+      }
+    }
+    loadProviders();
+  }, []);
+
+  useEffect(() => {
+    async function loadDevices() {
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true }).then((s) =>
+          s.getTracks().forEach((t) => t.stop())
+        );
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        setAudioDevices(
+          devices
+            .filter((d) => d.kind === 'audioinput')
+            .map((d, i) => ({
+              deviceId: d.deviceId,
+              label: d.label || `${t('settings.microphone')} ${i + 1}`,
+            }))
+        );
+      } catch {
+        // Permission denied or no devices
+      }
+    }
+    loadDevices();
+  }, [t]);
+
+  const handleSaveKey = async (providerId: string, key: string) => {
+    if (window.electronAPI) {
+      try {
+        await window.electronAPI.providerSaveKey(providerId, key);
+      } catch {
+        // Silent fail
+      }
+    }
     setProviders((prev) =>
       prev.map((p) => (p.id === providerId ? { ...p, hasKey: true } : p))
     );
-    // In real app, would call IPC to save key securely
   };
 
-  const handleDeleteKey = (providerId: string) => {
+  const handleDeleteKey = async (providerId: string) => {
+    if (window.electronAPI) {
+      try {
+        await window.electronAPI.providerDeleteKey(providerId);
+      } catch {
+        // Silent fail
+      }
+    }
     setProviders((prev) =>
       prev.map((p) => (p.id === providerId ? { ...p, hasKey: false } : p))
     );
-    // In real app, would call IPC to delete key
   };
 
   const themeButtons: { mode: ThemeMode; label: string }[] = [
@@ -153,6 +287,9 @@ export const SettingsView: React.FC = () => {
           providers={providers}
           onSaveKey={handleSaveKey}
           onDeleteKey={handleDeleteKey}
+          onAddCustom={(newProvider) => {
+            setProviders((prev) => [...prev, newProvider]);
+          }}
         />
       </SectionCard>
 
@@ -178,8 +315,9 @@ export const SettingsView: React.FC = () => {
 
       {/* Voice Section */}
       <SectionCard>
+        <SectionTitle>{t('settings.voice')}</SectionTitle>
         <ToggleRow>
-          <ToggleLabel>{t('settings.voice')}</ToggleLabel>
+          <ToggleLabel>{t('settings.voiceEnabled')}</ToggleLabel>
           <Toggle
             $active={voiceEnabled}
             onClick={() => setVoiceEnabled(!voiceEnabled)}
@@ -188,6 +326,72 @@ export const SettingsView: React.FC = () => {
             aria-label={t('settings.voice')}
           />
         </ToggleRow>
+        {voiceEnabled && audioDevices.length > 0 && (
+          <>
+            <SectionTitle style={{ marginTop: '12px', fontSize: '0.875rem' }}>
+              {t('settings.microphone')}
+            </SectionTitle>
+            <StyledSelect
+              value={microphoneDeviceId}
+              onChange={(e) => setMicrophoneDeviceId(e.target.value)}
+              aria-label={t('settings.microphone')}
+            >
+              <option value="">{t('settings.micDefault')}</option>
+              {audioDevices.map((d) => (
+                <option key={d.deviceId} value={d.deviceId}>
+                  {d.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </>
+        )}
+      </SectionCard>
+
+      {/* Budget Section */}
+      <SectionCard>
+        <SectionTitle>{t('settings.budgetPerProvider')}</SectionTitle>
+        <BudgetList>
+          {providers.map((provider) => {
+            const budget = budgets.find((b) => b.providerId === provider.id);
+            return (
+              <BudgetRow key={provider.id}>
+                <BudgetProviderName>{provider.name}</BudgetProviderName>
+                <BudgetInputLabel>{t('settings.budgetMonthlyLimit')}</BudgetInputLabel>
+                <BudgetInput
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={budget?.monthlyLimit || ''}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    updateBudget(provider.id, {
+                      monthlyLimit: isNaN(val) ? 0 : val,
+                    });
+                  }}
+                  aria-label={`${provider.name} ${t('settings.budgetMonthlyLimit')}`}
+                />
+                <BudgetInputLabel>{t('settings.budgetWarningAt')}</BudgetInputLabel>
+                <BudgetInput
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="5"
+                  placeholder="80"
+                  value={budget ? Math.round(budget.warningThreshold * 100) : ''}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    updateBudget(provider.id, {
+                      warningThreshold: isNaN(val) ? 0.8 : val / 100,
+                    });
+                  }}
+                  aria-label={`${provider.name} ${t('settings.budgetWarningAt')}`}
+                  style={{ width: '70px' }}
+                />
+              </BudgetRow>
+            );
+          })}
+        </BudgetList>
       </SectionCard>
 
       {/* Data Section */}

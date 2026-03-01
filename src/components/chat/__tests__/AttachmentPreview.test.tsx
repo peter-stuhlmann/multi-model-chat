@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
-import { render, screen } from '../../../test/test-utils';
+import { render, screen, fireEvent } from '../../../test/test-utils';
 import { AttachmentPreview } from '../AttachmentPreview';
 
 const originalCreateObjectURL = globalThis.URL.createObjectURL;
@@ -68,7 +68,11 @@ describe('AttachmentPreview', () => {
   it('shows image thumbnail for image files', () => {
     const imageFile = createMockFile('photo.png', 5000, 'image/png');
     render(<AttachmentPreview files={[imageFile]} onRemove={() => {}} />);
-    expect(screen.getByRole('img')).toBeInTheDocument();
+    const img = screen.getByRole('img', { hidden: true });
+    expect(img).toBeInTheDocument();
+    // Simulate image load to reveal thumbnail and hide skeleton
+    fireEvent.load(img);
+    expect(img).toBeVisible();
   });
 
   it('shows file icon for non-image files', () => {

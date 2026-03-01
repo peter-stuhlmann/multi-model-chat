@@ -7,7 +7,7 @@ describe('i18n', () => {
   });
 
   it('has German translations', () => {
-    expect(i18n.t('app.title')).toBe('Chat-Electron');
+    expect(i18n.t('app.title')).toBe('Multi Model Chat');
     expect(i18n.t('chat.newChat')).toBe('Neuer Chat');
   });
 

@@ -3,14 +3,21 @@ import styled from 'styled-components';
 import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 import { SearchBar } from './SearchBar';
+import { SearchResults } from './SearchResults';
 import { ChatItem, type ChatItemData } from './ChatItem';
+import { ThemeToggle } from '@/components/shared/ThemeToggle';
+import { useSearch } from '@/hooks/useSearch';
 
 interface SidebarProps {
   chats: ChatItemData[];
   activeChatId?: string;
   onNewChat: () => void;
   onSelectChat: (id: string) => void;
+  onDeleteChat?: (id: string) => void;
   onSearch: (query: string) => void;
+  onSettings?: () => void;
+  onDashboard?: () => void;
+  onLock?: () => void;
 }
 
 const SidebarContainer = styled.nav`
@@ -67,8 +74,7 @@ const ChatList = styled.div`
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xs};
-  padding: ${({ theme }) => `0 ${theme.spacing.md}`};
+  padding: ${({ theme }) => `0 ${theme.spacing.sm}`};
 `;
 
 const BottomSection = styled.div`
@@ -140,9 +146,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeChatId,
   onNewChat,
   onSelectChat,
+  onDeleteChat,
   onSearch,
+  onSettings,
+  onDashboard,
+  onLock,
 }) => {
   const { t } = useTranslation();
+  const { query, setQuery, results } = useSearch();
+
+  const handleSearch = (q: string) => {
+    setQuery(q);
+    onSearch(q);
+  };
+
+  const hasActiveSearch = query.trim().length >= 2;
 
   return (
     <SidebarContainer aria-label={t('sidebar.chats')}>
@@ -151,28 +169,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <PlusIcon />
           {t('chat.newChat')}
         </NewChatButton>
-        <SearchBar onSearch={onSearch} />
+        <SearchBar onSearch={handleSearch} />
       </TopSection>
 
-      <ChatList>
-        {chats.map((chat) => (
-          <ChatItem
-            key={chat.id}
-            chat={chat}
-            active={chat.id === activeChatId}
-            onClick={onSelectChat}
-          />
-        ))}
-      </ChatList>
+      {hasActiveSearch ? (
+        <ChatList>
+          <SearchResults results={results} query={query} onSelectChat={onSelectChat} />
+        </ChatList>
+      ) : (
+        <ChatList>
+          {chats.map((chat) => (
+            <ChatItem
+              key={chat.id}
+              chat={chat}
+              active={chat.id === activeChatId}
+              onClick={onSelectChat}
+              onDelete={onDeleteChat}
+            />
+          ))}
+        </ChatList>
+      )}
 
       <BottomSection>
-        <IconButton aria-label={t('a11y.openSettings')} type="button">
+        <ThemeToggle />
+        <IconButton aria-label={t('a11y.openSettings')} type="button" onClick={onSettings}>
           <SettingsIcon />
         </IconButton>
-        <IconButton aria-label={t('a11y.openDashboard')} type="button">
+        <IconButton aria-label={t('a11y.openDashboard')} type="button" onClick={onDashboard}>
           <DashboardIcon />
         </IconButton>
-        <IconButton aria-label={t('a11y.lockApp')} type="button">
+        <IconButton aria-label={t('a11y.lockApp')} type="button" onClick={onLock}>
           <LockIcon />
         </IconButton>
       </BottomSection>

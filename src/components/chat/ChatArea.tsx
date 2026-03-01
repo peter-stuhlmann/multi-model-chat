@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
+import { ModelSelector } from './ModelSelector';
+import type { MessageAttachment } from '@/stores/chatStore';
 
 interface Message {
   id: string;
@@ -12,15 +14,20 @@ interface Message {
   tokensInput?: number;
   tokensOutput?: number;
   cost?: number;
+  createdAt?: number;
+  modelId?: string;
+  attachments?: MessageAttachment[];
 }
 
 interface ChatAreaProps {
   messages: Message[];
   isLoading?: boolean;
   streamingContent?: string;
-  onSend: (content: string) => void;
-  onAttach?: () => void;
-  onVoice?: () => void;
+  onSend: (content: string, files?: File[]) => void;
+  onAbort?: () => void;
+  isRecording?: boolean;
+  onToggleRecording?: () => void;
+  voiceTranscript?: string;
 }
 
 const Container = styled.div`
@@ -72,8 +79,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   isLoading = false,
   streamingContent,
   onSend,
-  onAttach,
-  onVoice,
+  onAbort,
+  isRecording = false,
+  onToggleRecording,
+  voiceTranscript,
 }) => {
   const { t } = useTranslation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -87,6 +96,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   return (
     <Container>
+      <ModelSelector />
       <SrLiveRegion role="status" aria-live="polite" aria-atomic="true">
         {isLoading ? 'AI is generating a response...' : ''}
       </SrLiveRegion>
@@ -100,6 +110,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               tokensInput={msg.tokensInput}
               tokensOutput={msg.tokensOutput}
               cost={msg.cost}
+              createdAt={msg.createdAt}
+              modelId={msg.modelId}
+              attachments={msg.attachments}
             />
           ))}
           {streamingContent && (
@@ -120,9 +133,11 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       )}
       <ChatInput
         onSend={onSend}
-        onAttach={onAttach}
-        onVoice={onVoice}
+        onAbort={onAbort}
+        isRecording={isRecording}
+        onToggleRecording={onToggleRecording}
         loading={isLoading}
+        voiceTranscript={voiceTranscript}
       />
     </Container>
   );

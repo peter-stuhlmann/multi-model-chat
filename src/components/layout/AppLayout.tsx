@@ -1,15 +1,23 @@
 import React from 'react';
 import styled from 'styled-components';
 import { useUIStore } from '@/stores/uiStore';
+import { TitleBar } from './TitleBar';
 
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
-const LayoutContainer = styled.div`
+const Root = styled.div`
   display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100vh;
+  overflow: hidden;
+`;
+
+const LayoutContainer = styled.div`
+  display: flex;
+  flex: 1;
   overflow: hidden;
 `;
 
@@ -59,14 +67,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const main = childArray[1];
 
   return (
-    <LayoutContainer>
-      <Overlay $visible={sidebarOpen} onClick={toggleSidebar} aria-hidden="true" />
-      <SidebarArea $open={sidebarOpen} role="navigation">
-        {sidebar}
-      </SidebarArea>
-      <MainContent role="main">
-        {main}
-      </MainContent>
-    </LayoutContainer>
+    <Root>
+      <TitleBar />
+      <LayoutContainer>
+        <Overlay $visible={sidebarOpen} onClick={toggleSidebar} aria-hidden="true" />
+        <SidebarArea $open={sidebarOpen} role="navigation">
+          {sidebar}
+        </SidebarArea>
+        <MainContent role="main">
+          {main}
+        </MainContent>
+      </LayoutContainer>
+    </Root>
   );
 };

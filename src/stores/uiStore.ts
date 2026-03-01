@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface UIState {
   sidebarOpen: boolean;
@@ -20,12 +21,23 @@ const defaultState = {
   searchQuery: '',
 };
 
-export const useUIStore = create<UIState>((set) => ({
-  ...defaultState,
-  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
-  setLocked: (isLocked) => set({ isLocked }),
-  setActiveChatId: (activeChatId) => set({ activeChatId }),
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
-  reset: () => set(defaultState),
-}));
+export const useUIStore = create<UIState>()(
+  persist(
+    (set) => ({
+      ...defaultState,
+      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+      setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+      setLocked: (isLocked) => set({ isLocked }),
+      setActiveChatId: (activeChatId) => set({ activeChatId }),
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
+      reset: () => set(defaultState),
+    }),
+    {
+      name: 'ui-store',
+      partialize: (state) => ({
+        activeChatId: state.activeChatId,
+        sidebarOpen: state.sidebarOpen,
+      }),
+    }
+  )
+);

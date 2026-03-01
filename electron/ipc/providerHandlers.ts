@@ -1,55 +1,175 @@
 import { ipcMain } from 'electron';
 import { IPC_CHANNELS } from './channels';
+import type { ProviderRegistry } from '../providers/registry';
+import type { KeyVault } from '../keyVault';
+import type { ChatMessage } from '../providers/types';
 
-export function registerProviderHandlers(db: unknown, registry?: unknown, keyVault?: unknown) {
+let activeProvider: { abort: () => void } | null = null;
+
+export function registerProviderHandlers(
+  _db: unknown,
+  registry: ProviderRegistry,
+  keyVault: KeyVault
+) {
+  // List all registered providers with key status
   ipcMain.handle(IPC_CHANNELS.PROVIDER_LIST, async () => {
-    // TODO: Return list of registered providers from registry
-    return [
-      { id: 'openai', name: 'OpenAI', type: 'openai' },
-      { id: 'anthropic', name: 'Anthropic', type: 'anthropic' },
-      { id: 'google', name: 'Google AI', type: 'google' },
-      { id: 'mistral', name: 'Mistral', type: 'mistral' },
-      { id: 'ollama', name: 'Ollama (Local)', type: 'ollama' },
-    ];
+    return registry.listProviders().map((p) => ({
+      id: p.config.id,
+      name: p.config.name,
+      type: p.config.type,
+      baseUrl: p.config.baseUrl,
+      apiVersion: p.config.apiVersion,
+      isActive: true,
+      hasKey: keyVault.hasKey(p.config.id),
+    }));
   });
 
+  // Get specific provider
   ipcMain.handle(IPC_CHANNELS.PROVIDER_GET, async (_event, providerId: string) => {
-    // TODO: Get specific provider details
-    return null;
+    const provider = registry.getProvider(providerId);
+    if (!provider) return null;
+    return {
+      id: provider.config.id,
+      name: provider.config.name,
+      type: provider.config.type,
+      baseUrl: provider.config.baseUrl,
+      apiVersion: provider.config.apiVersion,
+      isActive: true,
+      hasKey: keyVault.hasKey(providerId),
+    };
   });
 
+  // Save API key securely
   ipcMain.handle(IPC_CHANNELS.PROVIDER_SAVE_KEY, async (_event, providerId: string, key: string) => {
-    // TODO: Save API key securely via keyVault
+    keyVault.setKey(providerId, key);
     return { success: true, providerId };
   });
 
+  // Delete API key
   ipcMain.handle(IPC_CHANNELS.PROVIDER_DELETE_KEY, async (_event, providerId: string) => {
-    // TODO: Delete API key from keyVault
+    keyVault.deleteKey(providerId);
     return { success: true, providerId };
   });
 
+  // Check if provider has a key
   ipcMain.handle(IPC_CHANNELS.PROVIDER_HAS_KEY, async (_event, providerId: string) => {
-    // TODO: Check if provider has a key in keyVault
-    return false;
+    return keyVault.hasKey(providerId);
   });
 
-  ipcMain.handle(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, async (_event, provider: unknown) => {
-    // TODO: Add custom provider to registry
-    return { success: true };
+  // Add custom provider
+  ipcMain.handle(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, async (_event, provider: {
+    name: string;
+    type: 'openai' | 'anthropic' | 'google' | 'groq' | 'custom';
+    baseUrl: string;
+    apiVersion?: string;
+    models?: { modelId: string; name: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[];
+  }) => {
+    const id = provider.name.toLowerCase().replace(/\s+/g, '-');
+    registry.addCustomProvider(
+      { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, apiVersion: provider.apiVersion },
+      provider.models || []
+    );
+    return { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, isActive: true, hasKey: false };
   });
 
+  // Remove provider
   ipcMain.handle(IPC_CHANNELS.PROVIDER_REMOVE, async (_event, providerId: string) => {
-    // TODO: Remove provider from registry
+    registry.removeProvider(providerId);
+    keyVault.deleteKey(providerId);
     return { success: true, providerId };
   });
 
+  // List all models across all providers
   ipcMain.handle(IPC_CHANNELS.MODEL_LIST, async () => {
-    // TODO: Return all models from all providers
-    return [];
+    const allModels: { id: string; providerId: string; name: string; modelId: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[] = [];
+    for (const provider of registry.listProviders()) {
+      for (const model of provider.models) {
+        allModels.push({
+          id: `${provider.config.id}:${model.modelId}`,
+          providerId: provider.config.id,
+          name: model.name,
+          modelId: model.modelId,
+          contextWindow: model.contextWindow,
+          priceInput: model.priceInput,
+          priceOutput: model.priceOutput,
+        });
+      }
+    }
+    return allModels;
   });
 
+  // List models for a specific provider
   ipcMain.handle(IPC_CHANNELS.MODEL_LIST_BY_PROVIDER, async (_event, providerId: string) => {
-    // TODO: Return models for a specific provider
-    return [];
+    const provider = registry.getProvider(providerId);
+    if (!provider) return [];
+    return provider.models.map((m) => ({
+      id: `${providerId}:${m.modelId}`,
+      providerId,
+      name: m.name,
+      modelId: m.modelId,
+      contextWindow: m.contextWindow,
+      priceInput: m.priceInput,
+      priceOutput: m.priceOutput,
+    }));
+  });
+
+  // Stream a message to an AI provider
+  ipcMain.handle(
+    IPC_CHANNELS.MESSAGE_STREAM,
+    async (event, providerId: string, modelId: string, messages: ChatMessage[]) => {
+      const provider = registry.getProvider(providerId);
+      if (!provider) {
+        throw new Error(`Provider "${providerId}" not found`);
+      }
+
+      const apiKey = keyVault.getKey(providerId);
+      if (!apiKey) {
+        throw new Error(`No API key configured for "${providerId}". Please add your key in Settings.`);
+      }
+
+      activeProvider = provider;
+
+      // Start streaming - don't await so the invoke returns immediately
+      provider
+        .sendMessage(messages, modelId, apiKey, {
+          onChunk: (chunk) => {
+            if (!event.sender.isDestroyed()) {
+              event.sender.send(IPC_CHANNELS.MESSAGE_STREAM_CHUNK, chunk);
+            }
+          },
+          onEnd: (fullText, usage) => {
+            activeProvider = null;
+            if (!event.sender.isDestroyed()) {
+              event.sender.send(IPC_CHANNELS.MESSAGE_STREAM_END, { fullText, usage });
+            }
+          },
+          onError: (error) => {
+            activeProvider = null;
+            if (!event.sender.isDestroyed()) {
+              event.sender.send(IPC_CHANNELS.MESSAGE_STREAM_ERROR, error.message);
+            }
+          },
+        })
+        .catch((error) => {
+          activeProvider = null;
+          if (!event.sender.isDestroyed()) {
+            event.sender.send(
+              IPC_CHANNELS.MESSAGE_STREAM_ERROR,
+              error instanceof Error ? error.message : String(error)
+            );
+          }
+        });
+
+      return { started: true };
+    }
+  );
+
+  // Abort active stream
+  ipcMain.handle(IPC_CHANNELS.MESSAGE_STREAM_ABORT, async () => {
+    if (activeProvider) {
+      activeProvider.abort();
+      activeProvider = null;
+    }
+    return { aborted: true };
   });
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useChatStore } from '@/stores/chatStore';
 
 export interface SearchResult {
   chatId: string;
@@ -12,6 +13,28 @@ export interface UseSearchReturn {
   setQuery: (query: string) => void;
   results: SearchResult[];
   isSearching: boolean;
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function buildHighlight(content: string, query: string): string {
+  const escaped = escapeHtml(content);
+  const escapedQuery = escapeHtml(query);
+  const regex = new RegExp(`(${escapedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return escaped.replace(regex, '<mark>$1</mark>');
+}
+
+function buildSnippet(content: string, query: string, contextChars = 60): string {
+  const lower = content.toLowerCase();
+  const idx = lower.indexOf(query.toLowerCase());
+  if (idx === -1) return buildHighlight(content.slice(0, contextChars * 2), query);
+
+  const start = Math.max(0, idx - contextChars);
+  const end = Math.min(content.length, idx + query.length + contextChars);
+  const snippet = (start > 0 ? '...' : '') + content.slice(start, end) + (end < content.length ? '...' : '');
+  return buildHighlight(snippet, query);
 }
 
 export function useSearch(): UseSearchReturn {
@@ -31,15 +54,59 @@ export function useSearch(): UseSearchReturn {
       // Use IPC when available in Electron environment
       if (typeof window !== 'undefined' && window.electronAPI?.chatSearch) {
         const apiResults = await window.electronAPI.chatSearch(q);
-        setResults(
-          apiResults.map((r) => ({
-            chatId: r.chatId,
-            chatTitle: r.chatTitle,
-            messageContent: r.content,
-            highlight: r.highlight,
-          }))
-        );
+        if (apiResults && apiResults.length > 0) {
+          setResults(
+            apiResults.map((r) => ({
+              chatId: r.chatId,
+              chatTitle: r.chatTitle,
+              messageContent: r.content,
+              highlight: r.highlight,
+            }))
+          );
+          return;
+        }
       }
+
+      // In-memory fallback: search through store messages
+      const { chats, messages } = useChatStore.getState();
+      const lowerQ = q.toLowerCase();
+      const found: SearchResult[] = [];
+      const seen = new Set<string>();
+
+      // Search chat titles first
+      for (const chat of chats) {
+        if ((chat.title || '').toLowerCase().includes(lowerQ)) {
+          const key = `title-${chat.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            found.push({
+              chatId: chat.id,
+              chatTitle: chat.title || 'New Chat',
+              messageContent: chat.title || '',
+              highlight: buildHighlight(chat.title || 'New Chat', q),
+            });
+          }
+        }
+      }
+
+      // Search message content
+      for (const msg of messages) {
+        if (msg.content.toLowerCase().includes(lowerQ)) {
+          const key = `msg-${msg.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            const chat = chats.find((c) => c.id === msg.chatId);
+            found.push({
+              chatId: msg.chatId,
+              chatTitle: chat?.title || 'New Chat',
+              messageContent: msg.content,
+              highlight: buildSnippet(msg.content, q),
+            });
+          }
+        }
+      }
+
+      setResults(found);
     } finally {
       setIsSearching(false);
     }

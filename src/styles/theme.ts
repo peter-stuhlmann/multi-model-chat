@@ -91,7 +91,7 @@ export const darkTheme: typeof lightTheme = {
     surfaceHover: '#1a1a35',
     text: '#e8e8f0',
     textSecondary: '#a8a8c8',
-    textMuted: '#686888',
+    textMuted: '#8888a8',
     primary: '#8b7cf7',
     primaryHover: '#9d90ff',
     secondary: '#00e5df',

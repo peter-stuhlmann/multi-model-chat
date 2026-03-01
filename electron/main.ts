@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain, session } from 'electron';
 import path from 'path';
 import { createSplashWindow, updateSplashProgress, closeSplashWindow } from './splash';
 import { registerChatHandlers } from './ipc/chatHandlers';
@@ -6,6 +6,9 @@ import { registerProviderHandlers } from './ipc/providerHandlers';
 import { registerAuthHandlers } from './ipc/authHandlers';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
 import { registerTokenHandlers } from './ipc/tokenHandlers';
+import { IPC_CHANNELS } from './ipc/channels';
+import { ProviderRegistry } from './providers/registry';
+import { KeyVault } from './keyVault';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -19,10 +22,15 @@ async function createWindow() {
   // const db = initDatabase();
   const db = null; // Placeholder until database module is wired
 
+  // Init provider registry and key vault
+  updateSplashProgress(50, 'Anbieter laden...');
+  const registry = new ProviderRegistry();
+  const keyVault = new KeyVault();
+
   // Register IPC handlers
-  updateSplashProgress(60, 'Anbieter laden...');
+  updateSplashProgress(60, 'IPC-Handler registrieren...');
   registerChatHandlers(db);
-  registerProviderHandlers(db);
+  registerProviderHandlers(db, registry, keyVault);
   registerAuthHandlers(db);
   registerSettingsHandlers(db);
   registerTokenHandlers(db);
@@ -36,11 +44,47 @@ async function createWindow() {
     minWidth: 280,
     minHeight: 400,
     show: false,
+    frame: false,
+    titleBarStyle: 'hidden',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+
+  // Window control handlers
+  ipcMain.on(IPC_CHANNELS.WINDOW_MINIMIZE, () => mainWindow?.minimize());
+  ipcMain.on(IPC_CHANNELS.WINDOW_MAXIMIZE, () => {
+    if (mainWindow?.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow?.maximize();
+    }
+  });
+  ipcMain.on(IPC_CHANNELS.WINDOW_CLOSE, () => mainWindow?.close());
+  ipcMain.on(IPC_CHANNELS.WINDOW_DEV_TOOLS, () => mainWindow?.webContents.toggleDevTools());
+  ipcMain.on(IPC_CHANNELS.WINDOW_ZOOM_IN, () => {
+    const wc = mainWindow?.webContents;
+    if (wc) wc.setZoomLevel(wc.getZoomLevel() + 0.5);
+  });
+  ipcMain.on(IPC_CHANNELS.WINDOW_ZOOM_OUT, () => {
+    const wc = mainWindow?.webContents;
+    if (wc) wc.setZoomLevel(wc.getZoomLevel() - 0.5);
+  });
+  ipcMain.on(IPC_CHANNELS.WINDOW_ZOOM_RESET, () => {
+    mainWindow?.webContents.setZoomLevel(0);
+  });
+  ipcMain.on(IPC_CHANNELS.WINDOW_FULLSCREEN, () => {
+    mainWindow?.setFullScreen(!mainWindow.isFullScreen());
+  });
+
+  // Grant microphone permission for Web Speech API
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(permission === 'media');
+  });
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => {
+    return permission === 'media';
   });
 
   if (process.env.VITE_DEV_SERVER_URL) {

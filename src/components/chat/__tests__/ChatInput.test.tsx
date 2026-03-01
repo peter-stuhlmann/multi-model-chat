@@ -19,7 +19,7 @@ describe('ChatInput', () => {
     const input = screen.getByRole('textbox');
     await user.type(input, 'Hello');
     await user.click(screen.getByRole('button', { name: /send/i }));
-    expect(onSend).toHaveBeenCalledWith('Hello');
+    expect(onSend).toHaveBeenCalledWith('Hello', undefined);
   });
 
   it('clears input after sending', async () => {

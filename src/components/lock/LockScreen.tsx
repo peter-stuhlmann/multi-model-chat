@@ -83,8 +83,47 @@ export const LockScreen: React.FC<LockScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const threeContainerRef = useRef<HTMLDivElement>(null);
+  const PIN_LENGTH = 4;
   const [pin, setPin] = useState('');
   const [password, setPassword] = useState('');
+  const [biometricError, setBiometricError] = useState<string | null>(null);
+  const [biometricAttempted, setBiometricAttempted] = useState(false);
+
+  // Auto-unlock when PIN is fully entered
+  useEffect(() => {
+    if (method === 'pin' && pin.length === PIN_LENGTH) {
+      onUnlock(pin);
+    }
+  }, [pin, method, onUnlock]);
+
+  // Auto-attempt biometric verification on mount
+  useEffect(() => {
+    if (method !== 'biometric' || biometricAttempted) return;
+    setBiometricAttempted(true);
+    attemptBiometric();
+  }, [method, biometricAttempted]);
+
+  const attemptBiometric = async () => {
+    setBiometricError(null);
+    if (!window.electronAPI) {
+      setBiometricError('Biometric authentication is not available');
+      return;
+    }
+    try {
+      const result = await window.electronAPI.authBiometricVerify();
+      if (result && typeof result === 'object' && 'success' in result) {
+        if ((result as { success: boolean }).success) {
+          onUnlock('biometric-verified');
+        } else {
+          setBiometricError(
+            (result as { error?: string }).error || t('lock.wrongCredential')
+          );
+        }
+      }
+    } catch {
+      setBiometricError(t('lock.wrongCredential'));
+    }
+  };
 
   // Initialize Three.js LockScene (only in browser with WebGL)
   useEffect(() => {
@@ -130,7 +169,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
           <FormWrapper>
             {method === 'pin' && (
-              <PinInput value={pin} onChange={setPin} />
+              <PinInput value={pin} onChange={setPin} length={PIN_LENGTH} />
             )}
 
             {method === 'password' && (
@@ -144,15 +183,34 @@ export const LockScreen: React.FC<LockScreenProps> = ({
               />
             )}
 
+            {method === 'biometric' && (
+              <>
+                <div style={{ fontSize: '3rem', opacity: 0.6 }} aria-hidden="true">&#128270;</div>
+                {biometricError && (
+                  <ErrorMessage role="alert">{biometricError}</ErrorMessage>
+                )}
+                <GlassButton
+                  type="button"
+                  variant="primary"
+                  onClick={attemptBiometric}
+                  aria-label={t('lock.useBiometric')}
+                >
+                  {t('lock.useBiometric')}
+                </GlassButton>
+              </>
+            )}
+
             {error && <ErrorMessage role="alert">{error}</ErrorMessage>}
 
-            <GlassButton
-              type="submit"
-              variant="primary"
-              aria-label={t('lock.unlock')}
-            >
-              {t('lock.unlock')}
-            </GlassButton>
+            {method !== 'biometric' && (
+              <GlassButton
+                type="submit"
+                variant="primary"
+                aria-label={t('lock.unlock')}
+              >
+                {t('lock.unlock')}
+              </GlassButton>
+            )}
           </FormWrapper>
         </form>
       </Card>

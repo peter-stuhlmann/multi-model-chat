@@ -1,7 +1,30 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { useChatStore, type Message } from '@/stores/chatStore';
+import { useChatStore, type Message, type MessageAttachment } from '@/stores/chatStore';
 import { useUIStore } from '@/stores/uiStore';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { useTokenStore } from '@/stores/tokenStore';
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function filesToAttachments(files: File[]): Promise<MessageAttachment[]> {
+  return Promise.all(
+    files.map(async (file) => ({
+      id: uuidv4(),
+      filename: file.name,
+      mimeType: file.type,
+      size: file.size,
+      dataUrl: await fileToDataUrl(file),
+    }))
+  );
+}
 
 export function useChat() {
   const {
@@ -20,9 +43,98 @@ export function useChat() {
   const activeChatId = useUIStore((s) => s.activeChatId);
   const setActiveChatId = useUIStore((s) => s.setActiveChatId);
 
+  // Use refs to avoid stale closures in IPC listeners
+  const activeChatIdRef = useRef(activeChatId);
+  activeChatIdRef.current = activeChatId;
+
   const activeMessages = messages.filter((m) => m.chatId === activeChatId);
 
+  // Set up IPC stream listeners
+  useEffect(() => {
+    if (!window.electronAPI) return;
+
+    const unsubChunk = window.electronAPI.onStreamChunk((chunk: string) => {
+      appendStreamContent(chunk);
+    });
+
+    const unsubEnd = window.electronAPI.onStreamEnd((data: unknown) => {
+      const { fullText, usage } = data as {
+        fullText: string;
+        usage: { inputTokens: number; outputTokens: number };
+      };
+
+      const chatId = activeChatIdRef.current;
+      if (!chatId) return;
+
+      // Calculate cost based on active model pricing
+      const { activeProviderId, activeModelId } = useSettingsStore.getState();
+      const cost = calculateCost(usage.inputTokens, usage.outputTokens, activeModelId);
+
+      const assistantMessage: Message = {
+        id: uuidv4(),
+        chatId,
+        role: 'assistant',
+        content: fullText,
+        tokensInput: usage.inputTokens,
+        tokensOutput: usage.outputTokens,
+        cost,
+        createdAt: Date.now(),
+        modelId: activeModelId,
+      };
+
+      addMessage(assistantMessage);
+      setStreaming(false);
+      clearStreamContent();
+
+      // Track token usage
+      useTokenStore.getState().addUsage({
+        providerId: activeProviderId,
+        modelId: activeModelId,
+        date: new Date().toISOString().split('T')[0],
+        tokensInput: usage.inputTokens,
+        tokensOutput: usage.outputTokens,
+        cost,
+      });
+    });
+
+    const unsubError = window.electronAPI.onStreamError((error: string) => {
+      const chatId = activeChatIdRef.current;
+      if (!chatId) return;
+
+      const { activeModelId: errorModelId } = useSettingsStore.getState();
+      const errorMessage: Message = {
+        id: uuidv4(),
+        chatId,
+        role: 'assistant',
+        content: `**Error:** ${error}`,
+        tokensInput: 0,
+        tokensOutput: 0,
+        cost: 0,
+        createdAt: Date.now(),
+        modelId: errorModelId,
+      };
+
+      addMessage(errorMessage);
+      setStreaming(false);
+      clearStreamContent();
+    });
+
+    return () => {
+      unsubChunk();
+      unsubEnd();
+      unsubError();
+    };
+  }, [addMessage, appendStreamContent, clearStreamContent, setStreaming]);
+
   const createChat = useCallback(() => {
+    // If the active chat has no messages yet, just keep it — don't create another empty one
+    if (activeChatId) {
+      const activeMsgs = useChatStore.getState().messages.filter((m) => m.chatId === activeChatId);
+      if (activeMsgs.length === 0) {
+        return activeChatId;
+      }
+    }
+
     const chatId = uuidv4();
     const newChat = {
       id: chatId,
@@ -33,12 +145,11 @@ export function useChat() {
     };
     setChats([newChat, ...chats]);
     setActiveChatId(chatId);
-    setMessages([]);
     return chatId;
-  }, [chats, setChats, setActiveChatId, setMessages]);
+  }, [activeChatId, chats, setChats, setActiveChatId]);
 
   const sendMessage = useCallback(
-    (content: string) => {
+    async (content: string, files?: File[]) => {
       let chatId = activeChatId;
 
       // Create a new chat if none is active
@@ -55,6 +166,9 @@ export function useChat() {
         setActiveChatId(chatId);
       }
 
+      // Convert files to storable attachments
+      const attachments = files?.length ? await filesToAttachments(files) : undefined;
+
       const userMessage: Message = {
         id: uuidv4(),
         chatId,
@@ -64,6 +178,7 @@ export function useChat() {
         tokensOutput: 0,
         cost: 0,
         createdAt: Date.now(),
+        attachments,
       };
 
       addMessage(userMessage);
@@ -80,35 +195,125 @@ export function useChat() {
         );
       }
 
-      // For now, just mark as streaming (actual AI integration will come later)
       setStreaming(true);
+      clearStreamContent();
 
-      // Simulate a response (placeholder until AI providers are implemented)
-      setTimeout(() => {
-        const assistantMessage: Message = {
-          id: uuidv4(),
-          chatId: chatId!,
-          role: 'assistant',
-          content: 'This is a placeholder response. AI providers will be integrated in a future task.',
-          tokensInput: 0,
-          tokensOutput: 0,
-          cost: 0,
-          createdAt: Date.now(),
-        };
-        addMessage(assistantMessage);
-        setStreaming(false);
-        clearStreamContent();
-      }, 1000);
+      // Build message history for the API
+      const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+      const apiMessages = allMessages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+      // Use IPC to stream through the main process
+      if (window.electronAPI?.messageStream) {
+        const { activeProviderId, activeModelId } = useSettingsStore.getState();
+
+        try {
+          await window.electronAPI.messageStream(activeProviderId, activeModelId, apiMessages);
+        } catch (error) {
+          const errMsg = error instanceof Error ? error.message : String(error);
+          addMessage({
+            id: uuidv4(),
+            chatId: chatId!,
+            role: 'assistant',
+            content: `**Error:** ${errMsg}`,
+            tokensInput: 0,
+            tokensOutput: 0,
+            cost: 0,
+            createdAt: Date.now(),
+            modelId: activeModelId,
+          });
+          setStreaming(false);
+        }
+      } else {
+        // Fallback for development without Electron (web mode / tests)
+        setTimeout(() => {
+          const assistantMessage: Message = {
+            id: uuidv4(),
+            chatId: chatId!,
+            role: 'assistant',
+            content: 'AI providers are only available in the Electron app. Please configure your API keys in Settings.',
+            tokensInput: 0,
+            tokensOutput: 0,
+            cost: 0,
+            createdAt: Date.now(),
+          };
+          addMessage(assistantMessage);
+          setStreaming(false);
+          clearStreamContent();
+        }, 500);
+      }
     },
     [activeChatId, chats, setChats, setActiveChatId, addMessage, setStreaming, clearStreamContent]
   );
 
+  const abortStream = useCallback(() => {
+    if (window.electronAPI?.messageStreamAbort) {
+      window.electronAPI.messageStreamAbort();
+    }
+
+    // Read partial text before clearing
+    const partialText = useChatStore.getState().streamingContent;
+    const chatId = activeChatIdRef.current;
+
+    // Clear streaming FIRST to avoid duplicate render
+    setStreaming(false);
+    clearStreamContent();
+
+    // Then save whatever was streamed so far as a message
+    if (chatId && partialText.trim()) {
+      const { activeProviderId, activeModelId } = useSettingsStore.getState();
+      // Estimate input tokens from all messages sent in this chat
+      const chatMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+      const inputText = chatMessages.map((m) => m.content).join(' ');
+      const estimatedInput = Math.ceil(inputText.length / 4);
+      const estimatedOutput = Math.ceil(partialText.length / 4);
+      const cost = calculateCost(estimatedInput, estimatedOutput, activeModelId);
+
+      addMessage({
+        id: uuidv4(),
+        chatId,
+        role: 'assistant',
+        content: partialText + '\n\n*[abgebrochen]*',
+        tokensInput: estimatedInput,
+        tokensOutput: estimatedOutput,
+        cost,
+        createdAt: Date.now(),
+        modelId: activeModelId,
+      });
+
+      useTokenStore.getState().addUsage({
+        providerId: activeProviderId,
+        modelId: activeModelId,
+        date: new Date().toISOString().split('T')[0],
+        tokensInput: estimatedInput,
+        tokensOutput: estimatedOutput,
+        cost,
+      });
+    }
+  }, [addMessage, setStreaming, clearStreamContent]);
+
   const selectChat = useCallback(
     (chatId: string) => {
       setActiveChatId(chatId);
-      // In a real implementation, load messages from database
     },
     [setActiveChatId]
+  );
+
+  const deleteChat = useCallback(
+    (chatId: string) => {
+      const remaining = chats.filter((c) => c.id !== chatId);
+      setChats(remaining);
+      // Remove all messages belonging to this chat
+      const remainingMessages = useChatStore.getState().messages.filter((m) => m.chatId !== chatId);
+      setMessages(remainingMessages);
+      // If the deleted chat was active, switch to the next one or clear
+      if (activeChatId === chatId) {
+        setActiveChatId(remaining.length > 0 ? remaining[0].id : null);
+      }
+    },
+    [chats, activeChatId, setChats, setMessages, setActiveChatId]
   );
 
   return {
@@ -120,7 +325,28 @@ export function useChat() {
     createChat,
     sendMessage,
     selectChat,
+    deleteChat,
+    abortStream,
     appendStreamContent,
     clearStreamContent,
   };
+}
+
+/** Calculate cost in USD based on model pricing (prices are per 1M tokens) */
+function calculateCost(inputTokens: number, outputTokens: number, modelId: string): number {
+  const pricing: Record<string, { input: number; output: number }> = {
+    'gpt-4o': { input: 2.5, output: 10.0 },
+    'gpt-4-turbo': { input: 10.0, output: 30.0 },
+    'gpt-3.5-turbo': { input: 0.5, output: 1.5 },
+    'claude-opus-4-6': { input: 15.0, output: 75.0 },
+    'claude-sonnet-4-6': { input: 3.0, output: 15.0 },
+    'claude-haiku-4-5-20251001': { input: 0.8, output: 4.0 },
+    'gemini-2.0-flash': { input: 0.075, output: 0.3 },
+    'gemini-1.5-pro': { input: 1.25, output: 5.0 },
+    'llama-3.3-70b-versatile': { input: 0.59, output: 0.79 },
+    'llama-3.1-8b-instant': { input: 0.05, output: 0.08 },
+  };
+
+  const prices = pricing[modelId] || { input: 1.0, output: 2.0 };
+  return (inputTokens * prices.input + outputTokens * prices.output) / 1_000_000;
 }

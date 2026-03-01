@@ -13,6 +13,7 @@ export class OpenAIProvider extends BaseProvider {
       model: modelId,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
       stream: true,
+      stream_options: { include_usage: true },
     };
   }
 

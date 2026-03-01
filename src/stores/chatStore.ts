@@ -1,4 +1,13 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export interface MessageAttachment {
+  id: string;
+  filename: string;
+  mimeType: string;
+  size: number;
+  dataUrl: string;
+}
 
 export interface Message {
   id: string;
@@ -9,6 +18,8 @@ export interface Message {
   tokensOutput: number;
   cost: number;
   createdAt: number;
+  modelId?: string;
+  attachments?: MessageAttachment[];
 }
 
 export interface Chat {
@@ -40,15 +51,26 @@ const defaultState = {
   streamingContent: '',
 };
 
-export const useChatStore = create<ChatState>((set) => ({
-  ...defaultState,
-  setChats: (chats) => set({ chats }),
-  setMessages: (messages) => set({ messages }),
-  addMessage: (message) =>
-    set((state) => ({ messages: [...state.messages, message] })),
-  setStreaming: (isStreaming) => set({ isStreaming }),
-  appendStreamContent: (chunk) =>
-    set((state) => ({ streamingContent: state.streamingContent + chunk })),
-  clearStreamContent: () => set({ streamingContent: '' }),
-  reset: () => set(defaultState),
-}));
+export const useChatStore = create<ChatState>()(
+  persist(
+    (set) => ({
+      ...defaultState,
+      setChats: (chats) => set({ chats }),
+      setMessages: (messages) => set({ messages }),
+      addMessage: (message) =>
+        set((state) => ({ messages: [...state.messages, message] })),
+      setStreaming: (isStreaming) => set({ isStreaming }),
+      appendStreamContent: (chunk) =>
+        set((state) => ({ streamingContent: state.streamingContent + chunk })),
+      clearStreamContent: () => set({ streamingContent: '' }),
+      reset: () => set(defaultState),
+    }),
+    {
+      name: 'chat-store',
+      partialize: (state) => ({
+        chats: state.chats,
+        messages: state.messages,
+      }),
+    }
+  )
+);

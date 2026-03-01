@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import styled from 'styled-components';
+import React, { useMemo, useState } from 'react';
+import styled, { keyframes } from 'styled-components';
 import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 
@@ -41,6 +41,39 @@ const FileCard = styled.li`
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   flex-shrink: 0;
   max-width: 200px;
+`;
+
+const shimmer = keyframes`
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+`;
+
+const SkeletonBox = styled.div`
+  width: 64px;
+  height: 64px;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: linear-gradient(
+    90deg,
+    ${({ theme }) => theme.colors.surface} 25%,
+    ${({ theme }) => theme.glass.backgroundHover} 50%,
+    ${({ theme }) => theme.colors.surface} 75%
+  );
+  background-size: 400px 100%;
+  animation: ${shimmer} 1.5s ease-in-out infinite;
+`;
+
+const SkeletonText = styled.div<{ $width?: string }>`
+  height: 12px;
+  width: ${({ $width }) => $width || '80px'};
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    ${({ theme }) => theme.colors.surface} 25%,
+    ${({ theme }) => theme.glass.backgroundHover} 50%,
+    ${({ theme }) => theme.colors.surface} 75%
+  );
+  background-size: 400px 100%;
+  animation: ${shimmer} 1.5s ease-in-out infinite;
 `;
 
 const Thumbnail = styled.img`
@@ -127,6 +160,7 @@ interface FileItemProps {
 const FileItem: React.FC<FileItemProps> = ({ file, index, onRemove }) => {
   const { t } = useTranslation();
   const isImage = file.type.startsWith('image/');
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   const previewUrl = useMemo(() => {
     if (isImage) {
@@ -139,17 +173,32 @@ const FileItem: React.FC<FileItemProps> = ({ file, index, onRemove }) => {
     return null;
   }, [file, isImage]);
 
+  const showSkeleton = isImage && previewUrl && !imageLoaded;
+
   return (
     <FileCard>
+      {showSkeleton && <SkeletonBox />}
       {previewUrl ? (
-        <Thumbnail src={previewUrl} alt={file.name} />
+        <Thumbnail
+          src={previewUrl}
+          alt={file.name}
+          onLoad={() => setImageLoaded(true)}
+          style={showSkeleton ? { display: 'none' } : undefined}
+        />
       ) : (
         <FileIconSvg />
       )}
-      <FileInfo>
-        <FileName>{file.name}</FileName>
-        <FileSize>{formatFileSize(file.size)}</FileSize>
-      </FileInfo>
+      {showSkeleton ? (
+        <FileInfo>
+          <SkeletonText $width="90px" />
+          <SkeletonText $width="50px" />
+        </FileInfo>
+      ) : (
+        <FileInfo>
+          <FileName>{file.name}</FileName>
+          <FileSize>{formatFileSize(file.size)}</FileSize>
+        </FileInfo>
+      )}
       <RemoveButton
         type="button"
         aria-label={`${t('chat.removeAttachment')} ${file.name}`}

@@ -1,9 +1,13 @@
-import React from 'react';
-import styled, { css } from 'styled-components';
+import React, { useCallback, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import styled, { css, keyframes } from 'styled-components';
+import { useTranslation } from 'react-i18next';
 import { glassPanel } from '@/styles/glass';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
+import type { MessageAttachment } from '@/stores/chatStore';
+import { Lightbox } from './Lightbox';
 
 interface MessageBubbleProps {
   role: 'user' | 'assistant' | 'system';
@@ -11,7 +15,9 @@ interface MessageBubbleProps {
   tokensInput?: number;
   tokensOutput?: number;
   cost?: number;
-  attachments?: string[];
+  createdAt?: number;
+  modelId?: string;
+  attachments?: MessageAttachment[];
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -94,53 +100,180 @@ const Bubble = styled.div<{ $role: string }>`
   }
 `;
 
-const TokenBadge = styled.div`
+const AttachmentGrid = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: ${({ theme }) => theme.spacing.xs};
+`;
+
+const ThumbButton = styled.button`
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color ${({ theme }) => theme.transitions.fast},
+              transform ${({ theme }) => theme.transitions.fast};
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+`;
+
+const ThumbImage = styled.img`
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+`;
+
+const FileThumb = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: rgba(0, 0, 0, 0.1);
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: inherit;
+`;
+
+const MetaRow = styled.div`
+  display: flex;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
   margin-top: ${({ theme }) => theme.spacing.xs};
   font-size: ${({ theme }) => theme.typography.sizes.xs};
-  color: ${({ theme }) => theme.colors.textMuted};
-  opacity: 0.7;
+  color: ${({ theme }) => theme.colors.text};
+  opacity: 0.85;
 `;
 
-const CopyButton = styled.button`
+const TokenBadge = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
+const ModelBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: rgba(255, 255, 255, 0.1);
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+`;
+
+const tooltipFadeIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+`;
+
+const CostWrapper = styled.span`
+  cursor: default;
+`;
+
+const CostTooltip = styled.span<{ $top: number; $left: number }>`
+  position: fixed;
+  top: ${({ $top }) => $top}px;
+  left: ${({ $left }) => $left}px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: ${({ theme }) => `6px ${theme.spacing.sm}`};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.text};
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  pointer-events: none;
+  z-index: 9999;
+  animation: ${tooltipFadeIn} 0.18s ease forwards;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: ${({ theme }) => theme.glass.border};
+  }
+`;
+
+const CopyButton = styled.button<{ $copied?: boolean }>`
   position: absolute;
   top: ${({ theme }) => theme.spacing.xs};
   right: ${({ theme }) => theme.spacing.xs};
-  background: rgba(255, 255, 255, 0.15);
+  background: ${({ $copied }) => ($copied ? 'rgba(39, 174, 96, 0.3)' : 'rgba(255, 255, 255, 0.15)')};
   border: none;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  color: inherit;
+  color: ${({ $copied }) => ($copied ? '#2ecc71' : 'inherit')};
   cursor: pointer;
   padding: 2px 6px;
   font-size: ${({ theme }) => theme.typography.sizes.xs};
   opacity: 0;
-  transition: opacity ${({ theme }) => theme.transitions.fast};
+  transition: opacity ${({ theme }) => theme.transitions.fast},
+              background 0.2s ease, color 0.2s ease;
 
   pre:hover & {
     opacity: 1;
   }
 
+  ${({ $copied }) => $copied && 'opacity: 1;'}
+
   &:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: ${({ $copied }) => ($copied ? 'rgba(39, 174, 96, 0.4)' : 'rgba(255, 255, 255, 0.25)')};
   }
 `;
 
-const CodeBlockWrapper: React.FC<React.HTMLAttributes<HTMLPreElement> & { children?: React.ReactNode }> = ({ children, ...props }) => {
-  const handleCopy = () => {
-    const codeEl = (props as Record<string, unknown>).node as HTMLElement | undefined;
-    const text = typeof children === 'string' ? children : '';
-    if (codeEl) {
-      navigator.clipboard.writeText(codeEl.textContent || '');
-    } else {
-      navigator.clipboard.writeText(text);
-    }
-  };
+const CodeBlockWrapper = ({ children, node, ...rest }: Record<string, unknown> & { children?: React.ReactNode; node?: unknown }) => {
+  const preRef = useRef<HTMLPreElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(() => {
+    const code = preRef.current?.querySelector('code');
+    const text = code?.textContent || preRef.current?.textContent || '';
+    if (!text) return;
+
+    // Fallback copy method that works reliably in Electron
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, []);
 
   return (
-    <pre {...props}>
-      <CopyButton onClick={handleCopy} type="button" aria-label="Copy code">
-        Copy
+    <pre {...(rest as React.HTMLAttributes<HTMLPreElement>)} ref={preRef}>
+      <CopyButton onClick={handleCopy} type="button" aria-label="Copy code" $copied={copied}>
+        {copied ? '✓ Copied' : 'Copy'}
       </CopyButton>
       {children}
     </pre>
@@ -153,29 +286,124 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   tokensInput,
   tokensOutput,
   cost,
+  createdAt,
+  modelId,
+  attachments,
 }) => {
-  const hasTokenInfo = tokensInput !== undefined || tokensOutput !== undefined;
+  const { t } = useTranslation();
+  const tooltipId = useId();
+  const hasTokenInfo = role === 'assistant' && (tokensInput !== undefined || tokensOutput !== undefined);
+  const isEstimated = role === 'assistant' && content.includes('[abgebrochen]');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
+  const costRef = useRef<HTMLSpanElement>(null);
+
+  const messagesPerCent = cost && cost > 0 ? Math.floor(0.01 / cost) : 0;
+
+  const showTooltip = useCallback(() => {
+    if (!costRef.current) return;
+    const rect = costRef.current.getBoundingClientRect();
+    setTooltipPos({ top: rect.top - 8, left: rect.left + rect.width / 2 });
+  }, []);
+
+  const hideTooltip = useCallback(() => setTooltipPos(null), []);
+
+  const imageAttachments = attachments?.filter((a) => a.mimeType.startsWith('image/')) ?? [];
 
   return (
     <BubbleWrapper $role={role}>
       <Bubble $role={role}>
-        <Markdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeHighlight]}
-          components={{
-            pre: CodeBlockWrapper,
-          }}
-        >
-          {content}
-        </Markdown>
-        {hasTokenInfo && (
-          <TokenBadge>
-            {tokensInput !== undefined && <span>In: {tokensInput}</span>}
-            {tokensOutput !== undefined && <span>Out: {tokensOutput}</span>}
-            {cost !== undefined && <span>${cost.toFixed(4)}</span>}
-          </TokenBadge>
+        {attachments && attachments.length > 0 && (
+          <AttachmentGrid>
+            {attachments.map((att) => {
+              const isImage = att.mimeType.startsWith('image/');
+              if (isImage) {
+                const imgIndex = imageAttachments.findIndex((a) => a.id === att.id);
+                return (
+                  <ThumbButton
+                    key={att.id}
+                    type="button"
+                    aria-label={att.filename}
+                    onClick={() => setLightboxIndex(imgIndex)}
+                  >
+                    <ThumbImage src={att.dataUrl} alt={att.filename} />
+                  </ThumbButton>
+                );
+              }
+              return (
+                <FileThumb key={att.id}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  {att.filename}
+                </FileThumb>
+              );
+            })}
+          </AttachmentGrid>
+        )}
+        {content && (
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeHighlight]}
+            components={{
+              pre: CodeBlockWrapper,
+            }}
+          >
+            {content}
+          </Markdown>
+        )}
+        {(createdAt || hasTokenInfo || modelId) && (
+          <MetaRow>
+            {modelId && role === 'assistant' && (
+              <ModelBadge>{modelId}</ModelBadge>
+            )}
+            {createdAt && (
+              <span>
+                {new Date(createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                {' '}
+                {new Date(createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+            )}
+            {hasTokenInfo && (
+              <TokenBadge>
+                {tokensInput !== undefined && tokensInput > 0 && (
+                  <span>{isEstimated ? '~' : ''}In: {tokensInput}</span>
+                )}
+                {tokensOutput !== undefined && tokensOutput > 0 && (
+                  <span>{isEstimated ? '~' : ''}Out: {tokensOutput}{isEstimated ? ' (geschätzt)' : ''}</span>
+                )}
+                {cost !== undefined && (
+                  <CostWrapper
+                    ref={costRef}
+                    tabIndex={0}
+                    aria-describedby={messagesPerCent > 0 ? tooltipId : undefined}
+                    onMouseEnter={showTooltip}
+                    onMouseLeave={hideTooltip}
+                    onFocus={showTooltip}
+                    onBlur={hideTooltip}
+                  >
+                    {isEstimated ? '~' : ''}${cost.toFixed(4)}
+                  </CostWrapper>
+                )}
+              </TokenBadge>
+            )}
+          </MetaRow>
         )}
       </Bubble>
+      {lightboxIndex !== null && (
+        <Lightbox
+          attachments={imageAttachments}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
+      {tooltipPos && messagesPerCent > 0 && createPortal(
+        <CostTooltip role="tooltip" id={tooltipId} $top={tooltipPos.top} $left={tooltipPos.left}>
+          {t('chat.costTooltip', { count: messagesPerCent })}
+        </CostTooltip>,
+        document.body
+      )}
     </BubbleWrapper>
   );
 };

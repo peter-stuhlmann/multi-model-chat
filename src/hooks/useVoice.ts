@@ -1,6 +1,7 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { useSettingsStore } from '@/stores/settingsStore';
 
-// Web Speech API type declarations (not available in all environments)
+// Web Speech API type declarations
 interface SpeechRecognitionEvent extends Event {
   resultIndex: number;
   results: SpeechRecognitionResultList;
@@ -22,6 +23,11 @@ interface SpeechRecognitionAlternative {
   confidence: number;
 }
 
+interface SpeechRecognitionErrorEvent extends Event {
+  error: string;
+  message?: string;
+}
+
 interface SpeechRecognitionInstance extends EventTarget {
   continuous: boolean;
   interimResults: boolean;
@@ -31,7 +37,7 @@ interface SpeechRecognitionInstance extends EventTarget {
   abort(): void;
   onresult: ((event: SpeechRecognitionEvent) => void) | null;
   onend: (() => void) | null;
-  onerror: ((event: Event) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
 }
 
 interface SpeechRecognitionConstructor {
@@ -54,50 +60,104 @@ export interface UseVoiceReturn {
   isSpeaking: boolean;
   stopSpeaking: () => void;
   isSupported: boolean;
+  error: string | null;
 }
 
 export function useVoice(): UseVoiceReturn {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+
+  const microphoneDeviceId = useSettingsStore((s) => s.microphoneDeviceId);
 
   const isSupported =
     typeof window !== 'undefined' &&
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
-  const startListening = useCallback(() => {
+  // Cleanup media stream on unmount
+  useEffect(() => {
+    return () => {
+      mediaStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const stopMediaStream = useCallback(() => {
+    mediaStreamRef.current?.getTracks().forEach((t) => t.stop());
+    mediaStreamRef.current = null;
+  }, []);
+
+  const startListening = useCallback(async () => {
     if (!isSupported) return;
+    setError(null);
+
+    // Request microphone access first — warms up permission for Speech API
+    try {
+      const constraints: MediaStreamConstraints = {
+        audio: microphoneDeviceId
+          ? { deviceId: { exact: microphoneDeviceId } }
+          : true,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      mediaStreamRef.current = stream;
+    } catch {
+      setError('microphone-denied');
+      return;
+    }
 
     const SpeechRecognitionCtor =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognitionCtor) return;
 
     const recognition = new SpeechRecognitionCtor();
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = true;
     recognition.lang = document.documentElement.lang || 'de-DE';
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let finalTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        finalTranscript += event.results[i][0].transcript;
+      let text = '';
+      for (let i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
       }
-      setTranscript(finalTranscript);
+      setTranscript(text);
     };
 
-    recognition.onend = () => setIsListening(false);
-    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => {
+      setIsListening(false);
+      stopMediaStream();
+    };
+
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (event.error === 'network') {
+        setError('network');
+      } else if (event.error === 'not-allowed') {
+        setError('microphone-denied');
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        setError(event.error);
+      }
+      setIsListening(false);
+      stopMediaStream();
+    };
 
     recognitionRef.current = recognition;
-    recognition.start();
-    setIsListening(true);
-  }, [isSupported]);
+
+    try {
+      recognition.start();
+      setIsListening(true);
+      setTranscript('');
+    } catch {
+      setError('start-failed');
+      stopMediaStream();
+    }
+  }, [isSupported, microphoneDeviceId, stopMediaStream]);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
     setIsListening(false);
-  }, []);
+    stopMediaStream();
+  }, [stopMediaStream]);
 
   const speak = useCallback((text: string) => {
     if (!('speechSynthesis' in window)) return;
@@ -122,5 +182,6 @@ export function useVoice(): UseVoiceReturn {
     isSpeaking,
     stopSpeaking,
     isSupported,
+    error,
   };
 }

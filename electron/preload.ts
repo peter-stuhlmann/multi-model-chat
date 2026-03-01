@@ -23,6 +23,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_SEND, chatId, content, attachmentPaths),
   messageList: (chatId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_LIST, chatId),
+  messageStream: (providerId: string, modelId: string, messages: unknown[]) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_STREAM, providerId, modelId, messages),
+  messageStreamAbort: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.MESSAGE_STREAM_ABORT),
   onStreamChunk: (callback: (chunk: string) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, chunk: string) => callback(chunk);
     ipcRenderer.on(IPC_CHANNELS.MESSAGE_STREAM_CHUNK, handler);
@@ -100,4 +104,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE_ATTACHMENT, filePath),
   fileGetAttachment: (id: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_ATTACHMENT, id),
+
+  // Window controls
+  windowMinimize: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),
+  windowMaximize: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MAXIMIZE),
+  windowClose: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_CLOSE),
+  windowDevTools: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_DEV_TOOLS),
+  windowZoomIn: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_ZOOM_IN),
+  windowZoomOut: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_ZOOM_OUT),
+  windowZoomReset: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_ZOOM_RESET),
+  windowFullscreen: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_FULLSCREEN),
 });
