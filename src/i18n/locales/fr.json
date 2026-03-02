@@ -68,7 +68,9 @@
     "compareWaiting": "En attente...",
     "compareHint": "Sélectionnez deux modèles et envoyez un message",
     "documentParsed": "Texte extrait",
-    "documentParseError": "Impossible d'extraire le texte"
+    "documentParseError": "Impossible d'extraire le texte",
+    "readAloud": "Lire à voix haute",
+    "stopReading": "Arrêter la lecture"
   },
   "currency": {
     "title": "Devise",

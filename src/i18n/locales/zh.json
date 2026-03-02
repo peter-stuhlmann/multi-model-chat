@@ -68,7 +68,9 @@
     "compareWaiting": "等待中...",
     "compareHint": "选择两个模型并发送消息",
     "documentParsed": "文本已提取",
-    "documentParseError": "无法提取文本"
+    "documentParseError": "无法提取文本",
+    "readAloud": "朗读",
+    "stopReading": "停止朗读"
   },
   "currency": {
     "title": "货币",

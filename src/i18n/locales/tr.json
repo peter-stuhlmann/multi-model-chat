@@ -68,7 +68,9 @@
     "compareWaiting": "Bekleniyor...",
     "compareHint": "İki model seçin ve bir mesaj gönderin",
     "documentParsed": "Metin çıkarıldı",
-    "documentParseError": "Metin çıkarılamadı"
+    "documentParseError": "Metin çıkarılamadı",
+    "readAloud": "Sesli oku",
+    "stopReading": "Okumayı durdur"
   },
   "currency": {
     "title": "Para Birimi",

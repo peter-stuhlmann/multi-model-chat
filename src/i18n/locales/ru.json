@@ -68,7 +68,9 @@
     "compareWaiting": "Ожидание...",
     "compareHint": "Выберите две модели и отправьте сообщение",
     "documentParsed": "Текст извлечён",
-    "documentParseError": "Не удалось извлечь текст"
+    "documentParseError": "Не удалось извлечь текст",
+    "readAloud": "Прочитать вслух",
+    "stopReading": "Остановить чтение"
   },
   "currency": {
     "title": "Валюта",

@@ -42,6 +42,9 @@ interface ChatAreaProps {
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
+  onSpeak?: (text: string) => void;
+  isSpeaking?: boolean;
+  onStopSpeaking?: () => void;
 }
 
 const Container = styled.div`
@@ -165,6 +168,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
+  onSpeak,
+  isSpeaking = false,
+  onStopSpeaking,
 }) => {
   const { t } = useTranslation();
   const messageListRef = useRef<HTMLDivElement>(null);
@@ -381,6 +387,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 attachments={msg.attachments}
                 highlightTerm={highlightTerm}
                 onFork={onFork}
+                onSpeak={onSpeak}
+                isSpeaking={isSpeaking}
+                onStopSpeaking={onStopSpeaking}
               />
             </div>
           ))}

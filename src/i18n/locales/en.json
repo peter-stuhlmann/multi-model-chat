@@ -68,7 +68,9 @@
     "compareWaiting": "Waiting...",
     "compareHint": "Select two models and send a message",
     "documentParsed": "Text extracted",
-    "documentParseError": "Could not extract text"
+    "documentParseError": "Could not extract text",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading"
   },
   "currency": {
     "title": "Currency",

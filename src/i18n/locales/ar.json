@@ -68,7 +68,9 @@
     "compareWaiting": "في الانتظار...",
     "compareHint": "اختر نموذجين وأرسل رسالة",
     "documentParsed": "تم استخراج النص",
-    "documentParseError": "تعذر استخراج النص"
+    "documentParseError": "تعذر استخراج النص",
+    "readAloud": "قراءة بصوت عالٍ",
+    "stopReading": "إيقاف القراءة"
   },
   "currency": {
     "title": "العملة",

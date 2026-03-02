@@ -60,7 +60,7 @@ const AppContent: React.FC = () => {
     exportChat,
     isExporting,
   } = useChat();
-  const { isListening, transcript, startListening, stopListening } = useVoice();
+  const { isListening, transcript, startListening, stopListening, speak, isSpeaking, stopSpeaking } = useVoice();
   const activeChatId = useUIStore((s) => s.activeChatId);
   const isLocked = useUIStore((s) => s.isLocked);
   const searchQuery = useUIStore((s) => s.searchQuery);
@@ -247,6 +247,9 @@ const AppContent: React.FC = () => {
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}
+        onSpeak={speak}
+        isSpeaking={isSpeaking}
+        onStopSpeaking={stopSpeaking}
       />
     );
   };

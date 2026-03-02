@@ -68,7 +68,9 @@
     "compareWaiting": "Wartet...",
     "compareHint": "Wählen Sie zwei Modelle und senden Sie eine Nachricht",
     "documentParsed": "Text extrahiert",
-    "documentParseError": "Text konnte nicht extrahiert werden"
+    "documentParseError": "Text konnte nicht extrahiert werden",
+    "readAloud": "Vorlesen",
+    "stopReading": "Vorlesen stoppen"
   },
   "currency": {
     "title": "Währung",

@@ -68,7 +68,9 @@
     "compareWaiting": "Wachten...",
     "compareHint": "Selecteer twee modellen en stuur een bericht",
     "documentParsed": "Tekst geëxtraheerd",
-    "documentParseError": "Tekst kon niet worden geëxtraheerd"
+    "documentParseError": "Tekst kon niet worden geëxtraheerd",
+    "readAloud": "Voorlezen",
+    "stopReading": "Voorlezen stoppen"
   },
   "currency": {
     "title": "Valuta",

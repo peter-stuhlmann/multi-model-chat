@@ -68,7 +68,9 @@
     "compareWaiting": "Esperando...",
     "compareHint": "Seleccione dos modelos y envíe un mensaje",
     "documentParsed": "Texto extraído",
-    "documentParseError": "No se pudo extraer el texto"
+    "documentParseError": "No se pudo extraer el texto",
+    "readAloud": "Leer en voz alta",
+    "stopReading": "Detener lectura"
   },
   "currency": {
     "title": "Moneda",

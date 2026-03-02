@@ -24,6 +24,9 @@ interface MessageBubbleProps {
   attachments?: MessageAttachment[];
   highlightTerm?: string | null;
   onFork?: (messageId: string) => void;
+  onSpeak?: (text: string) => void;
+  isSpeaking?: boolean;
+  onStopSpeaking?: () => void;
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -224,6 +227,31 @@ const ForkButton = styled.button`
   }
 `;
 
+const SpeakButton = styled.button<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: none;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  opacity: ${({ $active }) => ($active ? '1' : '0')};
+  transition: opacity 150ms, background 150ms;
+
+  ${Bubble}:hover & {
+    opacity: ${({ $active }) => ($active ? '1' : '0.6')};
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1 !important;
+  }
+`;
+
 /* BubbleWrapper hover activates ForkButton visibility via adjacent MetaRow */
 
 const CostTooltip = styled.span<{ $top: number; $left: number }>`
@@ -328,6 +356,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   attachments,
   highlightTerm,
   onFork,
+  onSpeak,
+  isSpeaking = false,
+  onStopSpeaking,
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
@@ -487,6 +518,27 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   </CostWrapper>
                 )}
               </TokenBadge>
+            )}
+            {role === 'assistant' && onSpeak && (
+              <SpeakButton
+                type="button"
+                title={isSpeaking ? t('chat.stopReading') : t('chat.readAloud')}
+                $active={isSpeaking}
+                onClick={() => isSpeaking ? onStopSpeaking?.() : onSpeak(content)}
+              >
+                {isSpeaking ? (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <rect x="6" y="6" width="12" height="12" rx="1" />
+                  </svg>
+                ) : (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  </svg>
+                )}
+                {isSpeaking ? t('chat.stopReading') : t('chat.readAloud')}
+              </SpeakButton>
             )}
             {onFork && messageId && (
               <ForkButton

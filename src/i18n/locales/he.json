@@ -68,7 +68,9 @@
     "compareWaiting": "ממתין...",
     "compareHint": "בחר שני מודלים ושלח הודעה",
     "documentParsed": "הטקסט חולץ",
-    "documentParseError": "לא ניתן לחלץ טקסט"
+    "documentParseError": "לא ניתן לחלץ טקסט",
+    "readAloud": "הקראה",
+    "stopReading": "עצור הקראה"
   },
   "currency": {
     "title": "מטבע",
