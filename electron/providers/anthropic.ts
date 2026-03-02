@@ -54,7 +54,7 @@ export class AnthropicProvider extends BaseProvider {
   }
 
   buildUrl(): string {
-    return `${this.config.baseUrl}/v1/messages`;
+    return `${this.config.baseUrl.replace(/\/+$/, '')}/v1/messages`;
   }
 
   async sendMessage(

@@ -17,11 +17,8 @@ export class KeyVault {
 
   private load(): void {
     try {
-      if (!fs.existsSync(this.filePath)) return;
-
-      const data = fs.readFileSync(this.filePath);
-
-      if (safeStorage.isEncryptionAvailable()) {
+      if (safeStorage.isEncryptionAvailable() && fs.existsSync(this.filePath)) {
+        const data = fs.readFileSync(this.filePath);
         const decrypted = safeStorage.decryptString(data);
         const parsed = JSON.parse(decrypted) as Record<string, string>;
         for (const [k, v] of Object.entries(parsed)) {
@@ -29,22 +26,22 @@ export class KeyVault {
         }
       }
     } catch {
-      // If decryption fails (e.g. different machine), start fresh
+      // Decryption failed (e.g. different machine) — start with empty keys
       this.keys.clear();
     }
   }
 
   private save(): void {
+    // Only persist to disk when OS encryption is available.
+    // Without encryption, keys remain in-memory only for the session.
+    if (!safeStorage.isEncryptionAvailable()) return;
+
     try {
-      if (!safeStorage.isEncryptionAvailable()) {
-        // Refuse to store keys without encryption — keys remain in-memory only
-        return;
-      }
       const data = JSON.stringify(Object.fromEntries(this.keys));
       const encrypted = safeStorage.encryptString(data);
       fs.writeFileSync(this.filePath, encrypted);
     } catch {
-      // Write failed — keys remain in-memory only for this session
+      // Write failed — keys remain in-memory only
     }
   }
 

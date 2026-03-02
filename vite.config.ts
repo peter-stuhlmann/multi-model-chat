@@ -10,6 +10,9 @@ export default defineConfig({
     electron([
       {
         entry: 'electron/main.ts',
+        onstart(args) {
+          args.startup(['.', '--no-sandbox', '--log-level=3']);
+        },
         vite: {
           build: {
             outDir: 'dist-electron',

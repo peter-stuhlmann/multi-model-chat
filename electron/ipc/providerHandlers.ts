@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 import { IPC_CHANNELS } from './channels';
 import type { ProviderRegistry } from '../providers/registry';
 import type { KeyVault } from '../keyVault';
+import type { CustomProviderStore } from '../customProviderStore';
 import type { ChatMessage } from '../providers/types';
 import { checkProviderHealth } from '../providers/healthCheck';
 
@@ -52,7 +53,8 @@ let activeProvider: { abort: () => void } | null = null;
 export function registerProviderHandlers(
   _db: unknown,
   registry: ProviderRegistry,
-  keyVault: KeyVault
+  keyVault: KeyVault,
+  customProviderStore?: CustomProviderStore
 ) {
   // List all registered providers with key status
   ipcMain.handle(IPC_CHANNELS.PROVIDER_LIST, async () => {
@@ -115,10 +117,10 @@ export function registerProviderHandlers(
     }
 
     const id = provider.name.toLowerCase().replace(/\s+/g, '-');
-    registry.addCustomProvider(
-      { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, apiVersion: provider.apiVersion },
-      provider.models || []
-    );
+    const config = { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, apiVersion: provider.apiVersion };
+    const models = provider.models || [];
+    registry.addCustomProvider(config, models);
+    customProviderStore?.add(config, models);
     return { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, isActive: true, hasKey: false };
   });
 
@@ -143,6 +145,7 @@ export function registerProviderHandlers(
   ipcMain.handle(IPC_CHANNELS.PROVIDER_REMOVE, async (_event, providerId: string) => {
     registry.removeProvider(providerId);
     keyVault.deleteKey(providerId);
+    customProviderStore?.remove(providerId);
     return { success: true, providerId };
   });
 

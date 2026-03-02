@@ -38,7 +38,9 @@ export class OpenAIProvider extends BaseProvider {
   }
 
   buildUrl(): string {
-    return `${this.config.baseUrl}/chat/completions`;
+    const base = this.config.baseUrl.replace(/\/+$/, '');
+    if (base.endsWith('/chat/completions')) return base;
+    return `${base}/chat/completions`;
   }
 
   async sendMessage(
@@ -63,7 +65,17 @@ export class OpenAIProvider extends BaseProvider {
       clearTimeout(timeout);
 
       if (!response.ok) {
-        throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+        const body = await response.text().catch(() => '');
+        let detail = '';
+        try {
+          const parsed = JSON.parse(body);
+          detail = parsed?.error?.message || parsed?.message || body;
+        } catch {
+          detail = body;
+        }
+        throw new Error(
+          `OpenAI API error: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ''}`
+        );
       }
 
       const reader = response.body?.getReader();

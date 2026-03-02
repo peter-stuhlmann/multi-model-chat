@@ -6,6 +6,8 @@ directories:
   output: release
   buildResources: resources
 
+afterPack: ./scripts/afterPack.cjs
+
 files:
   - dist/**/*
   - dist-electron/**/*
@@ -16,13 +18,13 @@ win:
     - target: nsis
       arch:
         - x64
-  icon: resources/icon.png
+  icon: resources/icon.ico
 
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   license: LICENSE
-  installerIcon: resources/icon.png
+  installerIcon: resources/icon.ico
 
 linux:
   target:

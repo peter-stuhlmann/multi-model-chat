@@ -33,7 +33,7 @@ export class OllamaProvider extends BaseProvider {
   }
 
   buildUrl(): string {
-    return `${this.config.baseUrl}/chat`;
+    return `${this.config.baseUrl.replace(/\/+$/, '')}/chat`;
   }
 
   async sendMessage(

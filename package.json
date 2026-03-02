@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "description": "Multi-provider AI chat desktop application",
   "main": "dist-electron/main.js",
-  "author": "Chat-Electron",
+  "author": {
+    "name": "Peter R. Stuhlmann",
+    "email": "info@peter-stuhlmann.de"
+  },
   "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && electron-builder",
+    "build:win": "tsc && vite build && node scripts/build-win.cjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

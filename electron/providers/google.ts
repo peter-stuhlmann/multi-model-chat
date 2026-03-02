@@ -37,7 +37,7 @@ export class GoogleProvider extends BaseProvider {
   }
 
   buildUrl(modelId: string): string {
-    return `${this.config.baseUrl}/models/${modelId}:streamGenerateContent?alt=sse`;
+    return `${this.config.baseUrl.replace(/\/+$/, '')}/models/${modelId}:streamGenerateContent?alt=sse`;
   }
 
   async sendMessage(

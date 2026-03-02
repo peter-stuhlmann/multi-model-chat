@@ -22,14 +22,6 @@ const DEFAULT_PROVIDERS: ProviderDefinition[] = [
     },
     models: [
       {
-        modelId: 'gpt-5.2',
-        name: 'GPT-5.2',
-        contextWindow: 256000,
-        priceInput: 5.0,
-        priceOutput: 20.0,
-        supportsImageGen: true,
-      },
-      {
         modelId: 'gpt-4o',
         name: 'GPT-4o',
         contextWindow: 128000,
@@ -43,27 +35,6 @@ const DEFAULT_PROVIDERS: ProviderDefinition[] = [
         contextWindow: 128000,
         priceInput: 0.15,
         priceOutput: 0.6,
-      },
-      {
-        modelId: 'gpt-4.1',
-        name: 'GPT-4.1',
-        contextWindow: 1047576,
-        priceInput: 2.0,
-        priceOutput: 8.0,
-      },
-      {
-        modelId: 'gpt-4.1-mini',
-        name: 'GPT-4.1 Mini',
-        contextWindow: 1047576,
-        priceInput: 0.4,
-        priceOutput: 1.6,
-      },
-      {
-        modelId: 'gpt-4.1-nano',
-        name: 'GPT-4.1 Nano',
-        contextWindow: 1047576,
-        priceInput: 0.1,
-        priceOutput: 0.4,
       },
       {
         modelId: 'o3',

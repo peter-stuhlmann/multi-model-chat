@@ -15,6 +15,7 @@ import { initAutoUpdater } from './services/updateService';
 import { IPC_CHANNELS } from './ipc/channels';
 import { ProviderRegistry } from './providers/registry';
 import { KeyVault } from './keyVault';
+import { CustomProviderStore } from './customProviderStore';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -32,11 +33,21 @@ async function createWindow() {
   updateSplashProgress(50, 'Anbieter laden...');
   const registry = new ProviderRegistry();
   const keyVault = new KeyVault();
+  const customProviderStore = new CustomProviderStore();
+
+  // Restore persisted custom providers
+  for (const { config, models } of customProviderStore.load()) {
+    try {
+      registry.addCustomProvider(config, models);
+    } catch {
+      // Skip invalid entries
+    }
+  }
 
   // Register IPC handlers
   updateSplashProgress(60, 'IPC-Handler registrieren...');
   registerChatHandlers(db);
-  registerProviderHandlers(db, registry, keyVault);
+  registerProviderHandlers(db, registry, keyVault, customProviderStore);
   registerAuthHandlers(db);
   registerSettingsHandlers(db);
   registerTokenHandlers(db);
@@ -125,7 +136,7 @@ async function createWindow() {
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob: https:",
           "media-src 'self' blob:",
-          "connect-src 'self' https://*.openai.com https://*.anthropic.com https://*.googleapis.com https://*.groq.com https://*.mistral.ai https://*.deepseek.com https://*.x.ai",
+          "connect-src 'self' https://*.openai.com https://*.anthropic.com https://*.googleapis.com https://*.groq.com https://*.mistral.ai https://*.deepseek.com https://*.x.ai https://dns.google",
           "font-src 'self' data:",
           "worker-src 'self' blob:",
         ].join('; ');
