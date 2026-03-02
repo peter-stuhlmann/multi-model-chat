@@ -2,28 +2,28 @@ import { ipcMain, systemPreferences } from 'electron';
 import { IPC_CHANNELS } from './channels';
 
 export function registerAuthHandlers(db: unknown) {
-  ipcMain.handle(IPC_CHANNELS.AUTH_SET_PIN, async (_event, pin: string) => {
-    // TODO: Hash PIN with bcrypt and store in DB
-    return { success: true };
+  ipcMain.handle(IPC_CHANNELS.AUTH_SET_PIN, async (_event, _pin: string) => {
+    // Not yet implemented — fail-secure
+    return { success: false, error: 'PIN authentication not yet implemented' };
   });
 
-  ipcMain.handle(IPC_CHANNELS.AUTH_SET_PASSWORD, async (_event, password: string) => {
-    // TODO: Hash password with bcrypt and store in DB
-    return { success: true };
+  ipcMain.handle(IPC_CHANNELS.AUTH_SET_PASSWORD, async (_event, _password: string) => {
+    // Not yet implemented — fail-secure
+    return { success: false, error: 'Password authentication not yet implemented' };
   });
 
-  ipcMain.handle(IPC_CHANNELS.AUTH_VERIFY, async (_event, credential: string) => {
-    // TODO: Compare credential against stored hash
-    return { success: true };
+  ipcMain.handle(IPC_CHANNELS.AUTH_VERIFY, async (_event, _credential: string) => {
+    // Not yet implemented — fail-secure (deny by default)
+    return { success: false, error: 'Authentication not yet implemented' };
   });
 
   ipcMain.handle(IPC_CHANNELS.AUTH_HAS_CREDENTIALS, async () => {
-    // TODO: Check if any auth credentials are stored
+    // No credential storage yet — correctly returns false
     return false;
   });
 
   ipcMain.handle(IPC_CHANNELS.AUTH_CLEAR, async () => {
-    // TODO: Remove stored credentials from DB
+    // No credential storage yet — nothing to clear
     return { success: true };
   });
 

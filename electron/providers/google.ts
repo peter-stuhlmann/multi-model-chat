@@ -36,8 +36,8 @@ export class GoogleProvider extends BaseProvider {
     return body;
   }
 
-  buildUrl(modelId: string, apiKey: string): string {
-    return `${this.config.baseUrl}/models/${modelId}:streamGenerateContent?alt=sse&key=${apiKey}`;
+  buildUrl(modelId: string): string {
+    return `${this.config.baseUrl}/models/${modelId}:streamGenerateContent?alt=sse`;
   }
 
   async sendMessage(
@@ -51,9 +51,12 @@ export class GoogleProvider extends BaseProvider {
     const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
 
     try {
-      const response = await fetch(this.buildUrl(modelId, apiKey), {
+      const response = await fetch(this.buildUrl(modelId), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify(this.buildRequestBody(messages, modelId)),
         signal: this.abortController.signal,
       });

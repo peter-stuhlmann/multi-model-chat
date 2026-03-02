@@ -29,16 +29,17 @@ describe('getHealthCheckUrl', () => {
     expect(getHealthCheckUrl(config, 'sk-ant-test')).toBe('https://api.anthropic.com/v1/messages');
   });
 
-  it('returns /models?key=KEY for google type', () => {
+  it('returns /models for google type (key in header, not URL)', () => {
     const config: ProviderConfig = {
       id: 'google', name: 'Google', type: 'google',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     };
-    expect(getHealthCheckUrl(config, 'AIza-test'))
-      .toBe('https://generativelanguage.googleapis.com/v1beta/models?key=AIza-test');
+    const url = getHealthCheckUrl(config, 'AIza-test');
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models');
+    expect(url).not.toContain('key=');
   });
 
-  it('returns /models without key param for google when no key', () => {
+  it('returns /models for google when no key', () => {
     const config: ProviderConfig = {
       id: 'google', name: 'Google', type: 'google',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
@@ -179,7 +180,7 @@ describe('checkProviderHealth', () => {
     );
   });
 
-  it('sends no auth header for google type (key in URL)', async () => {
+  it('sends x-goog-api-key header for google type (not in URL)', async () => {
     const config: ProviderConfig = {
       id: 'google', name: 'Google', type: 'google',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
@@ -187,8 +188,8 @@ describe('checkProviderHealth', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200 });
     await checkProviderHealth(config, 'AIza-test');
     const callArgs = mockFetch.mock.calls[0];
-    expect(callArgs[0]).toContain('?key=AIza-test');
-    expect(callArgs[1].headers).not.toHaveProperty('Authorization');
+    expect(callArgs[0]).not.toContain('key=');
+    expect(callArgs[1].headers).toHaveProperty('x-goog-api-key', 'AIza-test');
   });
 
   it('uses AbortSignal for timeout', async () => {

@@ -15,10 +15,10 @@ describe('GoogleProvider', () => {
     expect(body.contents).toEqual([{ role: 'user', parts: [{ text: 'Hello' }] }]);
   });
 
-  it('builds correct URL with model and key', () => {
-    const url = provider.buildUrl('gemini-2.0-flash', 'test-key');
+  it('builds correct URL with model (no key in URL)', () => {
+    const url = provider.buildUrl('gemini-2.0-flash');
     expect(url).toContain('gemini-2.0-flash');
-    expect(url).toContain('key=test-key');
     expect(url).toContain('streamGenerateContent');
+    expect(url).not.toContain('key=');
   });
 });

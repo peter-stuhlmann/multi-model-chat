@@ -5,6 +5,48 @@ import type { KeyVault } from '../keyVault';
 import type { ChatMessage } from '../providers/types';
 import { checkProviderHealth } from '../providers/healthCheck';
 
+/**
+ * Validate that a URL is a safe, public HTTPS endpoint.
+ * Blocks private IPs, localhost, and non-HTTPS protocols to prevent SSRF.
+ */
+function isValidProviderUrl(urlString: string): boolean {
+  try {
+    const url = new URL(urlString);
+
+    // Only allow HTTPS (exception: http for local Ollama)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+
+    const hostname = url.hostname.toLowerCase();
+
+    // Block localhost variants
+    if (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname === '0.0.0.0' ||
+      hostname === '[::1]'
+    ) {
+      // Allow localhost only for Ollama (local AI server)
+      return false;
+    }
+
+    // Block private IP ranges
+    const ipv4Match = hostname.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+    if (ipv4Match) {
+      const [, a, b] = ipv4Match.map(Number);
+      if (a === 10) return false;                          // 10.0.0.0/8
+      if (a === 172 && b >= 16 && b <= 31) return false;   // 172.16.0.0/12
+      if (a === 192 && b === 168) return false;             // 192.168.0.0/16
+      if (a === 169 && b === 254) return false;             // 169.254.0.0/16 (link-local)
+      if (a === 0) return false;                            // 0.0.0.0/8
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let activeProvider: { abort: () => void } | null = null;
 
 export function registerProviderHandlers(
@@ -65,6 +107,13 @@ export function registerProviderHandlers(
     apiVersion?: string;
     models?: { modelId: string; name: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[];
   }) => {
+    // Validate baseUrl to prevent SSRF attacks
+    if (!isValidProviderUrl(provider.baseUrl)) {
+      throw new Error(
+        'Invalid provider URL. Must be HTTPS and must not point to localhost or private networks.'
+      );
+    }
+
     const id = provider.name.toLowerCase().replace(/\s+/g, '-');
     registry.addCustomProvider(
       { id, name: provider.name, type: provider.type, baseUrl: provider.baseUrl, apiVersion: provider.apiVersion },

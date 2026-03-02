@@ -11,9 +11,7 @@ export function getHealthCheckUrl(config: ProviderConfig, apiKey: string | null)
     case 'anthropic':
       return `${config.baseUrl}/v1/messages`;
     case 'google':
-      return apiKey
-        ? `${config.baseUrl}/models?key=${apiKey}`
-        : `${config.baseUrl}/models`;
+      return `${config.baseUrl}/models`;
     case 'ollama':
       return `${config.baseUrl}/tags`;
     case 'elevenlabs':
@@ -36,7 +34,7 @@ function buildHeaders(config: ProviderConfig, apiKey: string | null): Record<str
         'anthropic-version': config.apiVersion || '2023-06-01',
       };
     case 'google':
-      return {};
+      return { 'x-goog-api-key': apiKey };
     case 'elevenlabs':
       return { 'xi-api-key': apiKey || '' };
     case 'openai':

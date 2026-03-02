@@ -36,17 +36,15 @@ export class KeyVault {
 
   private save(): void {
     try {
-      const data = JSON.stringify(Object.fromEntries(this.keys));
-
-      if (safeStorage.isEncryptionAvailable()) {
-        const encrypted = safeStorage.encryptString(data);
-        fs.writeFileSync(this.filePath, encrypted);
-      } else {
-        // Fallback: store as plain text (less secure, but functional)
-        fs.writeFileSync(this.filePath, data, 'utf-8');
+      if (!safeStorage.isEncryptionAvailable()) {
+        // Refuse to store keys without encryption — keys remain in-memory only
+        return;
       }
+      const data = JSON.stringify(Object.fromEntries(this.keys));
+      const encrypted = safeStorage.encryptString(data);
+      fs.writeFileSync(this.filePath, encrypted);
     } catch {
-      // Silently fail on write errors
+      // Write failed — keys remain in-memory only for this session
     }
   }
 
