@@ -80,6 +80,12 @@ export const IPC_CHANNELS = {
   // Image Generation
   IMAGE_GENERATE: 'image:generate',
 
+  // Update
+  UPDATE_CHECK: 'update:check',
+  UPDATE_DOWNLOAD: 'update:download',
+  UPDATE_INSTALL: 'update:install',
+  UPDATE_STATUS: 'update:status',
+
   // Data Import/Export (Bulk)
   DATA_EXPORT_BULK: 'data:exportBulk',
   DATA_IMPORT_OPEN: 'data:importOpen',

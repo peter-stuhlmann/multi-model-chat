@@ -317,5 +317,15 @@
   "connectivity": {
     "online": "Verbunden",
     "offline": "Keine Verbindung"
+  },
+  "update": {
+    "checking": "Suche nach Updates...",
+    "available": "Neue Version {{newVersion}} gefunden. Du nutzt aktuell {{currentVersion}}.",
+    "downloadNow": "Jetzt updaten",
+    "downloading": "Update wird heruntergeladen... {{percent}} %",
+    "readyToInstall": "Version {{version}} bereit. Zum Installieren neustarten.",
+    "installNow": "Jetzt neustarten",
+    "error": "Update-Prüfung fehlgeschlagen.",
+    "retry": "Erneut versuchen"
   }
 }

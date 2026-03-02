@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { GlassCard } from '@/components/ui';
 import { glassButton } from '@/styles/glass';
+import { useUpdateStore } from '@/stores/updateStore';
 
 const GITHUB_URL = 'https://github.com/peter-stuhlmann/multi-model-chat';
 const PAYPAL_URL = 'https://paypal.me/peteraroundtheworld';
-const APP_VERSION = '0.1.0';
 const AUTHOR = 'Peter R. Stuhlmann';
 const LICENSE = 'MIT';
 
@@ -20,7 +20,7 @@ interface ChangelogEntry {
 const changelog: ChangelogEntry[] = [
   {
     version: '0.1.0',
-    date: '2025-03-01',
+    date: '2026-03-02',
     changeKeys: [
       'about.changelog010_initial',
       'about.changelog010_chat',
@@ -295,6 +295,7 @@ const PayPalIcon: React.FC = () => (
 
 export const AboutView: React.FC = () => {
   const { t } = useTranslation();
+  const currentVersion = useUpdateStore((s) => s.currentVersion) ?? '0.1.0';
   const timelineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -311,7 +312,7 @@ export const AboutView: React.FC = () => {
     <Container>
       <Header>
         <AppName>{t('app.title')}</AppName>
-        <VersionBadge>v{APP_VERSION}</VersionBadge>
+        <VersionBadge>v{currentVersion}</VersionBadge>
         <VibeLineWrapper>
           <span>Vibe coded von {AUTHOR} mit</span>
           <VibeIconContainer>

@@ -19,6 +19,7 @@
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.7.0",
     "drizzle-orm": "^0.38.4",
+    "electron-updater": "^6.8.3",
     "gsap": "^3.12.7",
     "i18next": "^24.2.2",
     "jszip": "^3.10.1",

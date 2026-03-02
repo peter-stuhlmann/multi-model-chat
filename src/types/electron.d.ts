@@ -1,3 +1,11 @@
+export type UpdateStatus =
+  | { status: 'checking' }
+  | { status: 'available'; version: string }
+  | { status: 'not-available' }
+  | { status: 'downloading'; percent: number }
+  | { status: 'downloaded'; version: string }
+  | { status: 'error'; message: string };
+
 export interface ElectronAPI {
   platform: string;
 
@@ -90,6 +98,15 @@ export interface ElectronAPI {
   // Image Generation
   imageGenerate: (params: { prompt: string; provider: string }) =>
     Promise<{ success: boolean; image?: string; error?: string }>;
+
+  // App
+  appGetVersion: () => Promise<string>;
+
+  // Update
+  updateCheck: () => Promise<{ success: boolean }>;
+  updateDownload: () => Promise<{ success: boolean }>;
+  updateInstall: () => Promise<{ success: boolean }>;
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
 
   // Data Import/Export (Bulk)
   dataExportBulk: (request: {

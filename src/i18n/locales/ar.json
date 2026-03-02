@@ -314,5 +314,15 @@
   "connectivity": {
     "online": "متصل",
     "offline": "لا يوجد اتصال"
+  },
+  "update": {
+    "checking": "جارٍ البحث عن تحديثات...",
+    "available": "الإصدار {{newVersion}} متاح. أنت تستخدم {{currentVersion}}.",
+    "downloadNow": "تحديث الآن",
+    "downloading": "جارٍ تنزيل التحديث... {{percent}}%",
+    "readyToInstall": "الإصدار {{version}} جاهز. أعد التشغيل للتثبيت.",
+    "installNow": "إعادة التشغيل الآن",
+    "error": "فشل التحقق من التحديثات.",
+    "retry": "إعادة المحاولة"
   }
 }

@@ -314,5 +314,15 @@
   "connectivity": {
     "online": "已连接",
     "offline": "无网络连接"
+  },
+  "update": {
+    "checking": "正在检查更新...",
+    "available": "发现新版本 {{newVersion}}。当前版本 {{currentVersion}}。",
+    "downloadNow": "立即更新",
+    "downloading": "正在下载更新... {{percent}}%",
+    "readyToInstall": "版本 {{version}} 已就绪。重启以安装。",
+    "installNow": "立即重启",
+    "error": "检查更新失败。",
+    "retry": "重试"
   }
 }

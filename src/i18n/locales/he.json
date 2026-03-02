@@ -314,5 +314,15 @@
   "connectivity": {
     "online": "מחובר",
     "offline": "אין חיבור"
+  },
+  "update": {
+    "checking": "בודק עדכונים...",
+    "available": "גרסה {{newVersion}} זמינה. אתה משתמש ב-{{currentVersion}}.",
+    "downloadNow": "עדכן עכשיו",
+    "downloading": "מוריד עדכון... {{percent}}%",
+    "readyToInstall": "גרסה {{version}} מוכנה. הפעל מחדש להתקנה.",
+    "installNow": "הפעל מחדש",
+    "error": "בדיקת עדכונים נכשלה.",
+    "retry": "נסה שוב"
   }
 }

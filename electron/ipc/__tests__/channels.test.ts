@@ -33,6 +33,13 @@ describe('IPC Channels', () => {
     expect(IPC_CHANNELS.IMAGE_GENERATE).toBe('image:generate');
   });
 
+  it('has update channels', () => {
+    expect(IPC_CHANNELS.UPDATE_CHECK).toBe('update:check');
+    expect(IPC_CHANNELS.UPDATE_DOWNLOAD).toBe('update:download');
+    expect(IPC_CHANNELS.UPDATE_INSTALL).toBe('update:install');
+    expect(IPC_CHANNELS.UPDATE_STATUS).toBe('update:status');
+  });
+
   it('has data import/export channels', () => {
     expect(IPC_CHANNELS.DATA_EXPORT_BULK).toBe('data:exportBulk');
     expect(IPC_CHANNELS.DATA_IMPORT_OPEN).toBe('data:importOpen');

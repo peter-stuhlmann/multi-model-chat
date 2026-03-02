@@ -12,6 +12,7 @@ import { ProviderSettings, ProviderInfo } from './ProviderSettings';
 import { LockSettings } from './LockSettings';
 import { CurrencyTabSelector } from './CurrencyTabSelector';
 import { ExportModal } from './ExportModal';
+import { UpdateBanner } from './UpdateBanner';
 
 const FALLBACK_PROVIDERS: ProviderInfo[] = [
   { id: 'openai', name: 'OpenAI', type: 'openai', hasKey: false },
@@ -413,6 +414,8 @@ export const SettingsView: React.FC = () => {
   return (
     <Container>
       <Title>{t('settings.title')}</Title>
+
+      <UpdateBanner />
 
       {/* Language Section */}
       <SectionCard>

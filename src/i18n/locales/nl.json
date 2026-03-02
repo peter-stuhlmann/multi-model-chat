@@ -313,5 +313,15 @@
   "connectivity": {
     "online": "Verbonden",
     "offline": "Geen verbinding"
+  },
+  "update": {
+    "checking": "Controleren op updates...",
+    "available": "Versie {{newVersion}} beschikbaar. Je gebruikt {{currentVersion}}.",
+    "downloadNow": "Nu updaten",
+    "downloading": "Update downloaden... {{percent}}%",
+    "readyToInstall": "Versie {{version}} gereed. Herstart om te installeren.",
+    "installNow": "Nu herstarten",
+    "error": "Updatecontrole mislukt.",
+    "retry": "Opnieuw proberen"
   }
 }

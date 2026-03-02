@@ -10,6 +10,8 @@ import { registerExportHandlers } from './ipc/exportHandlers';
 import { registerTtsHandlers } from './ipc/ttsHandlers';
 import { registerImageHandlers } from './ipc/imageHandlers';
 import { registerDataHandlers } from './ipc/dataHandlers';
+import { registerUpdateHandlers } from './ipc/updateHandlers';
+import { initAutoUpdater } from './services/updateService';
 import { IPC_CHANNELS } from './ipc/channels';
 import { ProviderRegistry } from './providers/registry';
 import { KeyVault } from './keyVault';
@@ -42,6 +44,7 @@ async function createWindow() {
   registerTtsHandlers(keyVault);
   registerImageHandlers(keyVault);
   registerDataHandlers();
+  registerUpdateHandlers();
 
   updateSplashProgress(80, 'Einstellungen laden...');
 
@@ -113,6 +116,7 @@ async function createWindow() {
   setTimeout(() => {
     closeSplashWindow();
     mainWindow?.show();
+    if (mainWindow) initAutoUpdater(mainWindow);
   }, 500);
 }
 

@@ -314,5 +314,15 @@
   "connectivity": {
     "online": "Подключено",
     "offline": "Нет соединения"
+  },
+  "update": {
+    "checking": "Проверка обновлений...",
+    "available": "Доступна версия {{newVersion}}. Текущая версия {{currentVersion}}.",
+    "downloadNow": "Обновить сейчас",
+    "downloading": "Загрузка обновления... {{percent}}%",
+    "readyToInstall": "Версия {{version}} готова. Перезапустите для установки.",
+    "installNow": "Перезапустить",
+    "error": "Ошибка проверки обновлений.",
+    "retry": "Повторить"
   }
 }

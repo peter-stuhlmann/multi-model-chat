@@ -43,4 +43,7 @@ deb:
     - libsecret-1-0
   afterInstall: null
 
-publish: null
+publish:
+  provider: github
+  owner: peter-stuhlmann
+  repo: multi-model-chat

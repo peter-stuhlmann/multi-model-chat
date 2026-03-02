@@ -136,6 +136,25 @@ contextBridge.exposeInMainWorld('electronAPI', {
   imageGenerate: (params: { prompt: string; provider: string }) =>
     ipcRenderer.invoke(IPC_CHANNELS.IMAGE_GENERATE, params),
 
+  // App
+  appGetVersion: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
+
+  // Update
+  updateCheck: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_CHECK),
+  updateDownload: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_DOWNLOAD),
+  updateInstall: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_INSTALL),
+  onUpdateStatus: (callback: (status: unknown) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, status: unknown) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.UPDATE_STATUS, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.UPDATE_STATUS, handler);
+    };
+  },
+
   // Data Import/Export (Bulk)
   dataExportBulk: (request: unknown) =>
     ipcRenderer.invoke(IPC_CHANNELS.DATA_EXPORT_BULK, request),

@@ -313,5 +313,15 @@
   "connectivity": {
     "online": "Connecté",
     "offline": "Pas de connexion"
+  },
+  "update": {
+    "checking": "Recherche de mises à jour...",
+    "available": "Version {{newVersion}} disponible. Vous utilisez {{currentVersion}}.",
+    "downloadNow": "Mettre à jour",
+    "downloading": "Téléchargement... {{percent}} %",
+    "readyToInstall": "Version {{version}} prête. Redémarrer pour installer.",
+    "installNow": "Redémarrer",
+    "error": "Vérification échouée.",
+    "retry": "Réessayer"
   }
 }

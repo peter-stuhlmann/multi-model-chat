@@ -313,5 +313,15 @@
   "connectivity": {
     "online": "Bağlı",
     "offline": "Bağlantı yok"
+  },
+  "update": {
+    "checking": "Güncellemeler aranıyor...",
+    "available": "Sürüm {{newVersion}} mevcut. Şu anda {{currentVersion}} kullanıyorsunuz.",
+    "downloadNow": "Şimdi güncelle",
+    "downloading": "Güncelleme indiriliyor... %{{percent}}",
+    "readyToInstall": "Sürüm {{version}} hazır. Yüklemek için yeniden başlatın.",
+    "installNow": "Şimdi yeniden başlat",
+    "error": "Güncelleme kontrolü başarısız.",
+    "retry": "Tekrar dene"
   }
 }

@@ -41,7 +41,7 @@ describe('AboutView', () => {
   it('renders changelog section', () => {
     render(<AboutView />);
     expect(screen.getByText('Changelog')).toBeInTheDocument();
-    expect(screen.getByText('2025-03-01')).toBeInTheDocument();
+    expect(screen.getByText('2026-03-02')).toBeInTheDocument();
   });
 
   it('renders changelog entries in German', () => {
