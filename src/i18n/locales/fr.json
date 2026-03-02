@@ -130,7 +130,8 @@
     "autoTitleOffHint": "Les chats n'auront pas de titre automatique et apparaîtront comme « Nouveau chat ». Vous pouvez définir un titre en double-cliquant dans la barre latérale.",
     "globalSystemPrompt": "Prompt système global",
     "globalSystemPromptPlaceholder": "Instructions globales pour l'IA (s'applique à tous les nouveaux chats)...",
-    "globalSystemPromptHint": "Utilisé pour tous les chats sauf si un prompt spécifique est défini."
+    "globalSystemPromptHint": "Utilisé pour tous les chats sauf si un prompt spécifique est défini.",
+    "ollamaLocal": "Local"
   },
   "dashboard": {
     "title": "Utilisation des jetons",

@@ -130,7 +130,8 @@
     "autoTitleOffHint": "Chats krijgen geen automatische titel en verschijnen als \"Nieuwe chat\". U kunt een titel instellen door te dubbelklikken in de zijbalk.",
     "globalSystemPrompt": "Globale systeemprompt",
     "globalSystemPromptPlaceholder": "Globale instructies voor de AI (geldt voor alle nieuwe chats)...",
-    "globalSystemPromptHint": "Wordt gebruikt voor alle chats tenzij een chatspecifieke prompt is ingesteld."
+    "globalSystemPromptHint": "Wordt gebruikt voor alle chats tenzij een chatspecifieke prompt is ingesteld.",
+    "ollamaLocal": "Lokaal"
   },
   "dashboard": {
     "title": "Tokenverbruik",

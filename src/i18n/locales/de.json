@@ -133,7 +133,8 @@
     "autoTitleOffHint": "Chats erhalten keinen automatischen Titel und erscheinen als \u201ENeuer Chat\u201C. Sie können den Titel jederzeit per Doppelklick in der Seitenleiste manuell vergeben.",
     "globalSystemPrompt": "Globaler System-Prompt",
     "globalSystemPromptPlaceholder": "Globale Anweisungen für die KI (gilt für alle neuen Chats)...",
-    "globalSystemPromptHint": "Wird für alle Chats verwendet, sofern kein chat-spezifischer Prompt gesetzt ist."
+    "globalSystemPromptHint": "Wird für alle Chats verwendet, sofern kein chat-spezifischer Prompt gesetzt ist.",
+    "ollamaLocal": "Lokal"
   },
   "dashboard": {
     "title": "Token-Verbrauch",

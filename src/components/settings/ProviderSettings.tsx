@@ -304,11 +304,15 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
                   <ProviderName>{provider.name}</ProviderName>
                   <ProviderType> ({provider.type})</ProviderType>
                 </ProviderMeta>
-                {!provider.hasKey && (
+                {provider.type === 'ollama' ? (
+                  <KeyBadge $hasKey={true}>
+                    {t('settings.ollamaLocal')}
+                  </KeyBadge>
+                ) : !provider.hasKey ? (
                   <KeyBadge $hasKey={false}>
                     {t('settings.apiKeyNotSet')}
                   </KeyBadge>
-                )}
+                ) : null}
               </ProviderHeader>
 
               {statusLabel && (
@@ -325,23 +329,25 @@ export const ProviderSettings: React.FC<ProviderSettingsProps> = ({
                     ? t('settings.healthChecking')
                     : t('settings.healthCheck')}
                 </GlassButton>
-                {provider.hasKey ? (
-                  <>
-                    <GlassButton size="sm" onClick={() => handleChangeKey(provider)}>
-                      {t('settings.apiKeyChange')}
+                {provider.type !== 'ollama' && (
+                  provider.hasKey ? (
+                    <>
+                      <GlassButton size="sm" onClick={() => handleChangeKey(provider)}>
+                        {t('settings.apiKeyChange')}
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        variant="danger"
+                        onClick={() => handleDeleteKey(provider)}
+                      >
+                        {t('settings.apiKeyDelete')}
+                      </GlassButton>
+                    </>
+                  ) : (
+                    <GlassButton size="sm" variant="primary" onClick={() => handleAddKey(provider)}>
+                      {t('settings.apiKey')}
                     </GlassButton>
-                    <GlassButton
-                      size="sm"
-                      variant="danger"
-                      onClick={() => handleDeleteKey(provider)}
-                    >
-                      {t('settings.apiKeyDelete')}
-                    </GlassButton>
-                  </>
-                ) : (
-                  <GlassButton size="sm" variant="primary" onClick={() => handleAddKey(provider)}>
-                    {t('settings.apiKey')}
-                  </GlassButton>
+                  )
                 )}
               </ProviderActions>
             </ProviderCard>

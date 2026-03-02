@@ -104,7 +104,7 @@ export interface MessageData {
 export interface ProviderData {
   id: string;
   name: string;
-  type: 'openai' | 'anthropic' | 'google' | 'groq' | 'custom';
+  type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'custom';
   baseUrl: string;
   apiVersion?: string;
   isActive: boolean;

@@ -133,7 +133,8 @@
     "autoTitleOffHint": "Chats won't get an automatic title and will appear as \"New Chat\". You can set a title anytime by double-clicking in the sidebar.",
     "globalSystemPrompt": "Global System Prompt",
     "globalSystemPromptPlaceholder": "Global instructions for the AI (applies to all new chats)...",
-    "globalSystemPromptHint": "Used for all chats unless a chat-specific prompt is set."
+    "globalSystemPromptHint": "Used for all chats unless a chat-specific prompt is set.",
+    "ollamaLocal": "Local"
   },
   "dashboard": {
     "title": "Token Usage",

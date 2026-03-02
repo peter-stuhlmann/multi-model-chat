@@ -21,7 +21,7 @@ export function registerProviderHandlers(
       baseUrl: p.config.baseUrl,
       apiVersion: p.config.apiVersion,
       isActive: true,
-      hasKey: keyVault.hasKey(p.config.id),
+      hasKey: p.config.requiresApiKey === false || keyVault.hasKey(p.config.id),
     }));
   });
 
@@ -36,7 +36,7 @@ export function registerProviderHandlers(
       baseUrl: provider.config.baseUrl,
       apiVersion: provider.config.apiVersion,
       isActive: true,
-      hasKey: keyVault.hasKey(providerId),
+      hasKey: provider.config.requiresApiKey === false || keyVault.hasKey(providerId),
     };
   });
 
@@ -60,7 +60,7 @@ export function registerProviderHandlers(
   // Add custom provider
   ipcMain.handle(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, async (_event, provider: {
     name: string;
-    type: 'openai' | 'anthropic' | 'google' | 'groq' | 'custom';
+    type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'custom';
     baseUrl: string;
     apiVersion?: string;
     models?: { modelId: string; name: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[];
@@ -141,7 +141,7 @@ export function registerProviderHandlers(
       }
 
       const apiKey = keyVault.getKey(providerId);
-      if (!apiKey) {
+      if (!apiKey && provider.config.requiresApiKey !== false) {
         throw new Error(`No API key configured for "${providerId}". Please add your key in Settings.`);
       }
 

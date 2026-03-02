@@ -130,7 +130,8 @@
     "autoTitleOffHint": "聊天不会自动获得标题，显示为「新聊天」。您可以在侧边栏双击手动设置标题。",
     "globalSystemPrompt": "全局系统提示词",
     "globalSystemPromptPlaceholder": "全局 AI 指令（适用于所有新聊天）...",
-    "globalSystemPromptHint": "用于所有聊天，除非设置了聊天专属提示词。"
+    "globalSystemPromptHint": "用于所有聊天，除非设置了聊天专属提示词。",
+    "ollamaLocal": "本地"
   },
   "dashboard": {
     "title": "令牌使用量",

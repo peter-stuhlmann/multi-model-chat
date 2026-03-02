@@ -8,9 +8,9 @@ describe('ProviderRegistry', () => {
     registry = new ProviderRegistry();
   });
 
-  it('initializes with 4 default providers', () => {
+  it('initializes with 5 default providers', () => {
     const providers = registry.listProviders();
-    expect(providers).toHaveLength(4);
+    expect(providers).toHaveLength(5);
   });
 
   it('has OpenAI provider', () => {
@@ -38,6 +38,13 @@ describe('ProviderRegistry', () => {
     expect(groq!.config.name).toBe('Groq');
   });
 
+  it('has Ollama provider', () => {
+    const ollama = registry.getProvider('ollama');
+    expect(ollama).toBeDefined();
+    expect(ollama!.config.name).toBe('Ollama');
+    expect(ollama!.config.requiresApiKey).toBe(false);
+  });
+
   it('can add a custom provider', () => {
     registry.addCustomProvider({
       id: 'my-custom',
@@ -46,7 +53,7 @@ describe('ProviderRegistry', () => {
       baseUrl: 'https://my-llm.example.com/v1',
     });
     expect(registry.getProvider('my-custom')).toBeDefined();
-    expect(registry.listProviders()).toHaveLength(5);
+    expect(registry.listProviders()).toHaveLength(6);
   });
 
   it('can remove a custom provider', () => {

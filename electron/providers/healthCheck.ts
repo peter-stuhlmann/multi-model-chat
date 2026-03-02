@@ -14,6 +14,8 @@ export function getHealthCheckUrl(config: ProviderConfig, apiKey: string | null)
       return apiKey
         ? `${config.baseUrl}/models?key=${apiKey}`
         : `${config.baseUrl}/models`;
+    case 'ollama':
+      return `${config.baseUrl}/tags`;
     case 'openai':
     case 'groq':
     case 'custom':

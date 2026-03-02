@@ -3,8 +3,9 @@ import { BaseProvider } from './base';
 import { OpenAIProvider } from './openai';
 import { AnthropicProvider } from './anthropic';
 import { GoogleProvider } from './google';
+import { OllamaProvider } from './ollama';
 
-const BUILTIN_IDS = new Set(['openai', 'anthropic', 'google', 'groq']);
+const BUILTIN_IDS = new Set(['openai', 'anthropic', 'google', 'groq', 'ollama']);
 
 interface ProviderDefinition {
   config: ProviderConfig;
@@ -123,6 +124,32 @@ const DEFAULT_PROVIDERS: ProviderDefinition[] = [
       },
     ],
   },
+  {
+    config: {
+      id: 'ollama',
+      name: 'Ollama',
+      type: 'ollama',
+      baseUrl: 'http://localhost:11434/api',
+      requiresApiKey: false,
+    },
+    models: [
+      {
+        modelId: 'llama3.2',
+        name: 'Llama 3.2',
+        contextWindow: 128000,
+      },
+      {
+        modelId: 'mistral',
+        name: 'Mistral',
+        contextWindow: 32000,
+      },
+      {
+        modelId: 'gemma2',
+        name: 'Gemma 2',
+        contextWindow: 8192,
+      },
+    ],
+  },
 ];
 
 function createProvider(definition: ProviderDefinition): BaseProvider {
@@ -131,6 +158,8 @@ function createProvider(definition: ProviderDefinition): BaseProvider {
       return new AnthropicProvider(definition.config, definition.models);
     case 'google':
       return new GoogleProvider(definition.config, definition.models);
+    case 'ollama':
+      return new OllamaProvider(definition.config, definition.models);
     case 'openai':
     case 'groq':
     case 'custom':

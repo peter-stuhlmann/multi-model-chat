@@ -130,7 +130,8 @@
     "autoTitleOffHint": "Sohbetler otomatik başlık almaz ve \"Yeni Sohbet\" olarak görünür. Kenar çubuğunda çift tıklayarak başlık belirleyebilirsiniz.",
     "globalSystemPrompt": "Genel sistem istemi",
     "globalSystemPromptPlaceholder": "Yapay zeka için genel talimatlar (tüm yeni sohbetler için geçerli)...",
-    "globalSystemPromptHint": "Sohbete özel bir istem ayarlanmadıkça tüm sohbetlerde kullanılır."
+    "globalSystemPromptHint": "Sohbete özel bir istem ayarlanmadıkça tüm sohbetlerde kullanılır.",
+    "ollamaLocal": "Yerel"
   },
   "dashboard": {
     "title": "Token Kullanımı",

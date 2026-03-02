@@ -130,7 +130,8 @@
     "autoTitleOffHint": "Le chat non riceveranno un titolo automatico e appariranno come \"Nuova chat\". Puoi impostare un titolo con un doppio clic nella barra laterale.",
     "globalSystemPrompt": "Prompt di sistema globale",
     "globalSystemPromptPlaceholder": "Istruzioni globali per l'IA (si applica a tutte le nuove chat)...",
-    "globalSystemPromptHint": "Utilizzato per tutte le chat a meno che non sia impostato un prompt specifico."
+    "globalSystemPromptHint": "Utilizzato per tutte le chat a meno che non sia impostato un prompt specifico.",
+    "ollamaLocal": "Locale"
   },
   "dashboard": {
     "title": "Utilizzo token",
