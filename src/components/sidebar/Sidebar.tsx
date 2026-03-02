@@ -4,7 +4,7 @@ import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 import { SearchBar } from './SearchBar';
 import { SearchResults } from './SearchResults';
-import { ChatItem, type ChatItemData } from './ChatItem';
+import { ChatItem, TAG_COLORS, type ChatItemData } from './ChatItem';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { useSearch } from '@/hooks/useSearch';
 import { useUIStore } from '@/stores/uiStore';
@@ -16,6 +16,8 @@ interface SidebarProps {
   onSelectChat: (id: string) => void;
   onDeleteChat?: (id: string) => void;
   onRenameChat?: (id: string, title: string) => void;
+  onAddTag?: (id: string, tag: string) => void;
+  onRemoveTag?: (id: string, tag: string) => void;
   onSearch: (query: string) => void;
   onSettings?: () => void;
   onDashboard?: () => void;
@@ -68,6 +70,33 @@ const NewChatButton = styled.button`
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.primary};
     outline-offset: 2px;
+  }
+`;
+
+const TagFilterBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: ${({ theme }) => `0 ${theme.spacing.md} ${theme.spacing.xs}`};
+`;
+
+const TagFilterChip = styled.button<{ $color: string; $active: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid ${({ $color, $active }) => $active ? $color : 'transparent'};
+  background: ${({ $color, $active }) => $active ? $color + '30' : $color + '15'};
+  color: ${({ $color }) => $color};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms;
+
+  &:hover {
+    background: ${({ $color }) => $color}30;
   }
 `;
 
@@ -150,6 +179,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectChat,
   onDeleteChat,
   onRenameChat,
+  onAddTag,
+  onRemoveTag,
   onSearch,
   onSettings,
   onDashboard,
@@ -164,6 +195,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const hasActiveSearch = query.trim().length >= 2;
+  const activeTagFilter = useUIStore((s) => s.activeTagFilter);
+  const setActiveTagFilter = useUIStore((s) => s.setActiveTagFilter);
+
+  // Collect all used tags from chats
+  const usedTags = Array.from(new Set(chats.flatMap((c) => c.tags || [])));
+
+  // Filter chats by active tag
+  const filteredChats = activeTagFilter
+    ? chats.filter((c) => c.tags?.includes(activeTagFilter))
+    : chats;
 
   return (
     <SidebarContainer aria-label={t('sidebar.chats')}>
@@ -174,6 +215,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </NewChatButton>
         <SearchBar onSearch={handleSearch} />
       </TopSection>
+
+      {usedTags.length > 0 && !hasActiveSearch && (
+        <TagFilterBar>
+          {usedTags.map((tag) => (
+            <TagFilterChip
+              key={tag}
+              $color={TAG_COLORS[tag] || '#999'}
+              $active={activeTagFilter === tag}
+              onClick={() => setActiveTagFilter(activeTagFilter === tag ? null : tag)}
+            >
+              {tag}
+            </TagFilterChip>
+          ))}
+        </TagFilterBar>
+      )}
 
       {hasActiveSearch ? (
         <ChatList>
@@ -190,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </ChatList>
       ) : (
         <ChatList>
-          {chats.map((chat) => (
+          {filteredChats.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -198,6 +254,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onSelectChat}
               onDelete={onDeleteChat}
               onRename={onRenameChat}
+              onAddTag={onAddTag}
+              onRemoveTag={onRemoveTag}
             />
           ))}
         </ChatList>

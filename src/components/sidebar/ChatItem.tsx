@@ -3,10 +3,20 @@ import { createPortal } from 'react-dom';
 import styled, { keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
 
+export const TAG_COLORS: Record<string, string> = {
+  work: '#4f8cf7',
+  personal: '#f77c4f',
+  code: '#58d68d',
+  research: '#af7ac5',
+  ideas: '#f7dc6f',
+  important: '#ec7063',
+};
+
 export interface ChatItemData {
   id: string;
   title: string;
   updatedAt: number;
+  tags?: string[];
 }
 
 interface ChatItemProps {
@@ -15,6 +25,8 @@ interface ChatItemProps {
   onClick: (id: string) => void;
   onDelete?: (id: string) => void;
   onRename?: (id: string, title: string) => void;
+  onAddTag?: (id: string, tag: string) => void;
+  onRemoveTag?: (id: string, tag: string) => void;
 }
 
 interface RippleData {
@@ -216,6 +228,40 @@ const MenuIcon = styled.span`
   flex-shrink: 0;
 `;
 
+const TagRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+  position: relative;
+  z-index: 1;
+`;
+
+const TagChip = styled.span<{ $color: string }>`
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: ${({ $color }) => $color}30;
+  color: ${({ $color }) => $color};
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+`;
+
+const MenuSeparator = styled.div`
+  height: 1px;
+  margin: 3px 4px;
+  background: ${({ theme }) => theme.glass.border};
+`;
+
+const TagDot = styled.span<{ $color: string }>`
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+`;
+
 /* ---- Helpers ---- */
 
 function formatRelativeTime(timestamp: number): string {
@@ -237,7 +283,7 @@ let rippleCounter = 0;
 
 /* ---- Component ---- */
 
-export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClick, onDelete, onRename }) => {
+export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClick, onDelete, onRename, onAddTag, onRemoveTag }) => {
   const { t } = useTranslation();
   const wrapperRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -411,6 +457,15 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
           )}
         </TopRow>
         <Timestamp>{formatRelativeTime(chat.updatedAt)}</Timestamp>
+        {chat.tags && chat.tags.length > 0 && (
+          <TagRow>
+            {chat.tags.map((tag) => (
+              <TagChip key={tag} $color={TAG_COLORS[tag] || '#999'}>
+                {tag}
+              </TagChip>
+            ))}
+          </TagRow>
+        )}
       </ItemWrapper>
 
       {ctxMenu && createPortal(
@@ -429,20 +484,51 @@ export const ChatItem: React.FC<ChatItemProps> = ({ chat, active = false, onClic
               {t('chat.renameChat')}
             </MenuItem>
           )}
+          {(onAddTag || onRemoveTag) && (
+            <>
+              <MenuSeparator />
+              {Object.entries(TAG_COLORS).map(([tag, color]) => {
+                const hasTag = chat.tags?.includes(tag);
+                return (
+                  <MenuItem
+                    key={tag}
+                    role="menuitem"
+                    onClick={() => {
+                      if (hasTag) {
+                        onRemoveTag?.(chat.id, tag);
+                      } else {
+                        onAddTag?.(chat.id, tag);
+                      }
+                      setCtxMenu(null);
+                    }}
+                  >
+                    <TagDot $color={color} />
+                    {tag}
+                    {hasTag && (
+                      <span style={{ marginLeft: 'auto', opacity: 0.5, fontSize: '11px' }}>✓</span>
+                    )}
+                  </MenuItem>
+                );
+              })}
+            </>
+          )}
           {onDelete && (
-            <MenuItem
-              role="menuitem"
-              $danger
-              onClick={handleDeleteFromMenu}
-            >
-              <MenuIcon>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
-              </MenuIcon>
-              {t('chat.deleteChat')}
-            </MenuItem>
+            <>
+              <MenuSeparator />
+              <MenuItem
+                role="menuitem"
+                $danger
+                onClick={handleDeleteFromMenu}
+              >
+                <MenuIcon>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                </MenuIcon>
+                {t('chat.deleteChat')}
+              </MenuItem>
+            </>
           )}
         </ContextMenu>,
         document.body

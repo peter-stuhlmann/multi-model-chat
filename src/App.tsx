@@ -50,6 +50,8 @@ const AppContent: React.FC = () => {
     selectChat,
     renameChat,
     setChatSystemPrompt,
+    addTag,
+    removeTag,
     deleteChat,
     abortStream,
     summarizeContext,
@@ -135,6 +137,7 @@ const AppContent: React.FC = () => {
       id: c.id,
       title: c.title || 'New Chat',
       updatedAt: c.updatedAt,
+      tags: c.tags,
     }));
 
   const handleNewChat = () => {
@@ -217,6 +220,8 @@ const AppContent: React.FC = () => {
           onSelectChat={handleSelectChat}
           onDeleteChat={handleDeleteRequest}
           onRenameChat={renameChat}
+          onAddTag={addTag}
+          onRemoveTag={removeTag}
           onSearch={setSearchQuery}
           onSettings={() => setView('settings')}
           onDashboard={() => setView('dashboard')}

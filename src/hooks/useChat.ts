@@ -369,6 +369,32 @@ export function useChat() {
     [chats, setChats]
   );
 
+  const addTag = useCallback(
+    (chatId: string, tag: string) => {
+      setChats(
+        chats.map((c) => {
+          if (c.id !== chatId) return c;
+          const tags = c.tags || [];
+          if (tags.includes(tag)) return c;
+          return { ...c, tags: [...tags, tag] };
+        })
+      );
+    },
+    [chats, setChats]
+  );
+
+  const removeTag = useCallback(
+    (chatId: string, tag: string) => {
+      setChats(
+        chats.map((c) => {
+          if (c.id !== chatId) return c;
+          return { ...c, tags: (c.tags || []).filter((t) => t !== tag) };
+        })
+      );
+    },
+    [chats, setChats]
+  );
+
   const renameChat = useCallback(
     (chatId: string, title: string) => {
       setChats(
@@ -500,6 +526,8 @@ export function useChat() {
     selectChat,
     renameChat,
     setChatSystemPrompt,
+    addTag,
+    removeTag,
     deleteChat,
     abortStream,
     summarizeContext,
