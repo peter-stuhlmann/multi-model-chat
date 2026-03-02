@@ -265,5 +265,9 @@
     "redo": "Wiederholen",
     "copy": "Kopieren",
     "paste": "Einfügen"
+  },
+  "connectivity": {
+    "online": "Verbunden",
+    "offline": "Keine Verbindung"
   }
 }

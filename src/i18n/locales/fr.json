@@ -261,5 +261,9 @@
     "redo": "Rétablir",
     "copy": "Copier",
     "paste": "Coller"
+  },
+  "connectivity": {
+    "online": "Connecté",
+    "offline": "Pas de connexion"
   }
 }

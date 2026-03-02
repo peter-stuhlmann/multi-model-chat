@@ -262,5 +262,9 @@
     "redo": "שחזור",
     "copy": "העתקה",
     "paste": "הדבקה"
+  },
+  "connectivity": {
+    "online": "מחובר",
+    "offline": "אין חיבור"
   }
 }

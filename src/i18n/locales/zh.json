@@ -262,5 +262,9 @@
     "redo": "重做",
     "copy": "复制",
     "paste": "粘贴"
+  },
+  "connectivity": {
+    "online": "已连接",
+    "offline": "无网络连接"
   }
 }

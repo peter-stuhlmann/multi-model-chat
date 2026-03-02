@@ -261,5 +261,9 @@
     "redo": "Yinele",
     "copy": "Kopyala",
     "paste": "Yapıştır"
+  },
+  "connectivity": {
+    "online": "Bağlı",
+    "offline": "Bağlantı yok"
   }
 }

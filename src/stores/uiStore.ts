@@ -10,6 +10,7 @@ interface UIState {
   highlightTerm: string | null;
   activeTagFilter: string | null;
   compareActive: boolean;
+  isOnline: boolean;
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
   setLocked: (locked: boolean) => void;
@@ -19,6 +20,7 @@ interface UIState {
   clearScrollTarget: () => void;
   setActiveTagFilter: (tag: string | null) => void;
   setCompareActive: (active: boolean) => void;
+  setOnline: (online: boolean) => void;
   reset: () => void;
 }
 
@@ -31,6 +33,7 @@ const defaultState = {
   highlightTerm: null as string | null,
   activeTagFilter: null as string | null,
   compareActive: false,
+  isOnline: true,
 };
 
 export const useUIStore = create<UIState>()(
@@ -46,6 +49,7 @@ export const useUIStore = create<UIState>()(
       clearScrollTarget: () => set({ scrollToMessageId: null, highlightTerm: null }),
       setActiveTagFilter: (activeTagFilter) => set({ activeTagFilter }),
       setCompareActive: (compareActive) => set({ compareActive }),
+      setOnline: (isOnline) => set({ isOnline }),
       reset: () => set(defaultState),
     }),
     {

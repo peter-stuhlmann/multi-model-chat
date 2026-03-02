@@ -262,5 +262,9 @@
     "redo": "إعادة",
     "copy": "نسخ",
     "paste": "لصق"
+  },
+  "connectivity": {
+    "online": "متصل",
+    "offline": "لا يوجد اتصال"
   }
 }

@@ -264,5 +264,9 @@
     "redo": "Redo",
     "copy": "Copy",
     "paste": "Paste"
+  },
+  "connectivity": {
+    "online": "Connected",
+    "offline": "No connection"
   }
 }

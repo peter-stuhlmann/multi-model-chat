@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 import { SearchBar } from './SearchBar';
@@ -141,6 +141,21 @@ const IconButton = styled.button`
   }
 `;
 
+const offlinePulse = keyframes`
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+`;
+
+const ConnectivityDot = styled.span<{ $online: boolean }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: ${({ $online, theme }) => $online ? theme.colors.success : theme.colors.error};
+  animation: ${({ $online }) => $online ? 'none' : offlinePulse} 1.5s ease-in-out infinite;
+  transition: background ${({ theme }) => theme.transitions.normal};
+`;
+
 // Simple SVG icons
 const PlusIcon: React.FC = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -197,6 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const hasActiveSearch = query.trim().length >= 2;
   const activeTagFilter = useUIStore((s) => s.activeTagFilter);
   const setActiveTagFilter = useUIStore((s) => s.setActiveTagFilter);
+  const isOnline = useUIStore((s) => s.isOnline);
 
   // Collect all used tags from chats
   const usedTags = Array.from(new Set(chats.flatMap((c) => c.tags || [])));
@@ -262,6 +278,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <BottomSection>
+        <ConnectivityDot
+          $online={isOnline}
+          title={isOnline ? t('connectivity.online') : t('connectivity.offline')}
+        />
         <ThemeToggle />
         <IconButton aria-label={t('a11y.openSettings')} type="button" onClick={onSettings}>
           <SettingsIcon />

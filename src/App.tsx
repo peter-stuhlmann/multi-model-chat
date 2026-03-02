@@ -6,6 +6,7 @@ import { GlobalStyles } from '@/styles/GlobalStyles';
 import { useTheme } from '@/hooks/useTheme';
 import { useChat } from '@/hooks/useChat';
 import { useVoice } from '@/hooks/useVoice';
+import { useConnectivity } from '@/hooks/useConnectivity';
 import { useUIStore } from '@/stores/uiStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { isRTL } from '@/i18n';
@@ -61,6 +62,7 @@ const AppContent: React.FC = () => {
     isExporting,
   } = useChat();
   const { isListening, transcript, startListening, stopListening, speak, isSpeaking, stopSpeaking } = useVoice();
+  useConnectivity();
   const activeChatId = useUIStore((s) => s.activeChatId);
   const isLocked = useUIStore((s) => s.isLocked);
   const searchQuery = useUIStore((s) => s.searchQuery);
