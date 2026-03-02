@@ -105,6 +105,39 @@ async function createWindow() {
     return permission === 'media';
   });
 
+  // Content Security Policy
+  const isDev = !!process.env.VITE_DEV_SERVER_URL;
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const csp = isDev
+      ? [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https:",
+          "media-src 'self' blob:",
+          "connect-src 'self' ws://localhost:* http://localhost:* https://*.openai.com https://*.anthropic.com https://*.googleapis.com https://*.groq.com https://*.mistral.ai https://*.deepseek.com https://*.x.ai",
+          "font-src 'self' data:",
+          "worker-src 'self' blob:",
+        ].join('; ')
+      : [
+          "default-src 'self'",
+          "script-src 'self'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https:",
+          "media-src 'self' blob:",
+          "connect-src 'self' https://*.openai.com https://*.anthropic.com https://*.googleapis.com https://*.groq.com https://*.mistral.ai https://*.deepseek.com https://*.x.ai",
+          "font-src 'self' data:",
+          "worker-src 'self' blob:",
+        ].join('; ');
+
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [csp],
+      },
+    });
+  });
+
   if (process.env.VITE_DEV_SERVER_URL) {
     await mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
