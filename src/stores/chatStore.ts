@@ -8,6 +8,7 @@ export interface MessageAttachment {
   size: number;
   dataUrl: string;
   extractedText?: string;
+  generated?: boolean;
 }
 
 export interface Message {

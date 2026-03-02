@@ -29,6 +29,10 @@ describe('IPC Channels', () => {
     expect(IPC_CHANNELS.TTS_EXPORT).toBe('tts:export');
   });
 
+  it('has image generation channels', () => {
+    expect(IPC_CHANNELS.IMAGE_GENERATE).toBe('image:generate');
+  });
+
   it('all channel values are unique', () => {
     const values = Object.values(IPC_CHANNELS);
     const uniqueValues = new Set(values);

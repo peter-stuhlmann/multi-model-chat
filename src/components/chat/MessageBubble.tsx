@@ -31,6 +31,7 @@ interface MessageBubbleProps {
   onExportAudio?: (text: string) => void;
   isExportingAudio?: boolean;
   canExportAudio?: boolean;
+  isGeneratingImage?: boolean;
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -290,6 +291,25 @@ const SaveAudioButton = styled.button`
   }
 `;
 
+const shimmer = keyframes`
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+`;
+
+const ImageSkeleton = styled.div`
+  width: 256px;
+  height: 256px;
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background: linear-gradient(
+    90deg,
+    ${({ theme }) => theme.glass.background} 25%,
+    ${({ theme }) => theme.glass.backgroundHover} 50%,
+    ${({ theme }) => theme.glass.background} 75%
+  );
+  background-size: 200% 100%;
+  animation: ${shimmer} 1.5s ease-in-out infinite;
+`;
+
 /* BubbleWrapper hover activates ForkButton visibility via adjacent MetaRow */
 
 const CostTooltip = styled.span<{ $top: number; $left: number }>`
@@ -402,11 +422,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onExportAudio,
   isExportingAudio = false,
   canExportAudio = false,
+  isGeneratingImage = false,
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
   const currency = useSettingsStore((s) => s.currency);
-  const hasTokenInfo = role === 'assistant' && (tokensInput !== undefined || tokensOutput !== undefined);
+  const isImageGeneration = attachments?.some((a) => a.generated) ?? false;
+  const hasTokenInfo = role === 'assistant' && !isImageGeneration && (tokensInput !== undefined || tokensOutput !== undefined);
   const isEstimated = role === 'assistant' && content.includes('[abgebrochen]');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
@@ -515,6 +537,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               );
             })}
           </AttachmentGrid>
+        )}
+        {isGeneratingImage && !content && (!attachments || attachments.length === 0) && (
+          <ImageSkeleton />
         )}
         {content && (
           <Markdown

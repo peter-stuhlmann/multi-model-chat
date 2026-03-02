@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export type UsageType = 'text' | 'image';
+
 export interface TokenUsageEntry {
   providerId: string;
   modelId: string;
@@ -9,6 +11,7 @@ export interface TokenUsageEntry {
   tokensInput: number;
   tokensOutput: number;
   cost: number;
+  type?: UsageType;
 }
 
 export interface Budget {

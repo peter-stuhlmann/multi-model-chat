@@ -76,7 +76,20 @@
     "stopReading": "Stop reading",
     "saveAudio": "Save Audio",
     "exportingAudio": "Exporting audio…",
-    "saveAudioDisabled": "Select a TTS provider to save audio"
+    "saveAudioDisabled": "Select a TTS provider to save audio",
+    "generateImage": "Generate image",
+    "generatingImage": "Generating image...",
+    "imageGenError": "Image generation failed",
+    "imageModeOff": "Disable image mode",
+    "imagePromptPlaceholder": "Describe the image you want to generate..."
+  },
+  "media": {
+    "title": "Media Pool",
+    "all": "All",
+    "images": "Images",
+    "audio": "Audio",
+    "noMedia": "No media yet",
+    "page": "Page {{current}} of {{total}}"
   },
   "currency": {
     "title": "Currency",
@@ -187,7 +200,10 @@
     "budgetWarning": "Budget Warning",
     "budgetExceeded": "Budget Exceeded",
     "export": "Export",
-    "noData": "No data available"
+    "noData": "No data available",
+    "filterAll": "All",
+    "filterText": "Text only",
+    "filterImages": "Images only"
   },
   "lock": {
     "title": "Locked",
@@ -235,7 +251,8 @@
     "closeWindow": "Close Window",
     "toggleTheme": "Toggle Theme",
     "devTools": "Developer Tools",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Media Pool"
   },
   "about": {
     "title": "About",
@@ -261,7 +278,8 @@
     "lockApp": "Lock App",
     "openSettings": "Open Settings",
     "openDashboard": "Open Dashboard",
-    "closeModal": "Close Dialog"
+    "closeModal": "Close Dialog",
+    "openMediaPool": "Open media pool"
   },
   "shortcuts": {
     "title": "Keyboard Shortcuts",

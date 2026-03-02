@@ -76,7 +76,20 @@
     "stopReading": "إيقاف القراءة",
     "saveAudio": "حفظ الصوت",
     "exportingAudio": "جارٍ تصدير الصوت…",
-    "saveAudioDisabled": "اختر مزود TTS لحفظ الصوت"
+    "saveAudioDisabled": "اختر مزود TTS لحفظ الصوت",
+    "generateImage": "إنشاء صورة",
+    "generatingImage": "جارٍ إنشاء الصورة...",
+    "imageGenError": "فشل إنشاء الصورة",
+    "imageModeOff": "تعطيل وضع الصور",
+    "imagePromptPlaceholder": "صف الصورة التي تريد إنشاءها..."
+  },
+  "media": {
+    "title": "مكتبة الوسائط",
+    "all": "الكل",
+    "images": "صور",
+    "audio": "صوت",
+    "noMedia": "لا توجد وسائط",
+    "page": "صفحة {{current}} من {{total}}"
   },
   "currency": {
     "title": "العملة",
@@ -185,7 +198,10 @@
     "budgetWarning": "تحذير الميزانية",
     "budgetExceeded": "تم تجاوز الميزانية",
     "export": "تصدير",
-    "noData": "لا تتوفر بيانات"
+    "noData": "لا تتوفر بيانات",
+    "filterAll": "الكل",
+    "filterText": "نص فقط",
+    "filterImages": "صور فقط"
   },
   "lock": {
     "title": "مقفل",
@@ -233,7 +249,8 @@
     "closeWindow": "إغلاق النافذة",
     "toggleTheme": "تبديل المظهر",
     "devTools": "أدوات المطور",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "مكتبة الوسائط"
   },
   "about": {
     "title": "حول",
@@ -259,7 +276,8 @@
     "lockApp": "قفل التطبيق",
     "openSettings": "فتح الإعدادات",
     "openDashboard": "فتح لوحة المعلومات",
-    "closeModal": "إغلاق مربع الحوار"
+    "closeModal": "إغلاق مربع الحوار",
+    "openMediaPool": "فتح مكتبة الوسائط"
   },
   "shortcuts": {
     "title": "اختصارات لوحة المفاتيح",

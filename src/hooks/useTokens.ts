@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { useTokenStore, TokenUsageEntry } from '@/stores/tokenStore';
+import { useTokenStore, TokenUsageEntry, type UsageType } from '@/stores/tokenStore';
+
+export type UsageTypeFilter = 'all' | UsageType;
 
 export type Period =
   | 'hour'
@@ -179,13 +181,16 @@ function generateAllSlotKeys(startMs: number, endMs: number, granularity: ChartG
   return keys;
 }
 
-export function useTokens(period: Period = 'month', customRange?: CustomRange) {
+export function useTokens(period: Period = 'month', customRange?: CustomRange, usageTypeFilter: UsageTypeFilter = 'all') {
   const { usage, budgets } = useTokenStore();
 
-  const filtered = useMemo(
-    () => filterByPeriod(usage, period, customRange),
-    [usage, period, customRange]
-  );
+  const filtered = useMemo(() => {
+    let entries = filterByPeriod(usage, period, customRange);
+    if (usageTypeFilter !== 'all') {
+      entries = entries.filter((e) => (e.type ?? 'text') === usageTypeFilter);
+    }
+    return entries;
+  }, [usage, period, customRange, usageTypeFilter]);
 
   const totalTokens = useMemo(
     () => filtered.reduce((sum, e) => sum + e.tokensInput + e.tokensOutput, 0),

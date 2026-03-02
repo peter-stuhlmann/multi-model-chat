@@ -99,7 +99,7 @@ export function registerProviderHandlers(
 
   // List all models across all providers
   ipcMain.handle(IPC_CHANNELS.MODEL_LIST, async () => {
-    const allModels: { id: string; providerId: string; name: string; modelId: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[] = [];
+    const allModels: { id: string; providerId: string; name: string; modelId: string; contextWindow?: number; priceInput?: number; priceOutput?: number; supportsImageGen?: boolean }[] = [];
     for (const provider of registry.listProviders()) {
       for (const model of provider.models) {
         allModels.push({
@@ -110,6 +110,7 @@ export function registerProviderHandlers(
           contextWindow: model.contextWindow,
           priceInput: model.priceInput,
           priceOutput: model.priceOutput,
+          supportsImageGen: model.supportsImageGen,
         });
       }
     }
@@ -128,6 +129,7 @@ export function registerProviderHandlers(
       contextWindow: m.contextWindow,
       priceInput: m.priceInput,
       priceOutput: m.priceOutput,
+      supportsImageGen: m.supportsImageGen,
     }));
   });
 

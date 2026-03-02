@@ -161,6 +161,7 @@ export function useChat() {
           tokensInput: usage.inputTokens,
           tokensOutput: usage.outputTokens,
           cost: summaryCost,
+          type: 'text',
         });
       } else {
         // Normal mode: append assistant message
@@ -191,6 +192,7 @@ export function useChat() {
           tokensInput: usage.inputTokens,
           tokensOutput: usage.outputTokens,
           cost,
+          type: 'text',
         });
 
         // Auto-summarize check
@@ -318,8 +320,101 @@ export function useChat() {
     [chats, setChats, setActiveChatId]
   );
 
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+
+  const generateImage = useCallback(async (prompt: string, provider: string) => {
+    let chatId = activeChatId;
+
+    // Create a new chat if none is active
+    if (!chatId) {
+      chatId = uuidv4();
+      const newChat = {
+        id: chatId,
+        title: null,
+        providerId: null,
+        modelId: null,
+        updatedAt: Date.now(),
+      };
+      setChats([newChat, ...chats]);
+      setActiveChatId(chatId);
+    }
+
+    if (isGeneratingImage) return;
+    setIsGeneratingImage(true);
+
+    // Add user message with prompt
+    const userMsg: Message = {
+      id: uuidv4(),
+      chatId,
+      role: 'user',
+      content: `/image ${prompt}`,
+      tokensInput: 0,
+      tokensOutput: 0,
+      cost: 0,
+      createdAt: Date.now(),
+    };
+    addMessage(userMsg);
+
+    try {
+      const result = await window.electronAPI?.imageGenerate({ prompt, provider });
+      if (!result?.success) throw new Error(result?.error || 'Image generation failed');
+
+      const attachment: MessageAttachment = {
+        id: uuidv4(),
+        filename: `image-${Date.now()}.png`,
+        mimeType: 'image/png',
+        size: Math.round((result.image?.length || 0) * 0.75),
+        dataUrl: result.image!,
+        generated: true,
+      };
+
+      const assistantMsg: Message = {
+        id: uuidv4(),
+        chatId,
+        role: 'assistant',
+        content: '',
+        tokensInput: 0,
+        tokensOutput: 0,
+        cost: 0,
+        createdAt: Date.now(),
+        attachments: [attachment],
+      };
+      addMessage(assistantMsg);
+
+      // Track image generation usage
+      useTokenStore.getState().addUsage({
+        providerId: provider,
+        modelId: 'image-gen',
+        date: new Date().toISOString().split('T')[0],
+        timestamp: Date.now(),
+        tokensInput: 0,
+        tokensOutput: 0,
+        cost: 0,
+        type: 'image',
+      });
+    } catch (err) {
+      const { addToast } = useToastStore.getState();
+      addToast({
+        type: 'error',
+        message: err instanceof Error ? err.message : i18n.t('chat.imageGenError'),
+      });
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  }, [activeChatId, isGeneratingImage, chats, setChats, setActiveChatId, addMessage]);
+
   const sendMessage = useCallback(
     async (content: string, files?: File[]) => {
+      // Detect /image slash command
+      if (content.startsWith('/image ')) {
+        const prompt = content.slice(7).trim();
+        if (prompt) {
+          const imageProvider = useSettingsStore.getState().imageProvider || 'openai';
+          generateImage(prompt, imageProvider);
+        }
+        return;
+      }
+
       let chatId = activeChatId;
 
       // Create a new chat if none is active
@@ -456,7 +551,7 @@ export function useChat() {
         }, 500);
       }
     },
-    [activeChatId, chats, setChats, setActiveChatId, addMessage, setStreaming, clearStreamContent]
+    [activeChatId, chats, setChats, setActiveChatId, addMessage, setStreaming, clearStreamContent, generateImage]
   );
 
   const abortStream = useCallback(() => {
@@ -504,6 +599,7 @@ export function useChat() {
         tokensInput: estimatedInput,
         tokensOutput: estimatedOutput,
         cost,
+        type: 'text',
       });
     }
   }, [addMessage, setStreaming, clearStreamContent]);
@@ -713,6 +809,8 @@ export function useChat() {
     appendStreamContent,
     clearStreamContent,
     setSpeakRef,
+    isGeneratingImage,
+    generateImage,
   };
 }
 

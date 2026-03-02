@@ -46,4 +46,5 @@ export interface ModelConfig {
   contextWindow?: number;
   priceInput?: number;
   priceOutput?: number;
+  supportsImageGen?: boolean;
 }

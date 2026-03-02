@@ -76,7 +76,20 @@
     "stopReading": "停止朗读",
     "saveAudio": "保存音频",
     "exportingAudio": "正在导出音频…",
-    "saveAudioDisabled": "请选择TTS提供商以保存音频"
+    "saveAudioDisabled": "请选择TTS提供商以保存音频",
+    "generateImage": "生成图片",
+    "generatingImage": "正在生成图片...",
+    "imageGenError": "图片生成失败",
+    "imageModeOff": "关闭图片模式",
+    "imagePromptPlaceholder": "描述你想生成的图片..."
+  },
+  "media": {
+    "title": "媒体库",
+    "all": "全部",
+    "images": "图片",
+    "audio": "音频",
+    "noMedia": "暂无媒体",
+    "page": "第 {{current}} 页，共 {{total}} 页"
   },
   "currency": {
     "title": "货币",
@@ -185,7 +198,10 @@
     "budgetWarning": "预算警告",
     "budgetExceeded": "预算已超",
     "export": "导出",
-    "noData": "暂无数据"
+    "noData": "暂无数据",
+    "filterAll": "全部",
+    "filterText": "仅文本",
+    "filterImages": "仅图片"
   },
   "lock": {
     "title": "已锁定",
@@ -233,7 +249,8 @@
     "closeWindow": "关闭窗口",
     "toggleTheme": "切换主题",
     "devTools": "开发者工具",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "媒体库"
   },
   "about": {
     "title": "关于",
@@ -259,7 +276,8 @@
     "lockApp": "锁定应用",
     "openSettings": "打开设置",
     "openDashboard": "打开仪表盘",
-    "closeModal": "关闭对话框"
+    "closeModal": "关闭对话框",
+    "openMediaPool": "打开媒体库"
   },
   "shortcuts": {
     "title": "键盘快捷键",

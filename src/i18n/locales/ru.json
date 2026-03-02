@@ -76,7 +76,20 @@
     "stopReading": "Остановить чтение",
     "saveAudio": "Сохранить аудио",
     "exportingAudio": "Экспорт аудио…",
-    "saveAudioDisabled": "Выберите провайдера TTS для сохранения аудио"
+    "saveAudioDisabled": "Выберите провайдера TTS для сохранения аудио",
+    "generateImage": "Сгенерировать изображение",
+    "generatingImage": "Генерация изображения...",
+    "imageGenError": "Ошибка генерации изображения",
+    "imageModeOff": "Отключить режим изображений",
+    "imagePromptPlaceholder": "Опишите изображение, которое хотите создать..."
+  },
+  "media": {
+    "title": "Медиатека",
+    "all": "Все",
+    "images": "Изображения",
+    "audio": "Аудио",
+    "noMedia": "Медиа пока нет",
+    "page": "Страница {{current}} из {{total}}"
   },
   "currency": {
     "title": "Валюта",
@@ -185,7 +198,10 @@
     "budgetWarning": "Предупреждение о бюджете",
     "budgetExceeded": "Бюджет превышен",
     "export": "Экспорт",
-    "noData": "Нет данных"
+    "noData": "Нет данных",
+    "filterAll": "Все",
+    "filterText": "Только текст",
+    "filterImages": "Только изображения"
   },
   "lock": {
     "title": "Заблокировано",
@@ -233,7 +249,8 @@
     "closeWindow": "Закрыть окно",
     "toggleTheme": "Переключить тему",
     "devTools": "Инструменты разработчика",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Медиатека"
   },
   "about": {
     "title": "О программе",
@@ -259,7 +276,8 @@
     "lockApp": "Заблокировать приложение",
     "openSettings": "Открыть настройки",
     "openDashboard": "Открыть панель мониторинга",
-    "closeModal": "Закрыть диалог"
+    "closeModal": "Закрыть диалог",
+    "openMediaPool": "Открыть медиатеку"
   },
   "shortcuts": {
     "title": "Горячие клавиши",

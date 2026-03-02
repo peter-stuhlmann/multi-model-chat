@@ -194,6 +194,7 @@ interface MenuDef {
 
 interface TitleBarProps {
   onAbout?: () => void;
+  onMedia?: () => void;
 }
 
 /* ------------------------------------------------------------------ */
@@ -208,7 +209,7 @@ const ExternalLinkIcon = () => (
   </svg>
 );
 
-export const TitleBar: React.FC<TitleBarProps> = ({ onAbout }) => {
+export const TitleBar: React.FC<TitleBarProps> = ({ onAbout, onMedia }) => {
   const { t } = useTranslation();
   const { resolvedTheme, toggleTheme } = useTheme();
   const isOnline = useUIStore((s) => s.isOnline);
@@ -303,6 +304,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({ onAbout }) => {
       label: t('menu.view'),
       items: [
         { label: `${t('menu.toggleTheme')} (${resolvedTheme === 'dark' ? t('settings.themeLight') : t('settings.themeDark')})`, action: () => toggleTheme() },
+        { label: t('menu.mediaPool'), action: () => onMedia?.() },
         'separator',
         { label: t('menu.zoomIn'), shortcut: 'Ctrl++', action: () => api?.windowZoomIn?.() },
         { label: t('menu.zoomOut'), shortcut: 'Ctrl+-', action: () => api?.windowZoomOut?.() },

@@ -76,7 +76,20 @@
     "stopReading": "Detener lectura",
     "saveAudio": "Guardar audio",
     "exportingAudio": "Exportando audio…",
-    "saveAudioDisabled": "Selecciona un proveedor TTS para guardar audio"
+    "saveAudioDisabled": "Selecciona un proveedor TTS para guardar audio",
+    "generateImage": "Generar imagen",
+    "generatingImage": "Generando imagen...",
+    "imageGenError": "Error al generar imagen",
+    "imageModeOff": "Desactivar modo imagen",
+    "imagePromptPlaceholder": "Describe la imagen que quieres generar..."
+  },
+  "media": {
+    "title": "Mediateca",
+    "all": "Todo",
+    "images": "Imágenes",
+    "audio": "Audio",
+    "noMedia": "Sin medios",
+    "page": "Página {{current}} de {{total}}"
   },
   "currency": {
     "title": "Moneda",
@@ -184,7 +197,10 @@
     "budgetWarning": "Aviso de presupuesto",
     "budgetExceeded": "Presupuesto excedido",
     "export": "Exportar",
-    "noData": "No hay datos disponibles"
+    "noData": "No hay datos disponibles",
+    "filterAll": "Todo",
+    "filterText": "Solo texto",
+    "filterImages": "Solo imágenes"
   },
   "lock": {
     "title": "Bloqueado",
@@ -232,7 +248,8 @@
     "closeWindow": "Cerrar ventana",
     "toggleTheme": "Cambiar tema",
     "devTools": "Herramientas de desarrollo",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Mediateca"
   },
   "about": {
     "title": "Acerca de",
@@ -258,7 +275,8 @@
     "lockApp": "Bloquear aplicación",
     "openSettings": "Abrir ajustes",
     "openDashboard": "Abrir panel de control",
-    "closeModal": "Cerrar diálogo"
+    "closeModal": "Cerrar diálogo",
+    "openMediaPool": "Abrir mediateca"
   },
   "shortcuts": {
     "title": "Atajos de teclado",

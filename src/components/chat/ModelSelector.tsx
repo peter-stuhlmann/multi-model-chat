@@ -10,6 +10,7 @@ interface ModelOption {
   modelId: string;
   name: string;
   contextWindow?: number;
+  supportsImageGen?: boolean;
 }
 
 interface ProviderGroup {
@@ -18,6 +19,24 @@ interface ProviderGroup {
   hasKey: boolean;
   models: ModelOption[];
 }
+
+const ImageGenBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  color: ${({ theme }) => theme.colors.primary};
+  opacity: 0.7;
+  flex-shrink: 0;
+`;
+
+const ImageGenIcon: React.FC = () => (
+  <ImageGenBadge title="Image Generation">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <polyline points="21 15 16 10 5 21" />
+    </svg>
+  </ImageGenBadge>
+);
 
 const SelectorRow = styled.div`
   display: flex;
@@ -37,6 +56,7 @@ export const ModelSelector: React.FC = () => {
   const activeModelId = useSettingsStore((s) => s.activeModelId);
   const setActiveProvider = useSettingsStore((s) => s.setActiveProvider);
   const setActiveContextWindow = useSettingsStore((s) => s.setActiveContextWindow);
+  const setActiveModelSupportsImageGen = useSettingsStore((s) => s.setActiveModelSupportsImageGen);
   const healthStates = useHealthStore((s) => s.states);
 
   const [providers, setProviders] = useState<ProviderGroup[]>([]);
@@ -45,13 +65,19 @@ export const ModelSelector: React.FC = () => {
     async function loadProviders() {
       if (!window.electronAPI) {
         // Fallback for dev/test mode
-        setProviders([
+        const fallback: ProviderGroup[] = [
           {
             id: 'openai', name: 'OpenAI', hasKey: true,
             models: [
-              { modelId: 'gpt-4o', name: 'GPT-4o' },
-              { modelId: 'gpt-4-turbo', name: 'GPT-4 Turbo' },
-              { modelId: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo' },
+              { modelId: 'gpt-5.2', name: 'GPT-5.2', supportsImageGen: true },
+              { modelId: 'gpt-4o', name: 'GPT-4o', supportsImageGen: true },
+              { modelId: 'gpt-4o-mini', name: 'GPT-4o Mini' },
+              { modelId: 'gpt-4.1', name: 'GPT-4.1' },
+              { modelId: 'gpt-4.1-mini', name: 'GPT-4.1 Mini' },
+              { modelId: 'gpt-4.1-nano', name: 'GPT-4.1 Nano' },
+              { modelId: 'o3', name: 'o3' },
+              { modelId: 'o3-mini', name: 'o3 Mini' },
+              { modelId: 'o4-mini', name: 'o4 Mini' },
             ],
           },
           {
@@ -65,11 +91,18 @@ export const ModelSelector: React.FC = () => {
           {
             id: 'google', name: 'Google', hasKey: true,
             models: [
-              { modelId: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash' },
+              { modelId: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
+              { modelId: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
+              { modelId: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', supportsImageGen: true },
               { modelId: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' },
             ],
           },
-        ]);
+        ];
+        setProviders(fallback);
+        const { activeProviderId: pid, activeModelId: mid } = useSettingsStore.getState();
+        const fbGroup = fallback.find((g) => g.id === pid);
+        const fbModel = fbGroup?.models.find((m) => m.modelId === mid);
+        setActiveModelSupportsImageGen(fbModel?.supportsImageGen ?? false);
         return;
       }
 
@@ -87,6 +120,7 @@ export const ModelSelector: React.FC = () => {
               modelId: m.modelId,
               name: m.name,
               contextWindow: m.contextWindow,
+              supportsImageGen: m.supportsImageGen,
             })),
           });
         }
@@ -98,13 +132,14 @@ export const ModelSelector: React.FC = () => {
         const activeGroup = groups.find((g) => g.id === pid);
         const activeModel = activeGroup?.models.find((m) => m.modelId === mid);
         setActiveContextWindow(activeModel?.contextWindow ?? null);
+        setActiveModelSupportsImageGen(activeModel?.supportsImageGen ?? false);
       } catch {
         // Silent fail
       }
     }
 
     loadProviders();
-  }, [setActiveContextWindow]);
+  }, [setActiveContextWindow, setActiveModelSupportsImageGen]);
 
   const handleChange = (value: string) => {
     const [providerId, ...modelParts] = value.split(':');
@@ -114,6 +149,7 @@ export const ModelSelector: React.FC = () => {
       const group = providers.find((p) => p.id === providerId);
       const model = group?.models.find((m) => m.modelId === modelId);
       setActiveContextWindow(model?.contextWindow ?? null);
+      setActiveModelSupportsImageGen(model?.supportsImageGen ?? false);
     }
   };
 
@@ -131,7 +167,7 @@ export const ModelSelector: React.FC = () => {
         options: provider.models.map((model) => ({
           value: `${provider.id}:${model.modelId}`,
           label: model.name,
-          icon: <StatusDot $status={providerHealth} />,
+          icon: <><StatusDot $status={providerHealth} />{model.supportsImageGen && <ImageGenIcon />}</>,
         })),
       };
     });

@@ -26,6 +26,7 @@ interface SettingsState {
   activeProviderId: string;
   activeModelId: string;
   activeContextWindow: number | null;
+  activeModelSupportsImageGen: boolean;
   currency: Currency;
   autoTitle: boolean;
   autoSummarize: boolean;
@@ -33,6 +34,7 @@ interface SettingsState {
   ttsGender: TtsGender;
   autoReadAloud: boolean;
   globalSystemPrompt: string;
+  imageProvider: string;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
   setLockScreen: (settings: Partial<LockScreenSettings>) => void;
@@ -41,6 +43,7 @@ interface SettingsState {
   setMicrophoneDeviceId: (deviceId: string) => void;
   setActiveProvider: (providerId: string, modelId: string) => void;
   setActiveContextWindow: (cw: number | null) => void;
+  setActiveModelSupportsImageGen: (supports: boolean) => void;
   setCurrency: (currency: Currency) => void;
   setAutoTitle: (autoTitle: boolean) => void;
   setAutoSummarize: (autoSummarize: boolean) => void;
@@ -48,6 +51,7 @@ interface SettingsState {
   setTtsGender: (gender: TtsGender) => void;
   setAutoReadAloud: (enabled: boolean) => void;
   setGlobalSystemPrompt: (prompt: string) => void;
+  setImageProvider: (provider: string) => void;
   reset: () => void;
 }
 
@@ -67,6 +71,7 @@ const defaultState = {
   activeProviderId: 'openai',
   activeModelId: 'gpt-4o',
   activeContextWindow: null as number | null,
+  activeModelSupportsImageGen: true,
   currency: 'USD' as Currency,
   autoTitle: false,
   autoSummarize: true,
@@ -74,6 +79,7 @@ const defaultState = {
   ttsGender: 'female' as TtsGender,
   autoReadAloud: false,
   globalSystemPrompt: '',
+  imageProvider: 'openai',
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -91,6 +97,7 @@ export const useSettingsStore = create<SettingsState>()(
       setMicrophoneDeviceId: (microphoneDeviceId) => set({ microphoneDeviceId }),
       setActiveProvider: (activeProviderId, activeModelId) => set({ activeProviderId, activeModelId }),
       setActiveContextWindow: (activeContextWindow) => set({ activeContextWindow }),
+      setActiveModelSupportsImageGen: (activeModelSupportsImageGen) => set({ activeModelSupportsImageGen }),
       setCurrency: (currency) => set({ currency }),
       setAutoTitle: (autoTitle) => set({ autoTitle }),
       setAutoSummarize: (autoSummarize) => set({ autoSummarize }),
@@ -98,13 +105,14 @@ export const useSettingsStore = create<SettingsState>()(
       setTtsGender: (ttsGender) => set({ ttsGender }),
       setAutoReadAloud: (autoReadAloud) => set({ autoReadAloud }),
       setGlobalSystemPrompt: (globalSystemPrompt) => set({ globalSystemPrompt }),
+      setImageProvider: (imageProvider) => set({ imageProvider }),
       reset: () => set(defaultState),
     }),
     {
       name: 'settings-store',
       partialize: (state) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { activeContextWindow, ...rest } = state;
+        const { activeContextWindow, activeModelSupportsImageGen, ...rest } = state;
         return rest;
       },
     }

@@ -76,7 +76,20 @@
     "stopReading": "Vorlesen stoppen",
     "saveAudio": "Audio speichern",
     "exportingAudio": "Audio wird exportiert…",
-    "saveAudioDisabled": "TTS-Anbieter auswählen, um Audio zu speichern"
+    "saveAudioDisabled": "TTS-Anbieter auswählen, um Audio zu speichern",
+    "generateImage": "Bild generieren",
+    "generatingImage": "Bild wird generiert...",
+    "imageGenError": "Bildgenerierung fehlgeschlagen",
+    "imageModeOff": "Bildmodus deaktivieren",
+    "imagePromptPlaceholder": "Beschreibe das Bild, das du generieren möchtest..."
+  },
+  "media": {
+    "title": "Medienpool",
+    "all": "Alle",
+    "images": "Bilder",
+    "audio": "Audio",
+    "noMedia": "Keine Medien vorhanden",
+    "page": "Seite {{current}} von {{total}}"
   },
   "currency": {
     "title": "Währung",
@@ -188,7 +201,10 @@
     "budgetWarning": "Budgetwarnung",
     "budgetExceeded": "Budget überschritten",
     "export": "Exportieren",
-    "noData": "Keine Daten vorhanden"
+    "noData": "Keine Daten vorhanden",
+    "filterAll": "Alle",
+    "filterText": "Nur Text",
+    "filterImages": "Nur Bilder"
   },
   "lock": {
     "title": "Gesperrt",
@@ -236,7 +252,8 @@
     "closeWindow": "Fenster schließen",
     "toggleTheme": "Design wechseln",
     "devTools": "Entwicklertools",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Medienpool"
   },
   "about": {
     "title": "Über",
@@ -262,7 +279,8 @@
     "lockApp": "App sperren",
     "openSettings": "Einstellungen öffnen",
     "openDashboard": "Dashboard öffnen",
-    "closeModal": "Dialog schließen"
+    "closeModal": "Dialog schließen",
+    "openMediaPool": "Medienpool öffnen"
   },
   "shortcuts": {
     "title": "Tastenkürzel",

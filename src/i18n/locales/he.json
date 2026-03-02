@@ -76,7 +76,20 @@
     "stopReading": "עצור הקראה",
     "saveAudio": "שמור אודיו",
     "exportingAudio": "מייצא אודיו…",
-    "saveAudioDisabled": "בחר ספק TTS כדי לשמור אודיו"
+    "saveAudioDisabled": "בחר ספק TTS כדי לשמור אודיו",
+    "generateImage": "יצירת תמונה",
+    "generatingImage": "יוצר תמונה...",
+    "imageGenError": "יצירת התמונה נכשלה",
+    "imageModeOff": "כבה מצב תמונה",
+    "imagePromptPlaceholder": "תאר את התמונה שברצונך ליצור..."
+  },
+  "media": {
+    "title": "ספריית מדיה",
+    "all": "הכל",
+    "images": "תמונות",
+    "audio": "שמע",
+    "noMedia": "אין מדיה עדיין",
+    "page": "עמוד {{current}} מתוך {{total}}"
   },
   "currency": {
     "title": "מטבע",
@@ -185,7 +198,10 @@
     "budgetWarning": "אזהרת תקציב",
     "budgetExceeded": "התקציב חרג",
     "export": "ייצוא",
-    "noData": "אין נתונים זמינים"
+    "noData": "אין נתונים זמינים",
+    "filterAll": "הכל",
+    "filterText": "טקסט בלבד",
+    "filterImages": "תמונות בלבד"
   },
   "lock": {
     "title": "נעול",
@@ -233,7 +249,8 @@
     "closeWindow": "סגור חלון",
     "toggleTheme": "החלף ערכת נושא",
     "devTools": "כלי מפתחים",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "ספריית מדיה"
   },
   "about": {
     "title": "אודות",
@@ -259,7 +276,8 @@
     "lockApp": "נעל אפליקציה",
     "openSettings": "פתח הגדרות",
     "openDashboard": "פתח לוח בקרה",
-    "closeModal": "סגור תיבת דו-שיח"
+    "closeModal": "סגור תיבת דו-שיח",
+    "openMediaPool": "פתח ספריית מדיה"
   },
   "shortcuts": {
     "title": "קיצורי מקלדת",

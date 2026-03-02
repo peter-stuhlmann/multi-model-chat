@@ -79,6 +79,17 @@ export interface ElectronAPI {
 
   // Shell
   openExternal: (url: string) => void;
+
+  // TTS
+  ttsSpeak: (params: { text: string; provider: string; gender: string }) =>
+    Promise<{ audio: string }>;
+  ttsStop: () => Promise<{ stopped: boolean }>;
+  ttsExport: (params: { text: string; provider: string; gender: string }) =>
+    Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
+
+  // Image Generation
+  imageGenerate: (params: { prompt: string; provider: string }) =>
+    Promise<{ success: boolean; image?: string; error?: string }>;
 }
 
 export interface ChatData {
@@ -120,6 +131,7 @@ export interface ModelData {
   contextWindow?: number;
   priceInput?: number;
   priceOutput?: number;
+  supportsImageGen?: boolean;
   capabilities?: { vision?: boolean; streaming?: boolean };
 }
 

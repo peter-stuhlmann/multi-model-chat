@@ -8,6 +8,7 @@ import { registerSettingsHandlers } from './ipc/settingsHandlers';
 import { registerTokenHandlers } from './ipc/tokenHandlers';
 import { registerExportHandlers } from './ipc/exportHandlers';
 import { registerTtsHandlers } from './ipc/ttsHandlers';
+import { registerImageHandlers } from './ipc/imageHandlers';
 import { IPC_CHANNELS } from './ipc/channels';
 import { ProviderRegistry } from './providers/registry';
 import { KeyVault } from './keyVault';
@@ -38,6 +39,7 @@ async function createWindow() {
   registerTokenHandlers(db);
   registerExportHandlers();
   registerTtsHandlers(keyVault);
+  registerImageHandlers(keyVault);
 
   updateSplashProgress(80, 'Einstellungen laden...');
 

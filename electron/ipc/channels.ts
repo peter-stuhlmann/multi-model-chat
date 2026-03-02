@@ -76,6 +76,9 @@ export const IPC_CHANNELS = {
   TTS_SPEAK: 'tts:speak',
   TTS_STOP: 'tts:stop',
   TTS_EXPORT: 'tts:export',
+
+  // Image Generation
+  IMAGE_GENERATE: 'image:generate',
 } as const;
 
 export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassCard, GlassButton } from '@/components/ui';
-import { useTokens, Period, CustomRange } from '@/hooks/useTokens';
+import { useTokens, Period, CustomRange, type UsageTypeFilter } from '@/hooks/useTokens';
 import { useTokenStore } from '@/stores/tokenStore';
 import { UsageChart } from './UsageChart';
 import { BudgetWidget } from './BudgetWidget';
@@ -148,6 +148,7 @@ export const DashboardView: React.FC = () => {
   const { t } = useTranslation();
   const currency = useSettingsStore((s) => s.currency);
   const [period, setPeriod] = useState<Period>('month');
+  const [usageTypeFilter, setUsageTypeFilter] = useState<UsageTypeFilter>('all');
   const [chartMetric, setChartMetric] = useState<'tokens' | 'cost'>('tokens');
   const [customRange, setCustomRange] = useState<DateRange>({
     from: monthAgoStr(),
@@ -205,7 +206,7 @@ export const DashboardView: React.FC = () => {
     budgets,
     byProvider,
     byModel,
-  } = useTokens(period, customRangeMemo);
+  } = useTokens(period, customRangeMemo, usageTypeFilter);
 
   const periodButtons: { period: Period; label: string }[] = [
     { period: 'hour', label: t('dashboard.byHour') },
@@ -308,6 +309,31 @@ export const DashboardView: React.FC = () => {
         onClose={() => setDatePickerOpen(false)}
         triggerRef={customBtnRef}
       />
+
+      {/* Usage Type Filter */}
+      <PeriodSelector>
+        <GlassButton
+          size="sm"
+          variant={usageTypeFilter === 'all' ? 'primary' : 'secondary'}
+          onClick={() => setUsageTypeFilter('all')}
+        >
+          {t('dashboard.filterAll')}
+        </GlassButton>
+        <GlassButton
+          size="sm"
+          variant={usageTypeFilter === 'text' ? 'primary' : 'secondary'}
+          onClick={() => setUsageTypeFilter('text')}
+        >
+          {t('dashboard.filterText')}
+        </GlassButton>
+        <GlassButton
+          size="sm"
+          variant={usageTypeFilter === 'image' ? 'primary' : 'secondary'}
+          onClick={() => setUsageTypeFilter('image')}
+        >
+          {t('dashboard.filterImages')}
+        </GlassButton>
+      </PeriodSelector>
 
       {/* Summary Cards */}
       <SummaryGrid>

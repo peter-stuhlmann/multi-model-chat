@@ -131,4 +131,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.TTS_STOP),
   ttsExport: (params: { text: string; provider: string; gender: string }) =>
     ipcRenderer.invoke(IPC_CHANNELS.TTS_EXPORT, params),
+
+  // Image Generation
+  imageGenerate: (params: { prompt: string; provider: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.IMAGE_GENERATE, params),
 });

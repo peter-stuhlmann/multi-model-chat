@@ -21,6 +21,7 @@ interface SidebarProps {
   onSearch: (query: string) => void;
   onSettings?: () => void;
   onDashboard?: () => void;
+  onMedia?: () => void;
   onLock?: () => void;
 }
 
@@ -207,6 +208,14 @@ const DashboardIcon: React.FC = () => (
   </svg>
 );
 
+const GalleryIcon: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
+
 const LockIcon: React.FC = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -226,6 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSearch,
   onSettings,
   onDashboard,
+  onMedia,
   onLock,
 }) => {
   const { t } = useTranslation();
@@ -315,6 +325,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </IconButton>
         <IconButton aria-label={t('a11y.openDashboard')} type="button" onClick={onDashboard}>
           <DashboardIcon />
+        </IconButton>
+        <IconButton aria-label={t('a11y.openMediaPool')} type="button" onClick={onMedia}>
+          <GalleryIcon />
         </IconButton>
         <IconButton aria-label={t('a11y.lockApp')} type="button" onClick={onLock}>
           <LockIcon />

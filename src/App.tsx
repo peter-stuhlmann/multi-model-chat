@@ -20,10 +20,11 @@ import { SettingsView } from '@/components/settings/SettingsView';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { AboutView } from '@/components/about/AboutView';
 import { CompareView } from '@/components/chat/CompareView';
+import { MediaPoolView } from '@/components/media/MediaPoolView';
 import { LockScreen } from '@/components/lock/LockScreen';
 import { GlassModal, GlassButton, ToastContainer, ShortcutsModal } from '@/components/ui';
 
-type View = 'chat' | 'settings' | 'dashboard' | 'about' | 'compare';
+type View = 'chat' | 'settings' | 'dashboard' | 'about' | 'compare' | 'media';
 
 const ConfirmText = styled.p`
   font-size: ${({ theme }) => theme.typography.sizes.md};
@@ -61,6 +62,7 @@ const AppContent: React.FC = () => {
     exportChat,
     isExporting,
     setSpeakRef,
+    isGeneratingImage,
   } = useChat();
   const { isListening, transcript, startListening, stopListening, speak, isSpeaking, stopSpeaking, exportAudio, isExportingAudio, canExportAudio } = useVoice();
   useConnectivity();
@@ -223,6 +225,7 @@ const AppContent: React.FC = () => {
     if (view === 'dashboard') return <DashboardView />;
     if (view === 'about') return <AboutView />;
     if (view === 'compare') return <CompareView onBack={() => setView('chat')} />;
+    if (view === 'media') return <MediaPoolView />;
 
     const activeChat = chats.find((c) => c.id === activeChatId);
     const globalSystemPrompt = useSettingsStore.getState().globalSystemPrompt;
@@ -262,6 +265,7 @@ const AppContent: React.FC = () => {
         onExportAudio={exportAudio}
         isExportingAudio={isExportingAudio}
         canExportAudio={canExportAudio}
+        isGeneratingImage={isGeneratingImage}
       />
     );
   };
@@ -269,7 +273,7 @@ const AppContent: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles />
-      <AppLayout onAbout={() => setView('about')}>
+      <AppLayout onAbout={() => setView('about')} onMedia={() => setView('media')}>
         <Sidebar
           chats={filteredChats}
           activeChatId={activeChatId || undefined}
@@ -282,6 +286,7 @@ const AppContent: React.FC = () => {
           onSearch={setSearchQuery}
           onSettings={() => setView('settings')}
           onDashboard={() => setView('dashboard')}
+          onMedia={() => setView('media')}
           onLock={() => useUIStore.getState().setLocked(true)}
         />
         {renderMainView()}

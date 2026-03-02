@@ -49,6 +49,7 @@ interface ChatAreaProps {
   onExportAudio?: (text: string) => void;
   isExportingAudio?: boolean;
   canExportAudio?: boolean;
+  isGeneratingImage?: boolean;
 }
 
 const Container = styled.div`
@@ -178,6 +179,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onExportAudio,
   isExportingAudio = false,
   canExportAudio = false,
+  isGeneratingImage = false,
 }) => {
   const { t } = useTranslation();
   const messageListRef = useRef<HTMLDivElement>(null);
@@ -407,6 +409,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           {streamingContent && (
             <MessageBubble role="assistant" content={streamingContent} />
           )}
+          {isGeneratingImage && (
+            <MessageBubble role="assistant" content="" isGeneratingImage />
+          )}
           {isLoading && !streamingContent && <TypingIndicator />}
         </MessageList>
       ) : (
@@ -426,6 +431,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         onToggleRecording={onToggleRecording}
         loading={isLoading}
         voiceTranscript={voiceTranscript}
+        isGeneratingImage={isGeneratingImage}
       />
     </Container>
   );

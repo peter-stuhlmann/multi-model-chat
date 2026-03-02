@@ -76,7 +76,20 @@
     "stopReading": "Okumayı durdur",
     "saveAudio": "Sesi kaydet",
     "exportingAudio": "Ses dışa aktarılıyor…",
-    "saveAudioDisabled": "Ses kaydetmek için bir TTS sağlayıcısı seçin"
+    "saveAudioDisabled": "Ses kaydetmek için bir TTS sağlayıcısı seçin",
+    "generateImage": "Görüntü oluştur",
+    "generatingImage": "Görüntü oluşturuluyor...",
+    "imageGenError": "Görüntü oluşturma başarısız",
+    "imageModeOff": "Resim modunu kapat",
+    "imagePromptPlaceholder": "Oluşturmak istediğiniz görseli tanımlayın..."
+  },
+  "media": {
+    "title": "Medya Havuzu",
+    "all": "Tümü",
+    "images": "Görseller",
+    "audio": "Ses",
+    "noMedia": "Henüz medya yok",
+    "page": "Sayfa {{current}} / {{total}}"
   },
   "currency": {
     "title": "Para Birimi",
@@ -184,7 +197,10 @@
     "budgetWarning": "Bütçe Uyarısı",
     "budgetExceeded": "Bütçe Aşıldı",
     "export": "Dışa Aktar",
-    "noData": "Veri mevcut değil"
+    "noData": "Veri mevcut değil",
+    "filterAll": "Tümü",
+    "filterText": "Sadece metin",
+    "filterImages": "Sadece görseller"
   },
   "lock": {
     "title": "Kilitli",
@@ -232,7 +248,8 @@
     "closeWindow": "Pencereyi Kapat",
     "toggleTheme": "Tema Değiştir",
     "devTools": "Geliştirici Araçları",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Medya Havuzu"
   },
   "about": {
     "title": "Hakkında",
@@ -258,7 +275,8 @@
     "lockApp": "Uygulamayı Kilitle",
     "openSettings": "Ayarları Aç",
     "openDashboard": "Gösterge Panelini Aç",
-    "closeModal": "İletişim Kutusunu Kapat"
+    "closeModal": "İletişim Kutusunu Kapat",
+    "openMediaPool": "Medya havuzunu aç"
   },
   "shortcuts": {
     "title": "Klavye Kısayolları",

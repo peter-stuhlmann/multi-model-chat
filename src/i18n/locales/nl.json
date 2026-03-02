@@ -76,7 +76,20 @@
     "stopReading": "Voorlezen stoppen",
     "saveAudio": "Audio opslaan",
     "exportingAudio": "Audio wordt geëxporteerd…",
-    "saveAudioDisabled": "Selecteer een TTS-provider om audio op te slaan"
+    "saveAudioDisabled": "Selecteer een TTS-provider om audio op te slaan",
+    "generateImage": "Afbeelding genereren",
+    "generatingImage": "Afbeelding wordt gegenereerd...",
+    "imageGenError": "Afbeelding genereren mislukt",
+    "imageModeOff": "Afbeeldingsmodus uitschakelen",
+    "imagePromptPlaceholder": "Beschrijf de afbeelding die je wilt genereren..."
+  },
+  "media": {
+    "title": "Mediapool",
+    "all": "Alles",
+    "images": "Afbeeldingen",
+    "audio": "Audio",
+    "noMedia": "Nog geen media",
+    "page": "Pagina {{current}} van {{total}}"
   },
   "currency": {
     "title": "Valuta",
@@ -184,7 +197,10 @@
     "budgetWarning": "Budgetwaarschuwing",
     "budgetExceeded": "Budget overschreden",
     "export": "Exporteren",
-    "noData": "Geen gegevens beschikbaar"
+    "noData": "Geen gegevens beschikbaar",
+    "filterAll": "Alles",
+    "filterText": "Alleen tekst",
+    "filterImages": "Alleen afbeeldingen"
   },
   "lock": {
     "title": "Vergrendeld",
@@ -232,7 +248,8 @@
     "closeWindow": "Venster sluiten",
     "toggleTheme": "Thema wisselen",
     "devTools": "Ontwikkelaarshulpmiddelen",
-    "github": "GitHub"
+    "github": "GitHub",
+    "mediaPool": "Mediapool"
   },
   "about": {
     "title": "Over",
@@ -258,7 +275,8 @@
     "lockApp": "App vergrendelen",
     "openSettings": "Instellingen openen",
     "openDashboard": "Dashboard openen",
-    "closeModal": "Dialoogvenster sluiten"
+    "closeModal": "Dialoogvenster sluiten",
+    "openMediaPool": "Mediapool openen"
   },
   "shortcuts": {
     "title": "Sneltoetsen",
