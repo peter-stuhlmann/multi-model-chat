@@ -233,7 +233,16 @@ export function useChat() {
 
       // Build message history for the API (include image attachments)
       const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
-      const apiMessages = allMessages.map((m) => {
+
+      // Prepend system prompt (per-chat overrides global)
+      const chat = useChatStore.getState().chats.find((c) => c.id === chatId);
+      const { globalSystemPrompt } = useSettingsStore.getState();
+      const systemPrompt = chat?.systemPrompt || globalSystemPrompt;
+      const systemPrefix: { role: 'system'; content: string }[] = systemPrompt
+        ? [{ role: 'system', content: systemPrompt }]
+        : [];
+
+      const apiMessages = [...systemPrefix, ...allMessages.map((m) => {
         const msg: { role: 'user' | 'assistant' | 'system'; content: string; attachments?: { mimeType: string; dataUrl: string; filename?: string }[] } = {
           role: m.role as 'user' | 'assistant' | 'system',
           content: m.content,
@@ -247,7 +256,7 @@ export function useChat() {
           }));
         }
         return msg;
-      });
+      })];
 
       // Use IPC to stream through the main process
       if (window.electronAPI?.messageStream) {
@@ -347,6 +356,17 @@ export function useChat() {
       setActiveChatId(chatId);
     },
     [setActiveChatId]
+  );
+
+  const setChatSystemPrompt = useCallback(
+    (chatId: string, systemPrompt: string | null) => {
+      setChats(
+        chats.map((c) =>
+          c.id === chatId ? { ...c, systemPrompt, updatedAt: Date.now() } : c
+        )
+      );
+    },
+    [chats, setChats]
   );
 
   const renameChat = useCallback(
@@ -479,6 +499,7 @@ export function useChat() {
     sendMessage,
     selectChat,
     renameChat,
+    setChatSystemPrompt,
     deleteChat,
     abortStream,
     summarizeContext,

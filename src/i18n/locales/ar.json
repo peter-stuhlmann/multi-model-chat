@@ -50,7 +50,15 @@
     "exportTXT": "ملف نصي",
     "renameChat": "إعادة تسمية",
     "exportSuccess": "تم تصدير المحادثة بنجاح",
-    "exportError": "فشل التصدير"
+    "exportError": "فشل التصدير",
+    "systemPrompt": "موجه النظام",
+    "systemPromptGlobal": "عام",
+    "systemPromptPlaceholder": "أدخل تعليمات الذكاء الاصطناعي...",
+    "systemPromptGlobalFallback": "يتم استخدام الموجه العام:",
+    "systemPromptChatSpecific": "موجه خاص بالمحادثة نشط",
+    "systemPromptUsingGlobal": "يتم استخدام الموجه العام",
+    "systemPromptNone": "لم يتم تعيين موجه نظام",
+    "systemPromptClear": "مسح"
   },
   "currency": {
     "title": "العملة",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "رابط فحص الحالة (اختياري)",
     "autoTitle": "إنشاء العناوين تلقائيًا",
     "autoTitleOnHint": "يتم إنشاء عناوين المحادثات تلقائيًا من أول 50 حرفًا من الرسالة الأولى. يمكنك تغيير العنوان في أي وقت بالنقر المزدوج في الشريط الجانبي.",
-    "autoTitleOffHint": "لن تحصل المحادثات على عنوان تلقائي وستظهر كـ \"محادثة جديدة\". يمكنك تعيين عنوان بالنقر المزدوج في الشريط الجانبي."
+    "autoTitleOffHint": "لن تحصل المحادثات على عنوان تلقائي وستظهر كـ \"محادثة جديدة\". يمكنك تعيين عنوان بالنقر المزدوج في الشريط الجانبي.",
+    "globalSystemPrompt": "موجه النظام العام",
+    "globalSystemPromptPlaceholder": "تعليمات عامة للذكاء الاصطناعي (تنطبق على جميع المحادثات الجديدة)...",
+    "globalSystemPromptHint": "يُستخدم لجميع المحادثات ما لم يتم تعيين موجه خاص."
   },
   "dashboard": {
     "title": "استخدام الرموز",

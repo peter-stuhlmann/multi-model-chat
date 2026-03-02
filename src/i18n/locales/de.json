@@ -50,7 +50,15 @@
     "exportTXT": "Textdatei",
     "renameChat": "Umbenennen",
     "exportSuccess": "Chat erfolgreich exportiert",
-    "exportError": "Export fehlgeschlagen"
+    "exportError": "Export fehlgeschlagen",
+    "systemPrompt": "System-Prompt",
+    "systemPromptGlobal": "global",
+    "systemPromptPlaceholder": "Instruktionen für die KI eingeben...",
+    "systemPromptGlobalFallback": "Global-Prompt wird verwendet:",
+    "systemPromptChatSpecific": "Chat-spezifischer Prompt aktiv",
+    "systemPromptUsingGlobal": "Globaler Prompt wird verwendet",
+    "systemPromptNone": "Kein System-Prompt gesetzt",
+    "systemPromptClear": "Entfernen"
   },
   "currency": {
     "title": "Währung",
@@ -114,7 +122,10 @@
     "healthCheckUrl": "Health-Check-URL (optional)",
     "autoTitle": "Automatische Titelgenerierung",
     "autoTitleOnHint": "Chat-Titel werden automatisch aus den ersten 50 Zeichen der ersten Nachricht erstellt. Der Titel kann jederzeit per Doppelklick in der Seitenleiste geändert werden.",
-    "autoTitleOffHint": "Chats erhalten keinen automatischen Titel und erscheinen als \u201ENeuer Chat\u201C. Sie können den Titel jederzeit per Doppelklick in der Seitenleiste manuell vergeben."
+    "autoTitleOffHint": "Chats erhalten keinen automatischen Titel und erscheinen als \u201ENeuer Chat\u201C. Sie können den Titel jederzeit per Doppelklick in der Seitenleiste manuell vergeben.",
+    "globalSystemPrompt": "Globaler System-Prompt",
+    "globalSystemPromptPlaceholder": "Globale Anweisungen für die KI (gilt für alle neuen Chats)...",
+    "globalSystemPromptHint": "Wird für alle Chats verwendet, sofern kein chat-spezifischer Prompt gesetzt ist."
   },
   "dashboard": {
     "title": "Token-Verbrauch",

@@ -50,7 +50,15 @@
     "exportTXT": "קובץ טקסט",
     "renameChat": "שנה שם",
     "exportSuccess": "השיחה יוצאה בהצלחה",
-    "exportError": "הייצוא נכשל"
+    "exportError": "הייצוא נכשל",
+    "systemPrompt": "הנחיית מערכת",
+    "systemPromptGlobal": "גלובלי",
+    "systemPromptPlaceholder": "הזן הוראות עבור הבינה המלאכותית...",
+    "systemPromptGlobalFallback": "משתמש בהנחיה גלובלית:",
+    "systemPromptChatSpecific": "הנחיה ייחודית לשיחה פעילה",
+    "systemPromptUsingGlobal": "משתמש בהנחיה גלובלית",
+    "systemPromptNone": "לא הוגדרה הנחיית מערכת",
+    "systemPromptClear": "מחק"
   },
   "currency": {
     "title": "מטבע",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "כתובת בדיקת תקינות (אופציונלי)",
     "autoTitle": "יצירת כותרות אוטומטית",
     "autoTitleOnHint": "כותרות הצ'אט נוצרות אוטומטית מ-50 התווים הראשונים של ההודעה הראשונה. ניתן לשנות את הכותרת בכל עת בלחיצה כפולה בסרגל הצד.",
-    "autoTitleOffHint": "צ'אטים לא יקבלו כותרת אוטומטית ויופיעו כ\"צ'אט חדש\". ניתן להגדיר כותרת בלחיצה כפולה בסרגל הצד."
+    "autoTitleOffHint": "צ'אטים לא יקבלו כותרת אוטומטית ויופיעו כ\"צ'אט חדש\". ניתן להגדיר כותרת בלחיצה כפולה בסרגל הצד.",
+    "globalSystemPrompt": "הנחיית מערכת גלובלית",
+    "globalSystemPromptPlaceholder": "הוראות גלובליות עבור הבינה המלאכותית (חלות על כל השיחות החדשות)...",
+    "globalSystemPromptHint": "משמש לכל השיחות אלא אם הוגדרה הנחיה ייחודית לשיחה."
   },
   "dashboard": {
     "title": "שימוש בטוקנים",

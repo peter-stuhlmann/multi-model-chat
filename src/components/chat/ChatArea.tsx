@@ -8,6 +8,7 @@ import { TypingIndicator } from './TypingIndicator';
 import { ModelSelector } from './ModelSelector';
 import { ContextBar } from './ContextBar';
 import { ExportButton } from './ExportButton';
+import { SystemPromptEditor } from './SystemPromptEditor';
 import { useUIStore } from '@/stores/uiStore';
 import type { MessageAttachment } from '@/stores/chatStore';
 
@@ -32,6 +33,10 @@ interface ChatAreaProps {
   onSummarize?: () => void;
   onExport?: (format: 'pdf' | 'csv' | 'json' | 'txt') => void;
   isExporting?: boolean;
+  chatId?: string | null;
+  chatSystemPrompt?: string | null;
+  globalSystemPrompt?: string;
+  onSaveChatPrompt?: (chatId: string, prompt: string | null) => void;
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
@@ -123,6 +128,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onSummarize,
   onExport,
   isExporting = false,
+  chatId: chatIdProp = null,
+  chatSystemPrompt,
+  globalSystemPrompt = '',
+  onSaveChatPrompt,
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
@@ -292,6 +301,14 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           <ExportButton onExport={onExport} disabled={isLoading} isExporting={isExporting} />
         )}
       </HeaderRow>
+      {onSaveChatPrompt && (
+        <SystemPromptEditor
+          chatId={chatIdProp}
+          chatSystemPrompt={chatSystemPrompt}
+          globalSystemPrompt={globalSystemPrompt}
+          onSaveChatPrompt={onSaveChatPrompt}
+        />
+      )}
       {onSummarize && (
         <ContextBar
           messages={messages}

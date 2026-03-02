@@ -112,6 +112,30 @@ const StyledSelect = styled.select`
   }
 `;
 
+const StyledTextArea = styled.textarea`
+  width: 100%;
+  min-height: 80px;
+  max-height: 200px;
+  resize: vertical;
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.text};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  line-height: 1.5;
+  outline: none;
+
+  &:focus-visible {
+    border-color: ${({ theme }) => theme.colors.primary};
+  }
+
+  &::placeholder {
+    color: ${({ theme }) => theme.colors.textMuted};
+  }
+`;
+
 const DataButtonGroup = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.sm};
@@ -183,6 +207,8 @@ export const SettingsView: React.FC = () => {
     setMicrophoneDeviceId,
     autoTitle,
     setAutoTitle,
+    globalSystemPrompt,
+    setGlobalSystemPrompt,
   } = useSettingsStore();
 
   const { budgets, updateBudget } = useTokenStore();
@@ -344,6 +370,19 @@ export const SettingsView: React.FC = () => {
         <ToggleHint>
           {autoTitle ? t('settings.autoTitleOnHint') : t('settings.autoTitleOffHint')}
         </ToggleHint>
+      </SectionCard>
+
+      {/* System Prompt Section */}
+      <SectionCard>
+        <SectionTitle>{t('settings.globalSystemPrompt')}</SectionTitle>
+        <StyledTextArea
+          value={globalSystemPrompt}
+          onChange={(e) => setGlobalSystemPrompt(e.target.value)}
+          placeholder={t('settings.globalSystemPromptPlaceholder')}
+          aria-label={t('settings.globalSystemPrompt')}
+          rows={4}
+        />
+        <ToggleHint>{t('settings.globalSystemPromptHint')}</ToggleHint>
       </SectionCard>
 
       {/* Voice Section */}

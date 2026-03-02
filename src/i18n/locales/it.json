@@ -50,7 +50,15 @@
     "exportTXT": "File di testo",
     "renameChat": "Rinomina",
     "exportSuccess": "Chat esportata con successo",
-    "exportError": "Esportazione fallita"
+    "exportError": "Esportazione fallita",
+    "systemPrompt": "Prompt di sistema",
+    "systemPromptGlobal": "globale",
+    "systemPromptPlaceholder": "Inserisci istruzioni per l'IA...",
+    "systemPromptGlobalFallback": "Prompt globale in uso:",
+    "systemPromptChatSpecific": "Prompt specifico per la chat attivo",
+    "systemPromptUsingGlobal": "Prompt globale in uso",
+    "systemPromptNone": "Nessun prompt di sistema impostato",
+    "systemPromptClear": "Rimuovi"
   },
   "currency": {
     "title": "Valuta",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "URL di verifica (opzionale)",
     "autoTitle": "Generazione automatica titoli",
     "autoTitleOnHint": "I titoli delle chat vengono creati automaticamente dai primi 50 caratteri del primo messaggio. Puoi modificare il titolo in qualsiasi momento con un doppio clic nella barra laterale.",
-    "autoTitleOffHint": "Le chat non riceveranno un titolo automatico e appariranno come \"Nuova chat\". Puoi impostare un titolo con un doppio clic nella barra laterale."
+    "autoTitleOffHint": "Le chat non riceveranno un titolo automatico e appariranno come \"Nuova chat\". Puoi impostare un titolo con un doppio clic nella barra laterale.",
+    "globalSystemPrompt": "Prompt di sistema globale",
+    "globalSystemPromptPlaceholder": "Istruzioni globali per l'IA (si applica a tutte le nuove chat)...",
+    "globalSystemPromptHint": "Utilizzato per tutte le chat a meno che non sia impostato un prompt specifico."
   },
   "dashboard": {
     "title": "Utilizzo token",

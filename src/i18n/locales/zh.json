@@ -50,7 +50,15 @@
     "exportTXT": "文本文件",
     "renameChat": "重命名",
     "exportSuccess": "聊天导出成功",
-    "exportError": "导出失败"
+    "exportError": "导出失败",
+    "systemPrompt": "系统提示词",
+    "systemPromptGlobal": "全局",
+    "systemPromptPlaceholder": "输入 AI 指令...",
+    "systemPromptGlobalFallback": "正在使用全局提示词：",
+    "systemPromptChatSpecific": "聊天专属提示词已激活",
+    "systemPromptUsingGlobal": "正在使用全局提示词",
+    "systemPromptNone": "未设置系统提示词",
+    "systemPromptClear": "清除"
   },
   "currency": {
     "title": "货币",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "健康检查URL（可选）",
     "autoTitle": "自动生成标题",
     "autoTitleOnHint": "聊天标题将自动从第一条消息的前50个字符创建。您可以随时在侧边栏双击修改标题。",
-    "autoTitleOffHint": "聊天不会自动获得标题，显示为「新聊天」。您可以在侧边栏双击手动设置标题。"
+    "autoTitleOffHint": "聊天不会自动获得标题，显示为「新聊天」。您可以在侧边栏双击手动设置标题。",
+    "globalSystemPrompt": "全局系统提示词",
+    "globalSystemPromptPlaceholder": "全局 AI 指令（适用于所有新聊天）...",
+    "globalSystemPromptHint": "用于所有聊天，除非设置了聊天专属提示词。"
   },
   "dashboard": {
     "title": "令牌使用量",

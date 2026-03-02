@@ -50,7 +50,15 @@
     "exportTXT": "Fichier texte",
     "renameChat": "Renommer",
     "exportSuccess": "Chat exporté avec succès",
-    "exportError": "Échec de l'exportation"
+    "exportError": "Échec de l'exportation",
+    "systemPrompt": "Prompt système",
+    "systemPromptGlobal": "global",
+    "systemPromptPlaceholder": "Entrez les instructions pour l'IA...",
+    "systemPromptGlobalFallback": "Prompt global utilisé :",
+    "systemPromptChatSpecific": "Prompt spécifique au chat actif",
+    "systemPromptUsingGlobal": "Prompt global utilisé",
+    "systemPromptNone": "Aucun prompt système défini",
+    "systemPromptClear": "Supprimer"
   },
   "currency": {
     "title": "Devise",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "URL de vérification (optionnel)",
     "autoTitle": "Génération automatique des titres",
     "autoTitleOnHint": "Les titres de chat sont créés automatiquement à partir des 50 premiers caractères du premier message. Vous pouvez modifier le titre à tout moment en double-cliquant dans la barre latérale.",
-    "autoTitleOffHint": "Les chats n'auront pas de titre automatique et apparaîtront comme « Nouveau chat ». Vous pouvez définir un titre en double-cliquant dans la barre latérale."
+    "autoTitleOffHint": "Les chats n'auront pas de titre automatique et apparaîtront comme « Nouveau chat ». Vous pouvez définir un titre en double-cliquant dans la barre latérale.",
+    "globalSystemPrompt": "Prompt système global",
+    "globalSystemPromptPlaceholder": "Instructions globales pour l'IA (s'applique à tous les nouveaux chats)...",
+    "globalSystemPromptHint": "Utilisé pour tous les chats sauf si un prompt spécifique est défini."
   },
   "dashboard": {
     "title": "Utilisation des jetons",

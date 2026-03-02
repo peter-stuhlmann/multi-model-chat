@@ -28,6 +28,7 @@ export interface Chat {
   providerId: string | null;
   modelId: string | null;
   updatedAt: number;
+  systemPrompt?: string | null;
 }
 
 interface ChatState {

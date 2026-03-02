@@ -49,6 +49,7 @@ const AppContent: React.FC = () => {
     sendMessage,
     selectChat,
     renameChat,
+    setChatSystemPrompt,
     deleteChat,
     abortStream,
     summarizeContext,
@@ -171,6 +172,9 @@ const AppContent: React.FC = () => {
     if (view === 'dashboard') return <DashboardView />;
     if (view === 'about') return <AboutView />;
 
+    const activeChat = chats.find((c) => c.id === activeChatId);
+    const globalSystemPrompt = useSettingsStore.getState().globalSystemPrompt;
+
     return (
       <ChatArea
         messages={activeMessages.map((m) => ({
@@ -191,6 +195,10 @@ const AppContent: React.FC = () => {
         onSummarize={summarizeContext}
         onExport={exportChat}
         isExporting={isExporting}
+        chatId={activeChatId}
+        chatSystemPrompt={activeChat?.systemPrompt}
+        globalSystemPrompt={globalSystemPrompt}
+        onSaveChatPrompt={setChatSystemPrompt}
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}

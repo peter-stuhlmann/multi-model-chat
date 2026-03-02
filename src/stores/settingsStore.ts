@@ -26,6 +26,7 @@ interface SettingsState {
   activeContextWindow: number | null;
   currency: Currency;
   autoTitle: boolean;
+  globalSystemPrompt: string;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
   setLockScreen: (settings: Partial<LockScreenSettings>) => void;
@@ -36,6 +37,7 @@ interface SettingsState {
   setActiveContextWindow: (cw: number | null) => void;
   setCurrency: (currency: Currency) => void;
   setAutoTitle: (autoTitle: boolean) => void;
+  setGlobalSystemPrompt: (prompt: string) => void;
   reset: () => void;
 }
 
@@ -57,6 +59,7 @@ const defaultState = {
   activeContextWindow: null as number | null,
   currency: 'USD' as Currency,
   autoTitle: false,
+  globalSystemPrompt: '',
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -76,6 +79,7 @@ export const useSettingsStore = create<SettingsState>()(
       setActiveContextWindow: (activeContextWindow) => set({ activeContextWindow }),
       setCurrency: (currency) => set({ currency }),
       setAutoTitle: (autoTitle) => set({ autoTitle }),
+      setGlobalSystemPrompt: (globalSystemPrompt) => set({ globalSystemPrompt }),
       reset: () => set(defaultState),
     }),
     {

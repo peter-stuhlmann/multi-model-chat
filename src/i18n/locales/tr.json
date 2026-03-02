@@ -50,7 +50,15 @@
     "exportTXT": "Metin Dosyası",
     "renameChat": "Yeniden adlandır",
     "exportSuccess": "Sohbet başarıyla dışa aktarıldı",
-    "exportError": "Dışa aktarma başarısız"
+    "exportError": "Dışa aktarma başarısız",
+    "systemPrompt": "Sistem istemi",
+    "systemPromptGlobal": "genel",
+    "systemPromptPlaceholder": "Yapay zeka için talimat girin...",
+    "systemPromptGlobalFallback": "Genel istem kullanılıyor:",
+    "systemPromptChatSpecific": "Sohbete özel istem aktif",
+    "systemPromptUsingGlobal": "Genel istem kullanılıyor",
+    "systemPromptNone": "Sistem istemi ayarlanmamış",
+    "systemPromptClear": "Kaldır"
   },
   "currency": {
     "title": "Para Birimi",
@@ -111,7 +119,10 @@
     "healthCheckUrl": "Sağlık kontrolü URL'si (isteğe bağlı)",
     "autoTitle": "Otomatik başlık oluşturma",
     "autoTitleOnHint": "Sohbet başlıkları ilk mesajın ilk 50 karakterinden otomatik olarak oluşturulur. Başlığı kenar çubuğunda çift tıklayarak istediğiniz zaman değiştirebilirsiniz.",
-    "autoTitleOffHint": "Sohbetler otomatik başlık almaz ve \"Yeni Sohbet\" olarak görünür. Kenar çubuğunda çift tıklayarak başlık belirleyebilirsiniz."
+    "autoTitleOffHint": "Sohbetler otomatik başlık almaz ve \"Yeni Sohbet\" olarak görünür. Kenar çubuğunda çift tıklayarak başlık belirleyebilirsiniz.",
+    "globalSystemPrompt": "Genel sistem istemi",
+    "globalSystemPromptPlaceholder": "Yapay zeka için genel talimatlar (tüm yeni sohbetler için geçerli)...",
+    "globalSystemPromptHint": "Sohbete özel bir istem ayarlanmadıkça tüm sohbetlerde kullanılır."
   },
   "dashboard": {
     "title": "Token Kullanımı",

@@ -50,7 +50,15 @@
     "exportTXT": "Text File",
     "renameChat": "Rename",
     "exportSuccess": "Chat exported successfully",
-    "exportError": "Export failed"
+    "exportError": "Export failed",
+    "systemPrompt": "System Prompt",
+    "systemPromptGlobal": "global",
+    "systemPromptPlaceholder": "Enter instructions for the AI...",
+    "systemPromptGlobalFallback": "Using global prompt:",
+    "systemPromptChatSpecific": "Chat-specific prompt active",
+    "systemPromptUsingGlobal": "Using global prompt",
+    "systemPromptNone": "No system prompt set",
+    "systemPromptClear": "Clear"
   },
   "currency": {
     "title": "Currency",
@@ -114,7 +122,10 @@
     "healthCheckUrl": "Health check URL (optional)",
     "autoTitle": "Auto-generate titles",
     "autoTitleOnHint": "Chat titles are automatically created from the first 50 characters of the first message. You can change the title anytime by double-clicking it in the sidebar.",
-    "autoTitleOffHint": "Chats won't get an automatic title and will appear as \"New Chat\". You can set a title anytime by double-clicking in the sidebar."
+    "autoTitleOffHint": "Chats won't get an automatic title and will appear as \"New Chat\". You can set a title anytime by double-clicking in the sidebar.",
+    "globalSystemPrompt": "Global System Prompt",
+    "globalSystemPromptPlaceholder": "Global instructions for the AI (applies to all new chats)...",
+    "globalSystemPromptHint": "Used for all chats unless a chat-specific prompt is set."
   },
   "dashboard": {
     "title": "Token Usage",
