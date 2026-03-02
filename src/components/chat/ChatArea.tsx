@@ -37,6 +37,7 @@ interface ChatAreaProps {
   chatSystemPrompt?: string | null;
   globalSystemPrompt?: string;
   onSaveChatPrompt?: (chatId: string, prompt: string | null) => void;
+  onFork?: (messageId: string) => void;
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
@@ -132,6 +133,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   chatSystemPrompt,
   globalSystemPrompt = '',
   onSaveChatPrompt,
+  onFork,
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
@@ -338,8 +340,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 cost={msg.cost}
                 createdAt={msg.createdAt}
                 modelId={msg.modelId}
+                messageId={msg.id}
                 attachments={msg.attachments}
                 highlightTerm={highlightTerm}
+                onFork={onFork}
               />
             </div>
           ))}

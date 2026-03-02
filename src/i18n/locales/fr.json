@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Prompt spécifique au chat actif",
     "systemPromptUsingGlobal": "Prompt global utilisé",
     "systemPromptNone": "Aucun prompt système défini",
-    "systemPromptClear": "Supprimer"
+    "systemPromptClear": "Supprimer",
+    "forkChat": "Bifurquer"
   },
   "currency": {
     "title": "Devise",

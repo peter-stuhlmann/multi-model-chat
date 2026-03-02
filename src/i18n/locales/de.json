@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Chat-spezifischer Prompt aktiv",
     "systemPromptUsingGlobal": "Globaler Prompt wird verwendet",
     "systemPromptNone": "Kein System-Prompt gesetzt",
-    "systemPromptClear": "Entfernen"
+    "systemPromptClear": "Entfernen",
+    "forkChat": "Abzweigen"
   },
   "currency": {
     "title": "Währung",

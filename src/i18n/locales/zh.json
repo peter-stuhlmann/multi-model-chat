@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "聊天专属提示词已激活",
     "systemPromptUsingGlobal": "正在使用全局提示词",
     "systemPromptNone": "未设置系统提示词",
-    "systemPromptClear": "清除"
+    "systemPromptClear": "清除",
+    "forkChat": "分支"
   },
   "currency": {
     "title": "货币",

@@ -46,6 +46,7 @@ const AppContent: React.FC = () => {
     isStreaming,
     streamingContent,
     createChat,
+    forkChat,
     sendMessage,
     selectChat,
     renameChat,
@@ -202,6 +203,7 @@ const AppContent: React.FC = () => {
         chatSystemPrompt={activeChat?.systemPrompt}
         globalSystemPrompt={globalSystemPrompt}
         onSaveChatPrompt={setChatSystemPrompt}
+        onFork={forkChat}
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}

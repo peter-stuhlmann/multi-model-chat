@@ -178,6 +178,45 @@ export function useChat() {
     return chatId;
   }, [activeChatId, chats, setChats, setActiveChatId]);
 
+  const forkChat = useCallback(
+    (messageId: string) => {
+      const chatId = activeChatIdRef.current;
+      if (!chatId) return;
+
+      const allMsgs = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+      const msgIndex = allMsgs.findIndex((m) => m.id === messageId);
+      if (msgIndex < 0) return;
+
+      // Copy messages up to and including the forked message
+      const forkedMessages = allMsgs.slice(0, msgIndex + 1);
+      const sourceChat = chats.find((c) => c.id === chatId);
+
+      const newChatId = uuidv4();
+      const newChat = {
+        id: newChatId,
+        title: sourceChat?.title ? `${sourceChat.title} (fork)` : null,
+        providerId: sourceChat?.providerId || null,
+        modelId: sourceChat?.modelId || null,
+        updatedAt: Date.now(),
+        systemPrompt: sourceChat?.systemPrompt,
+        tags: sourceChat?.tags,
+      };
+
+      // Clone messages with new IDs pointing to the new chat
+      const clonedMessages: Message[] = forkedMessages.map((m) => ({
+        ...m,
+        id: uuidv4(),
+        chatId: newChatId,
+      }));
+
+      setChats([newChat, ...chats]);
+      const currentMessages = useChatStore.getState().messages;
+      useChatStore.getState().setMessages([...currentMessages, ...clonedMessages]);
+      setActiveChatId(newChatId);
+    },
+    [chats, setChats, setActiveChatId]
+  );
+
   const sendMessage = useCallback(
     async (content: string, files?: File[]) => {
       let chatId = activeChatId;
@@ -522,6 +561,7 @@ export function useChat() {
     isStreaming,
     streamingContent,
     createChat,
+    forkChat,
     sendMessage,
     selectChat,
     renameChat,

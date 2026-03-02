@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Sohbete özel istem aktif",
     "systemPromptUsingGlobal": "Genel istem kullanılıyor",
     "systemPromptNone": "Sistem istemi ayarlanmamış",
-    "systemPromptClear": "Kaldır"
+    "systemPromptClear": "Kaldır",
+    "forkChat": "Dallandır"
   },
   "currency": {
     "title": "Para Birimi",

@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Активен промпт для этого чата",
     "systemPromptUsingGlobal": "Используется глобальный промпт",
     "systemPromptNone": "Системный промпт не задан",
-    "systemPromptClear": "Удалить"
+    "systemPromptClear": "Удалить",
+    "forkChat": "Ответвить"
   },
   "currency": {
     "title": "Валюта",

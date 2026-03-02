@@ -20,8 +20,10 @@ interface MessageBubbleProps {
   cost?: number;
   createdAt?: number;
   modelId?: string;
+  messageId?: string;
   attachments?: MessageAttachment[];
   highlightTerm?: string | null;
+  onFork?: (messageId: string) => void;
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -196,6 +198,34 @@ const CostWrapper = styled.span`
   cursor: default;
 `;
 
+const ForkButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: none;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  opacity: 0;
+  transition: opacity 150ms, background 150ms;
+  margin-inline-start: auto;
+
+  ${Bubble}:hover & {
+    opacity: 0.6;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1 !important;
+  }
+`;
+
+/* BubbleWrapper hover activates ForkButton visibility via adjacent MetaRow */
+
 const CostTooltip = styled.span<{ $top: number; $left: number }>`
   position: fixed;
   top: ${({ $top }) => $top}px;
@@ -294,8 +324,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   cost,
   createdAt,
   modelId,
+  messageId,
   attachments,
   highlightTerm,
+  onFork,
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
@@ -444,6 +476,22 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   </CostWrapper>
                 )}
               </TokenBadge>
+            )}
+            {onFork && messageId && (
+              <ForkButton
+                type="button"
+                title={t('chat.forkChat')}
+                onClick={() => onFork(messageId)}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="18" cy="18" r="3" />
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="18" cy="6" r="3" />
+                  <path d="M6 9v3a6 6 0 0 0 6 6h3" />
+                  <path d="M18 9v6" />
+                </svg>
+                {t('chat.forkChat')}
+              </ForkButton>
             )}
           </MetaRow>
         )}

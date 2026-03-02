@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "הנחיה ייחודית לשיחה פעילה",
     "systemPromptUsingGlobal": "משתמש בהנחיה גלובלית",
     "systemPromptNone": "לא הוגדרה הנחיית מערכת",
-    "systemPromptClear": "מחק"
+    "systemPromptClear": "מחק",
+    "forkChat": "פצל"
   },
   "currency": {
     "title": "מטבע",

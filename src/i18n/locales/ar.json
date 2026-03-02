@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "موجه خاص بالمحادثة نشط",
     "systemPromptUsingGlobal": "يتم استخدام الموجه العام",
     "systemPromptNone": "لم يتم تعيين موجه نظام",
-    "systemPromptClear": "مسح"
+    "systemPromptClear": "مسح",
+    "forkChat": "تفرع"
   },
   "currency": {
     "title": "العملة",

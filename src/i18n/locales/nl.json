@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Chatspecifieke prompt actief",
     "systemPromptUsingGlobal": "Globale prompt wordt gebruikt",
     "systemPromptNone": "Geen systeemprompt ingesteld",
-    "systemPromptClear": "Verwijderen"
+    "systemPromptClear": "Verwijderen",
+    "forkChat": "Afsplitsen"
   },
   "currency": {
     "title": "Valuta",

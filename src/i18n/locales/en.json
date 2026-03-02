@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Chat-specific prompt active",
     "systemPromptUsingGlobal": "Using global prompt",
     "systemPromptNone": "No system prompt set",
-    "systemPromptClear": "Clear"
+    "systemPromptClear": "Clear",
+    "forkChat": "Fork"
   },
   "currency": {
     "title": "Currency",

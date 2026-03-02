@@ -58,7 +58,8 @@
     "systemPromptChatSpecific": "Prompt specifico per la chat attivo",
     "systemPromptUsingGlobal": "Prompt globale in uso",
     "systemPromptNone": "Nessun prompt di sistema impostato",
-    "systemPromptClear": "Rimuovi"
+    "systemPromptClear": "Rimuovi",
+    "forkChat": "Biforca"
   },
   "currency": {
     "title": "Valuta",
