@@ -8,9 +8,9 @@ describe('ProviderRegistry', () => {
     registry = new ProviderRegistry();
   });
 
-  it('initializes with 5 default providers', () => {
+  it('initializes with 6 default providers', () => {
     const providers = registry.listProviders();
-    expect(providers).toHaveLength(5);
+    expect(providers).toHaveLength(6);
   });
 
   it('has OpenAI provider', () => {
@@ -53,7 +53,7 @@ describe('ProviderRegistry', () => {
       baseUrl: 'https://my-llm.example.com/v1',
     });
     expect(registry.getProvider('my-custom')).toBeDefined();
-    expect(registry.listProviders()).toHaveLength(6);
+    expect(registry.listProviders()).toHaveLength(7);
   });
 
   it('can remove a custom provider', () => {

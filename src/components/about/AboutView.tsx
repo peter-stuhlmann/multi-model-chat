@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
@@ -319,7 +319,7 @@ export const AboutView: React.FC = () => {
             <IconSlot $index={1}><LeafIcon /></IconSlot>
             <IconSlot $index={2}><HeartIcon /></IconSlot>
           </VibeIconContainer>
-          <span>und Claude Code</span>
+          <span>und Claude Code in Berlin</span>
         </VibeLineWrapper>
       </Header>
 

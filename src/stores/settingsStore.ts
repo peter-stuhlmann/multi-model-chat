@@ -5,6 +5,8 @@ import type { Currency } from '@/utils/currency';
 export type Language = 'de' | 'en' | 'fr' | 'nl' | 'it' | 'es' | 'tr' | 'zh' | 'ru' | 'ar' | 'he';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AuthMethod = 'pin' | 'password' | 'biometric';
+export type TtsProvider = 'auto' | 'openai' | 'elevenlabs' | 'groq' | 'google';
+export type TtsGender = 'male' | 'female';
 
 interface LockScreenSettings {
   enabled: boolean;
@@ -27,6 +29,9 @@ interface SettingsState {
   currency: Currency;
   autoTitle: boolean;
   autoSummarize: boolean;
+  ttsProvider: TtsProvider;
+  ttsGender: TtsGender;
+  autoReadAloud: boolean;
   globalSystemPrompt: string;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
@@ -39,6 +44,9 @@ interface SettingsState {
   setCurrency: (currency: Currency) => void;
   setAutoTitle: (autoTitle: boolean) => void;
   setAutoSummarize: (autoSummarize: boolean) => void;
+  setTtsProvider: (provider: TtsProvider) => void;
+  setTtsGender: (gender: TtsGender) => void;
+  setAutoReadAloud: (enabled: boolean) => void;
   setGlobalSystemPrompt: (prompt: string) => void;
   reset: () => void;
 }
@@ -62,6 +70,9 @@ const defaultState = {
   currency: 'USD' as Currency,
   autoTitle: false,
   autoSummarize: true,
+  ttsProvider: 'auto' as TtsProvider,
+  ttsGender: 'female' as TtsGender,
+  autoReadAloud: false,
   globalSystemPrompt: '',
 };
 
@@ -83,6 +94,9 @@ export const useSettingsStore = create<SettingsState>()(
       setCurrency: (currency) => set({ currency }),
       setAutoTitle: (autoTitle) => set({ autoTitle }),
       setAutoSummarize: (autoSummarize) => set({ autoSummarize }),
+      setTtsProvider: (ttsProvider) => set({ ttsProvider }),
+      setTtsGender: (ttsGender) => set({ ttsGender }),
+      setAutoReadAloud: (autoReadAloud) => set({ autoReadAloud }),
       setGlobalSystemPrompt: (globalSystemPrompt) => set({ globalSystemPrompt }),
       reset: () => set(defaultState),
     }),

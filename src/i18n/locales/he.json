@@ -73,7 +73,10 @@
     "documentParsed": "הטקסט חולץ",
     "documentParseError": "לא ניתן לחלץ טקסט",
     "readAloud": "הקראה",
-    "stopReading": "עצור הקראה"
+    "stopReading": "עצור הקראה",
+    "saveAudio": "שמור אודיו",
+    "exportingAudio": "מייצא אודיו…",
+    "saveAudioDisabled": "בחר ספק TTS כדי לשמור אודיו"
   },
   "currency": {
     "title": "מטבע",
@@ -88,7 +91,9 @@
     "chats": "שיחות",
     "settings": "הגדרות",
     "dashboard": "לוח בקרה",
-    "lock": "נעילה"
+    "lock": "נעילה",
+    "today": "היום",
+    "yesterday": "אתמול"
   },
   "settings": {
     "title": "הגדרות",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "הנחיית מערכת גלובלית",
     "globalSystemPromptPlaceholder": "הוראות גלובליות עבור הבינה המלאכותית (חלות על כל השיחות החדשות)...",
     "globalSystemPromptHint": "משמש לכל השיחות אלא אם הוגדרה הנחיה ייחודית לשיחה.",
-    "ollamaLocal": "מקומי"
+    "ollamaLocal": "מקומי",
+    "ttsProvider": "קול הקראה",
+    "ttsProviderAuto": "אוטומטי (דפדפן, חינם)",
+    "ttsRequiresKey": "נדרש מפתח API",
+    "ttsGender": "מגדר קול",
+    "ttsGenderMale": "זכר",
+    "ttsGenderFemale": "נקבה",
+    "autoReadAloud": "הקראה אוטומטית",
+    "autoReadAloudOnHint": "הודעות AI נכנסות מוקראות אוטומטית בקול הנבחר.",
+    "autoReadAloudOffHint": "ניתן להקריא הודעות ידנית באמצעות כפתור ההקראה."
   },
   "dashboard": {
     "title": "שימוש בטוקנים",

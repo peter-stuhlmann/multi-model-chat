@@ -3,7 +3,7 @@
  * Supports PDF, DOCX, and plain text formats.
  */
 
-import pdfParse from 'pdf-parse';
+import { PDFParse } from 'pdf-parse';
 import mammoth from 'mammoth';
 
 export interface ParsedDocument {
@@ -63,11 +63,12 @@ export async function parseDocument(
 }
 
 async function parsePdf(buffer: Buffer): Promise<ParsedDocument> {
-  const data = await pdfParse(buffer);
-  const text = data.text.trim();
+  const parser = new PDFParse({ data: buffer });
+  const result = await parser.getText();
+  const text = result.text.trim();
   return {
     text,
-    pageCount: data.numpages,
+    pageCount: result.total,
     wordCount: countWords(text),
   };
 }

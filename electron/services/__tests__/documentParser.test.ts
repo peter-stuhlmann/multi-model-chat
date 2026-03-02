@@ -2,10 +2,13 @@ import { describe, it, expect, vi } from 'vitest';
 
 // Mock external dependencies before import
 vi.mock('pdf-parse', () => ({
-  default: vi.fn(async (buffer: Buffer) => ({
-    text: 'Parsed PDF content',
-    numpages: 3,
-  })),
+  PDFParse: class {
+    getText = vi.fn(async () => ({
+      text: 'Parsed PDF content',
+      total: 3,
+    }));
+    constructor() {}
+  },
 }));
 
 vi.mock('mammoth', () => ({

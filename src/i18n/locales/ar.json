@@ -73,7 +73,10 @@
     "documentParsed": "تم استخراج النص",
     "documentParseError": "تعذر استخراج النص",
     "readAloud": "قراءة بصوت عالٍ",
-    "stopReading": "إيقاف القراءة"
+    "stopReading": "إيقاف القراءة",
+    "saveAudio": "حفظ الصوت",
+    "exportingAudio": "جارٍ تصدير الصوت…",
+    "saveAudioDisabled": "اختر مزود TTS لحفظ الصوت"
   },
   "currency": {
     "title": "العملة",
@@ -88,7 +91,9 @@
     "chats": "المحادثات",
     "settings": "الإعدادات",
     "dashboard": "لوحة المعلومات",
-    "lock": "قفل"
+    "lock": "قفل",
+    "today": "اليوم",
+    "yesterday": "أمس"
   },
   "settings": {
     "title": "الإعدادات",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "موجه النظام العام",
     "globalSystemPromptPlaceholder": "تعليمات عامة للذكاء الاصطناعي (تنطبق على جميع المحادثات الجديدة)...",
     "globalSystemPromptHint": "يُستخدم لجميع المحادثات ما لم يتم تعيين موجه خاص.",
-    "ollamaLocal": "محلي"
+    "ollamaLocal": "محلي",
+    "ttsProvider": "صوت القراءة",
+    "ttsProviderAuto": "تلقائي (المتصفح، مجاني)",
+    "ttsRequiresKey": "مطلوب مفتاح API",
+    "ttsGender": "جنس الصوت",
+    "ttsGenderMale": "ذكر",
+    "ttsGenderFemale": "أنثى",
+    "autoReadAloud": "القراءة التلقائية",
+    "autoReadAloudOnHint": "يتم قراءة رسائل الذكاء الاصطناعي الواردة تلقائيًا بالصوت المحدد.",
+    "autoReadAloudOffHint": "يمكن قراءة الرسائل يدويًا باستخدام زر القراءة."
   },
   "dashboard": {
     "title": "استخدام الرموز",

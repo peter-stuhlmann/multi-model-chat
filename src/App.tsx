@@ -60,9 +60,16 @@ const AppContent: React.FC = () => {
     summarizeContext,
     exportChat,
     isExporting,
+    setSpeakRef,
   } = useChat();
-  const { isListening, transcript, startListening, stopListening, speak, isSpeaking, stopSpeaking } = useVoice();
+  const { isListening, transcript, startListening, stopListening, speak, isSpeaking, stopSpeaking, exportAudio, isExportingAudio, canExportAudio } = useVoice();
   useConnectivity();
+
+  // Connect speak function to useChat's ref for auto-read-aloud
+  useEffect(() => {
+    setSpeakRef(speak);
+    return () => setSpeakRef(null);
+  }, [speak, setSpeakRef]);
   const activeChatId = useUIStore((s) => s.activeChatId);
   const isLocked = useUIStore((s) => s.isLocked);
   const searchQuery = useUIStore((s) => s.searchQuery);
@@ -252,6 +259,9 @@ const AppContent: React.FC = () => {
         onSpeak={speak}
         isSpeaking={isSpeaking}
         onStopSpeaking={stopSpeaking}
+        onExportAudio={exportAudio}
+        isExportingAudio={isExportingAudio}
+        canExportAudio={canExportAudio}
       />
     );
   };

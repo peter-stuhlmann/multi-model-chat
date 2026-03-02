@@ -73,7 +73,10 @@
     "documentParsed": "Tekst geëxtraheerd",
     "documentParseError": "Tekst kon niet worden geëxtraheerd",
     "readAloud": "Voorlezen",
-    "stopReading": "Voorlezen stoppen"
+    "stopReading": "Voorlezen stoppen",
+    "saveAudio": "Audio opslaan",
+    "exportingAudio": "Audio wordt geëxporteerd…",
+    "saveAudioDisabled": "Selecteer een TTS-provider om audio op te slaan"
   },
   "currency": {
     "title": "Valuta",
@@ -88,7 +91,9 @@
     "chats": "Gesprekken",
     "settings": "Instellingen",
     "dashboard": "Dashboard",
-    "lock": "Vergrendelen"
+    "lock": "Vergrendelen",
+    "today": "Vandaag",
+    "yesterday": "Gisteren"
   },
   "settings": {
     "title": "Instellingen",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "Globale systeemprompt",
     "globalSystemPromptPlaceholder": "Globale instructies voor de AI (geldt voor alle nieuwe chats)...",
     "globalSystemPromptHint": "Wordt gebruikt voor alle chats tenzij een chatspecifieke prompt is ingesteld.",
-    "ollamaLocal": "Lokaal"
+    "ollamaLocal": "Lokaal",
+    "ttsProvider": "Voorleesstem",
+    "ttsProviderAuto": "Automatisch (browser, gratis)",
+    "ttsRequiresKey": "API-sleutel vereist",
+    "ttsGender": "Stemgeslacht",
+    "ttsGenderMale": "Mannelijk",
+    "ttsGenderFemale": "Vrouwelijk",
+    "autoReadAloud": "Automatisch voorlezen",
+    "autoReadAloudOnHint": "Inkomende AI-berichten worden automatisch voorgelezen met de geselecteerde stem.",
+    "autoReadAloudOffHint": "Berichten kunnen handmatig worden voorgelezen via de voorleesknop."
   },
   "dashboard": {
     "title": "Tokenverbruik",

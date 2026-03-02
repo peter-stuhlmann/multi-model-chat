@@ -61,17 +61,25 @@ export interface UseVoiceReturn {
   stopSpeaking: () => void;
   isSupported: boolean;
   error: string | null;
+  exportAudio: (text: string) => void;
+  isExportingAudio: boolean;
+  canExportAudio: boolean;
 }
 
 export function useVoice(): UseVoiceReturn {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isExportingAudio, setIsExportingAudio] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
 
   const microphoneDeviceId = useSettingsStore((s) => s.microphoneDeviceId);
+  const ttsProvider = useSettingsStore((s) => s.ttsProvider);
+  const ttsGender = useSettingsStore((s) => s.ttsGender);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const isSupported =
     typeof window !== 'undefined' &&
@@ -159,17 +167,64 @@ export function useVoice(): UseVoiceReturn {
     stopMediaStream();
   }, [stopMediaStream]);
 
-  const speak = useCallback((text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = document.documentElement.lang || 'de-DE';
-    utterance.onend = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    speechSynthesis.speak(utterance);
-  }, []);
+  const speak = useCallback(
+    (text: string) => {
+      if (ttsProvider !== 'auto' && (window as any).electronAPI?.ttsSpeak) {
+        // Provider TTS via IPC
+        setIsSpeaking(true);
+        (window as any).electronAPI
+          .ttsSpeak({ text, provider: ttsProvider, gender: ttsGender })
+          .then((result: { audio: string }) => {
+            const audio = new Audio(result.audio);
+            audioRef.current = audio;
+            audio.onended = () => {
+              setIsSpeaking(false);
+              audioRef.current = null;
+            };
+            audio.onerror = () => {
+              setIsSpeaking(false);
+              audioRef.current = null;
+            };
+            audio.play();
+          })
+          .catch(() => {
+            setIsSpeaking(false);
+          });
+      } else {
+        // Browser TTS (auto)
+        if (!('speechSynthesis' in window)) return;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = document.documentElement.lang || 'de-DE';
+        utterance.onend = () => setIsSpeaking(false);
+        setIsSpeaking(true);
+        speechSynthesis.speak(utterance);
+      }
+    },
+    [ttsProvider, ttsGender]
+  );
+
+  const canExportAudio = ttsProvider !== 'auto';
+
+  const exportAudio = useCallback(
+    (text: string) => {
+      if (ttsProvider === 'auto' || !(window as any).electronAPI?.ttsExport) return;
+      setIsExportingAudio(true);
+      (window as any).electronAPI
+        .ttsExport({ text, provider: ttsProvider, gender: ttsGender })
+        .finally(() => setIsExportingAudio(false));
+    },
+    [ttsProvider, ttsGender]
+  );
 
   const stopSpeaking = useCallback(() => {
     speechSynthesis.cancel();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if ((window as any).electronAPI?.ttsStop) {
+      (window as any).electronAPI.ttsStop();
+    }
     setIsSpeaking(false);
   }, []);
 
@@ -183,5 +238,8 @@ export function useVoice(): UseVoiceReturn {
     stopSpeaking,
     isSupported,
     error,
+    exportAudio,
+    isExportingAudio,
+    canExportAudio,
   };
 }

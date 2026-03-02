@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import React from 'react';
 import { render, screen } from '../../../test/test-utils';
 import { GlassSelect } from '../GlassSelect';
 import type { GlassSelectOption, GlassSelectGroup } from '../GlassSelect';

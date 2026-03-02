@@ -71,6 +71,11 @@ export const IPC_CHANNELS = {
 
   // Shell
   SHELL_OPEN_EXTERNAL: 'shell:openExternal',
+
+  // TTS
+  TTS_SPEAK: 'tts:speak',
+  TTS_STOP: 'tts:stop',
+  TTS_EXPORT: 'tts:export',
 } as const;
 
 export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];

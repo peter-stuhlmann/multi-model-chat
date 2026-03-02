@@ -26,12 +26,18 @@
       text-align: center;
     }
     .app-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-bottom: 16px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
       background: linear-gradient(135deg, #8b7cf7, #00e5df);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+    .app-author {
+      font-size: 0.7rem;
+      color: #a8a8c8;
+      margin-bottom: 16px;
+      font-weight: 400;
     }
     .progress-bar {
       width: 100%;
@@ -57,7 +63,8 @@
 <body>
   <div id="canvas-container"></div>
   <div class="progress-section">
-    <div class="app-title">Chat-Electron</div>
+    <div class="app-title">Multi Model Chat</div>
+    <div class="app-author">by Peter R. Stuhlmann</div>
     <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
     <div class="status-text" id="status">Initialisiere...</div>
   </div>

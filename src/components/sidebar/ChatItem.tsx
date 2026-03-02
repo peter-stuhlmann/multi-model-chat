@@ -66,6 +66,7 @@ const ItemWrapper = styled.button<{ $active: boolean }>`
   width: 100%;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 2px;
   padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
@@ -92,6 +93,7 @@ const ItemWrapper = styled.button<{ $active: boolean }>`
 
   &:hover > [data-delete-btn] {
     opacity: 1;
+    pointer-events: auto;
   }
 
   &:focus-visible {
@@ -161,6 +163,7 @@ const DeleteButton = styled.button`
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.15s ease;
+  pointer-events: none;
 
   &:hover {
     background: ${({ theme }) => theme.colors.error}20;
@@ -171,6 +174,7 @@ const DeleteButton = styled.button`
     opacity: 1;
     outline: 2px solid ${({ theme }) => theme.colors.primary};
     outline-offset: 1px;
+    pointer-events: auto;
   }
 `;
 

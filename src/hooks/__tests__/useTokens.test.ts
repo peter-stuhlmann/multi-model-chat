@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useTokenStore } from '@/stores/tokenStore';
 import { useTokens, getGranularity } from '../useTokens';
-import type { Period } from '../useTokens';
 
 describe('getGranularity', () => {
   it('returns minutely for hour period', () => {

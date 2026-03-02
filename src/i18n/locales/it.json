@@ -73,7 +73,10 @@
     "documentParsed": "Testo estratto",
     "documentParseError": "Impossibile estrarre il testo",
     "readAloud": "Leggi ad alta voce",
-    "stopReading": "Interrompi lettura"
+    "stopReading": "Interrompi lettura",
+    "saveAudio": "Salva audio",
+    "exportingAudio": "Esportazione audio…",
+    "saveAudioDisabled": "Seleziona un provider TTS per salvare l'audio"
   },
   "currency": {
     "title": "Valuta",
@@ -88,7 +91,9 @@
     "chats": "Chat",
     "settings": "Impostazioni",
     "dashboard": "Dashboard",
-    "lock": "Blocca"
+    "lock": "Blocca",
+    "today": "Oggi",
+    "yesterday": "Ieri"
   },
   "settings": {
     "title": "Impostazioni",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "Prompt di sistema globale",
     "globalSystemPromptPlaceholder": "Istruzioni globali per l'IA (si applica a tutte le nuove chat)...",
     "globalSystemPromptHint": "Utilizzato per tutte le chat a meno che non sia impostato un prompt specifico.",
-    "ollamaLocal": "Locale"
+    "ollamaLocal": "Locale",
+    "ttsProvider": "Voce di lettura",
+    "ttsProviderAuto": "Automatica (browser, gratuita)",
+    "ttsRequiresKey": "Chiave API richiesta",
+    "ttsGender": "Genere vocale",
+    "ttsGenderMale": "Maschile",
+    "ttsGenderFemale": "Femminile",
+    "autoReadAloud": "Lettura automatica",
+    "autoReadAloudOnHint": "I messaggi IA in arrivo vengono letti automaticamente con la voce selezionata.",
+    "autoReadAloudOffHint": "I messaggi possono essere letti manualmente tramite il pulsante di lettura."
   },
   "dashboard": {
     "title": "Utilizzo token",

@@ -28,6 +28,9 @@ interface MessageBubbleProps {
   onSpeak?: (text: string) => void;
   isSpeaking?: boolean;
   onStopSpeaking?: () => void;
+  onExportAudio?: (text: string) => void;
+  isExportingAudio?: boolean;
+  canExportAudio?: boolean;
 }
 
 const BubbleWrapper = styled.div<{ $role: string }>`
@@ -253,6 +256,40 @@ const SpeakButton = styled.button<{ $active?: boolean }>`
   }
 `;
 
+const SaveAudioButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: none;
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  opacity: 0;
+  transition: opacity 150ms, background 150ms;
+
+  ${Bubble}:hover & {
+    opacity: 0.6;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1 !important;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0;
+
+    ${Bubble}:hover & {
+      opacity: 0.3;
+    }
+  }
+`;
+
 /* BubbleWrapper hover activates ForkButton visibility via adjacent MetaRow */
 
 const CostTooltip = styled.span<{ $top: number; $left: number }>`
@@ -312,7 +349,8 @@ const CopyButton = styled.button<{ $copied?: boolean }>`
   }
 `;
 
-const CodeBlockWrapper = ({ children, node, ...rest }: Record<string, unknown> & { children?: React.ReactNode; node?: unknown }) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const CodeBlockWrapper = ({ children, node, ...rest }: any) => {
   const preRef = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -361,6 +399,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onSpeak,
   isSpeaking = false,
   onStopSpeaking,
+  onExportAudio,
+  isExportingAudio = false,
+  canExportAudio = false,
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
@@ -544,6 +585,24 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 )}
                 {isSpeaking ? t('chat.stopReading') : t('chat.readAloud')}
               </SpeakButton>
+            )}
+            {onExportAudio && (
+              <SaveAudioButton
+                type="button"
+                title={canExportAudio
+                  ? (isExportingAudio ? t('chat.exportingAudio') : t('chat.saveAudio'))
+                  : t('chat.saveAudioDisabled')
+                }
+                disabled={!canExportAudio || isExportingAudio}
+                onClick={() => onExportAudio(content)}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                {isExportingAudio ? t('chat.exportingAudio') : t('chat.saveAudio')}
+              </SaveAudioButton>
             )}
             {onFork && messageId && (
               <ForkButton

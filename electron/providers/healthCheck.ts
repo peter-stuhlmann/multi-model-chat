@@ -16,6 +16,8 @@ export function getHealthCheckUrl(config: ProviderConfig, apiKey: string | null)
         : `${config.baseUrl}/models`;
     case 'ollama':
       return `${config.baseUrl}/tags`;
+    case 'elevenlabs':
+      return `${config.baseUrl}/voices`;
     case 'openai':
     case 'groq':
     case 'custom':
@@ -35,6 +37,8 @@ function buildHeaders(config: ProviderConfig, apiKey: string | null): Record<str
       };
     case 'google':
       return {};
+    case 'elevenlabs':
+      return { 'xi-api-key': apiKey || '' };
     case 'openai':
     case 'groq':
     case 'custom':

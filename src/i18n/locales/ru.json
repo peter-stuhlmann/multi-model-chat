@@ -73,7 +73,10 @@
     "documentParsed": "Текст извлечён",
     "documentParseError": "Не удалось извлечь текст",
     "readAloud": "Прочитать вслух",
-    "stopReading": "Остановить чтение"
+    "stopReading": "Остановить чтение",
+    "saveAudio": "Сохранить аудио",
+    "exportingAudio": "Экспорт аудио…",
+    "saveAudioDisabled": "Выберите провайдера TTS для сохранения аудио"
   },
   "currency": {
     "title": "Валюта",
@@ -88,7 +91,9 @@
     "chats": "Чаты",
     "settings": "Настройки",
     "dashboard": "Панель мониторинга",
-    "lock": "Заблокировать"
+    "lock": "Заблокировать",
+    "today": "Сегодня",
+    "yesterday": "Вчера"
   },
   "settings": {
     "title": "Настройки",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "Глобальный системный промпт",
     "globalSystemPromptPlaceholder": "Глобальные инструкции для ИИ (применяются ко всем новым чатам)...",
     "globalSystemPromptHint": "Используется для всех чатов, если не задан промпт для конкретного чата.",
-    "ollamaLocal": "Локально"
+    "ollamaLocal": "Локально",
+    "ttsProvider": "Голос чтения",
+    "ttsProviderAuto": "Автоматически (браузер, бесплатно)",
+    "ttsRequiresKey": "Требуется API-ключ",
+    "ttsGender": "Пол голоса",
+    "ttsGenderMale": "Мужской",
+    "ttsGenderFemale": "Женский",
+    "autoReadAloud": "Автоматическое чтение",
+    "autoReadAloudOnHint": "Входящие сообщения ИИ автоматически озвучиваются выбранным голосом.",
+    "autoReadAloudOffHint": "Сообщения можно озвучить вручную с помощью кнопки чтения."
   },
   "dashboard": {
     "title": "Использование токенов",

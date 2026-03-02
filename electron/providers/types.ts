@@ -24,7 +24,7 @@ export interface ChatMessage {
 export interface ProviderConfig {
   id: string;
   name: string;
-  type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'custom';
+  type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'elevenlabs' | 'custom';
   baseUrl: string;
   apiVersion?: string;
   healthCheckUrl?: string;

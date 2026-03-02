@@ -64,10 +64,16 @@ describe('uiStore', () => {
     expect(useUIStore.getState().highlightTerm).toBe('search term');
   });
 
-  it('can clear scroll target', () => {
+  it('can clear scroll target without clearing highlight', () => {
     useUIStore.getState().setScrollTarget('msg-1', 'test');
     useUIStore.getState().clearScrollTarget();
     expect(useUIStore.getState().scrollToMessageId).toBeNull();
+    expect(useUIStore.getState().highlightTerm).toBe('test');
+  });
+
+  it('clears highlight when search query changes', () => {
+    useUIStore.getState().setScrollTarget('msg-1', 'test');
+    useUIStore.getState().setSearchQuery('');
     expect(useUIStore.getState().highlightTerm).toBeNull();
   });
 

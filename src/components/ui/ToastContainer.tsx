@@ -24,7 +24,7 @@ const Wrapper = styled.div`
   pointer-events: none;
 `;
 
-const iconColor: Record<ToastType, string> = {
+const iconColor: Record<ToastType, 'success' | 'error' | 'primary'> = {
   success: 'success',
   error: 'error',
   info: 'primary',

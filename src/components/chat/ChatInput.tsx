@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AttachButton } from './AttachButton';
 import { AttachmentPreview } from './AttachmentPreview';
 import { VoiceButton } from './VoiceButton';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 interface ChatInputProps {
   onSend: (content: string, files?: File[]) => void;
@@ -130,6 +131,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   voiceTranscript,
 }) => {
   const { t } = useTranslation();
+  const voiceEnabled = useSettingsStore((s) => s.voiceEnabled);
   const [value, setValue] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -216,12 +218,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           disabled={disabled || loading}
         />
 
-        <VoiceButton
-          onTranscript={handleTranscript}
-          isRecording={isRecording}
-          onClick={onToggleRecording}
-          disabled={disabled || loading}
-        />
+        {voiceEnabled && (
+          <VoiceButton
+            onTranscript={handleTranscript}
+            isRecording={isRecording}
+            onClick={onToggleRecording}
+            disabled={disabled || loading}
+          />
+        )}
 
         {loading && onAbort ? (
           <StopButton

@@ -73,7 +73,10 @@
     "documentParsed": "文本已提取",
     "documentParseError": "无法提取文本",
     "readAloud": "朗读",
-    "stopReading": "停止朗读"
+    "stopReading": "停止朗读",
+    "saveAudio": "保存音频",
+    "exportingAudio": "正在导出音频…",
+    "saveAudioDisabled": "请选择TTS提供商以保存音频"
   },
   "currency": {
     "title": "货币",
@@ -88,7 +91,9 @@
     "chats": "对话",
     "settings": "设置",
     "dashboard": "仪表盘",
-    "lock": "锁定"
+    "lock": "锁定",
+    "today": "今天",
+    "yesterday": "昨天"
   },
   "settings": {
     "title": "设置",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "全局系统提示词",
     "globalSystemPromptPlaceholder": "全局 AI 指令（适用于所有新聊天）...",
     "globalSystemPromptHint": "用于所有聊天，除非设置了聊天专属提示词。",
-    "ollamaLocal": "本地"
+    "ollamaLocal": "本地",
+    "ttsProvider": "朗读语音",
+    "ttsProviderAuto": "自动（浏览器，免费）",
+    "ttsRequiresKey": "需要 API 密钥",
+    "ttsGender": "语音性别",
+    "ttsGenderMale": "男",
+    "ttsGenderFemale": "女",
+    "autoReadAloud": "自动朗读",
+    "autoReadAloudOnHint": "收到的 AI 消息将自动以所选语音朗读。",
+    "autoReadAloudOffHint": "可通过朗读按钮手动朗读消息。"
   },
   "dashboard": {
     "title": "令牌使用量",

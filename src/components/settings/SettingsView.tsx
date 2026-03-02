@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { GlassCard, GlassButton } from '@/components/ui';
-import { useSettingsStore, ThemeMode } from '@/stores/settingsStore';
+import { useSettingsStore, type ThemeMode, type TtsProvider, type TtsGender } from '@/stores/settingsStore';
 import { useTokenStore } from '@/stores/tokenStore';
 import { LanguageSelector } from './LanguageSelector';
 import { ProviderSettings, ProviderInfo } from './ProviderSettings';
@@ -14,6 +14,7 @@ const FALLBACK_PROVIDERS: ProviderInfo[] = [
   { id: 'anthropic', name: 'Anthropic', type: 'anthropic', hasKey: false },
   { id: 'google', name: 'Google', type: 'google', hasKey: false },
   { id: 'groq', name: 'Groq', type: 'groq', hasKey: false },
+  { id: 'elevenlabs', name: 'ElevenLabs', type: 'elevenlabs', hasKey: false },
 ];
 
 const Container = styled.div`
@@ -213,6 +214,13 @@ export const SettingsView: React.FC = () => {
     setGlobalSystemPrompt,
   } = useSettingsStore();
 
+  const ttsProvider = useSettingsStore((s) => s.ttsProvider);
+  const setTtsProvider = useSettingsStore((s) => s.setTtsProvider);
+  const ttsGender = useSettingsStore((s) => s.ttsGender);
+  const setTtsGender = useSettingsStore((s) => s.setTtsGender);
+  const autoReadAloud = useSettingsStore((s) => s.autoReadAloud);
+  const setAutoReadAloud = useSettingsStore((s) => s.setAutoReadAloud);
+
   const { budgets, updateBudget } = useTokenStore();
   const [providers, setProviders] = useState<ProviderInfo[]>(FALLBACK_PROVIDERS);
   const [audioDevices, setAudioDevices] = useState<AudioDevice[]>([]);
@@ -259,6 +267,11 @@ export const SettingsView: React.FC = () => {
     }
     loadDevices();
   }, [t]);
+
+  const hasOpenAIKey = providers.some((p: any) => p.id === 'openai' && p.hasKey);
+  const hasElevenLabsKey = providers.some((p: any) => p.id === 'elevenlabs' && p.hasKey);
+  const hasGroqKey = providers.some((p: any) => p.id === 'groq' && p.hasKey);
+  const hasGoogleKey = providers.some((p: any) => p.id === 'google' && p.hasKey);
 
   const handleSaveKey = async (providerId: string, key: string) => {
     if (window.electronAPI) {
@@ -436,6 +449,56 @@ export const SettingsView: React.FC = () => {
             </StyledSelect>
           </>
         )}
+
+        {/* TTS Provider Selection */}
+        <SectionTitle style={{ marginTop: '12px', fontSize: '0.875rem' }}>
+          {t('settings.ttsProvider')}
+        </SectionTitle>
+        <StyledSelect
+          value={ttsProvider}
+          onChange={(e) => setTtsProvider(e.target.value as TtsProvider)}
+          aria-label={t('settings.ttsProvider')}
+        >
+          <option value="auto">{t('settings.ttsProviderAuto')}</option>
+          <option value="openai" disabled={!hasOpenAIKey}>OpenAI{!hasOpenAIKey ? ` — ${t('settings.ttsRequiresKey')}` : ''}</option>
+          <option value="elevenlabs" disabled={!hasElevenLabsKey}>ElevenLabs{!hasElevenLabsKey ? ` — ${t('settings.ttsRequiresKey')}` : ''}</option>
+          <option value="groq" disabled={!hasGroqKey}>Groq{!hasGroqKey ? ` — ${t('settings.ttsRequiresKey')}` : ''}</option>
+          <option value="google" disabled={!hasGoogleKey}>Google{!hasGoogleKey ? ` — ${t('settings.ttsRequiresKey')}` : ''}</option>
+        </StyledSelect>
+
+        {/* Gender Selection (only when not auto) */}
+        {ttsProvider !== 'auto' && (
+          <>
+            <SectionTitle style={{ marginTop: '12px', fontSize: '0.875rem' }}>
+              {t('settings.ttsGender')}
+            </SectionTitle>
+            <StyledSelect
+              value={ttsGender}
+              onChange={(e) => setTtsGender(e.target.value as TtsGender)}
+              aria-label={t('settings.ttsGender')}
+            >
+              <option value="female">{t('settings.ttsGenderFemale')}</option>
+              <option value="male">{t('settings.ttsGenderMale')}</option>
+            </StyledSelect>
+          </>
+        )}
+
+        {/* Auto Read Aloud */}
+        <div style={{ marginTop: '12px' }}>
+          <ToggleRow>
+            <ToggleLabel>{t('settings.autoReadAloud')}</ToggleLabel>
+            <Toggle
+              $active={autoReadAloud}
+              onClick={() => setAutoReadAloud(!autoReadAloud)}
+              role="switch"
+              aria-checked={autoReadAloud}
+              aria-label={t('settings.autoReadAloud')}
+            />
+          </ToggleRow>
+          <ToggleHint>
+            {autoReadAloud ? t('settings.autoReadAloudOnHint') : t('settings.autoReadAloudOffHint')}
+          </ToggleHint>
+        </div>
       </SectionCard>
 
       {/* Budget Section */}

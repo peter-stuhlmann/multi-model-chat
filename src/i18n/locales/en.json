@@ -73,7 +73,10 @@
     "documentParsed": "Text extracted",
     "documentParseError": "Could not extract text",
     "readAloud": "Read aloud",
-    "stopReading": "Stop reading"
+    "stopReading": "Stop reading",
+    "saveAudio": "Save Audio",
+    "exportingAudio": "Exporting audio…",
+    "saveAudioDisabled": "Select a TTS provider to save audio"
   },
   "currency": {
     "title": "Currency",
@@ -88,7 +91,9 @@
     "chats": "Chats",
     "settings": "Settings",
     "dashboard": "Dashboard",
-    "lock": "Lock"
+    "lock": "Lock",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "settings": {
     "title": "Settings",
@@ -144,7 +149,16 @@
     "globalSystemPrompt": "Global System Prompt",
     "globalSystemPromptPlaceholder": "Global instructions for the AI (applies to all new chats)...",
     "globalSystemPromptHint": "Used for all chats unless a chat-specific prompt is set.",
-    "ollamaLocal": "Local"
+    "ollamaLocal": "Local",
+    "ttsProvider": "Text-to-speech provider",
+    "ttsProviderAuto": "Automatic (Browser, free)",
+    "ttsRequiresKey": "API key required",
+    "ttsGender": "Voice gender",
+    "ttsGenderMale": "Male",
+    "ttsGenderFemale": "Female",
+    "autoReadAloud": "Auto read aloud",
+    "autoReadAloudOnHint": "Incoming AI messages are automatically read aloud with the selected voice.",
+    "autoReadAloudOffHint": "Messages can be read aloud manually using the read-aloud button."
   },
   "dashboard": {
     "title": "Token Usage",

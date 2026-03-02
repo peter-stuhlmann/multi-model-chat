@@ -60,7 +60,7 @@ export function registerProviderHandlers(
   // Add custom provider
   ipcMain.handle(IPC_CHANNELS.PROVIDER_ADD_CUSTOM, async (_event, provider: {
     name: string;
-    type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'custom';
+    type: 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'elevenlabs' | 'custom';
     baseUrl: string;
     apiVersion?: string;
     models?: { modelId: string; name: string; contextWindow?: number; priceInput?: number; priceOutput?: number }[];

@@ -73,7 +73,10 @@
     "documentParsed": "Metin çıkarıldı",
     "documentParseError": "Metin çıkarılamadı",
     "readAloud": "Sesli oku",
-    "stopReading": "Okumayı durdur"
+    "stopReading": "Okumayı durdur",
+    "saveAudio": "Sesi kaydet",
+    "exportingAudio": "Ses dışa aktarılıyor…",
+    "saveAudioDisabled": "Ses kaydetmek için bir TTS sağlayıcısı seçin"
   },
   "currency": {
     "title": "Para Birimi",
@@ -88,7 +91,9 @@
     "chats": "Sohbetler",
     "settings": "Ayarlar",
     "dashboard": "Gösterge Paneli",
-    "lock": "Kilitle"
+    "lock": "Kilitle",
+    "today": "Bugün",
+    "yesterday": "Dün"
   },
   "settings": {
     "title": "Ayarlar",
@@ -141,7 +146,16 @@
     "globalSystemPrompt": "Genel sistem istemi",
     "globalSystemPromptPlaceholder": "Yapay zeka için genel talimatlar (tüm yeni sohbetler için geçerli)...",
     "globalSystemPromptHint": "Sohbete özel bir istem ayarlanmadıkça tüm sohbetlerde kullanılır.",
-    "ollamaLocal": "Yerel"
+    "ollamaLocal": "Yerel",
+    "ttsProvider": "Okuma sesi",
+    "ttsProviderAuto": "Otomatik (tarayıcı, ücretsiz)",
+    "ttsRequiresKey": "API anahtarı gerekli",
+    "ttsGender": "Ses cinsiyeti",
+    "ttsGenderMale": "Erkek",
+    "ttsGenderFemale": "Kadın",
+    "autoReadAloud": "Otomatik okuma",
+    "autoReadAloudOnHint": "Gelen AI mesajları seçilen sesle otomatik okunur.",
+    "autoReadAloudOffHint": "Mesajlar okuma düğmesi ile manuel olarak okunabilir."
   },
   "dashboard": {
     "title": "Token Kullanımı",

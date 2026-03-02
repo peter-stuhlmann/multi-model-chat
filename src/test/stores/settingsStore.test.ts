@@ -84,4 +84,49 @@ describe('settingsStore', () => {
     useSettingsStore.getState().reset();
     expect(useSettingsStore.getState().autoSummarize).toBe(true);
   });
+
+  it('has default ttsProvider of auto', () => {
+    expect(useSettingsStore.getState().ttsProvider).toBe('auto');
+  });
+
+  it('can set ttsProvider', () => {
+    useSettingsStore.getState().setTtsProvider('openai');
+    expect(useSettingsStore.getState().ttsProvider).toBe('openai');
+  });
+
+  it('resets ttsProvider to auto on reset', () => {
+    useSettingsStore.getState().setTtsProvider('elevenlabs');
+    useSettingsStore.getState().reset();
+    expect(useSettingsStore.getState().ttsProvider).toBe('auto');
+  });
+
+  it('has default ttsGender of female', () => {
+    expect(useSettingsStore.getState().ttsGender).toBe('female');
+  });
+
+  it('can set ttsGender', () => {
+    useSettingsStore.getState().setTtsGender('male');
+    expect(useSettingsStore.getState().ttsGender).toBe('male');
+  });
+
+  it('resets ttsGender to female on reset', () => {
+    useSettingsStore.getState().setTtsGender('male');
+    useSettingsStore.getState().reset();
+    expect(useSettingsStore.getState().ttsGender).toBe('female');
+  });
+
+  it('has autoReadAloud disabled by default', () => {
+    expect(useSettingsStore.getState().autoReadAloud).toBe(false);
+  });
+
+  it('can set autoReadAloud', () => {
+    useSettingsStore.getState().setAutoReadAloud(true);
+    expect(useSettingsStore.getState().autoReadAloud).toBe(true);
+  });
+
+  it('resets autoReadAloud to false on reset', () => {
+    useSettingsStore.getState().setAutoReadAloud(true);
+    useSettingsStore.getState().reset();
+    expect(useSettingsStore.getState().autoReadAloud).toBe(false);
+  });
 });

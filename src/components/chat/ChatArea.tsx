@@ -46,6 +46,9 @@ interface ChatAreaProps {
   onSpeak?: (text: string) => void;
   isSpeaking?: boolean;
   onStopSpeaking?: () => void;
+  onExportAudio?: (text: string) => void;
+  isExportingAudio?: boolean;
+  canExportAudio?: boolean;
 }
 
 const Container = styled.div`
@@ -172,6 +175,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onSpeak,
   isSpeaking = false,
   onStopSpeaking,
+  onExportAudio,
+  isExportingAudio = false,
+  canExportAudio = false,
 }) => {
   const { t } = useTranslation();
   const messageListRef = useRef<HTMLDivElement>(null);
@@ -392,6 +398,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 onSpeak={onSpeak}
                 isSpeaking={isSpeaking}
                 onStopSpeaking={onStopSpeaking}
+                onExportAudio={onExportAudio}
+                isExportingAudio={isExportingAudio}
+                canExportAudio={canExportAudio}
               />
             </div>
           ))}

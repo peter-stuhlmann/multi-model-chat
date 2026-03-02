@@ -123,4 +123,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Shell
   openExternal: (url: string) => ipcRenderer.send(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, url),
+
+  // TTS
+  ttsSpeak: (params: { text: string; provider: string; gender: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_SPEAK, params),
+  ttsStop: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_STOP),
+  ttsExport: (params: { text: string; provider: string; gender: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_EXPORT, params),
 });

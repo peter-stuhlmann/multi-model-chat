@@ -1,5 +1,5 @@
 import React from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 import { glassPanel } from '@/styles/glass';
 import { useTranslation } from 'react-i18next';
 import { SearchBar } from './SearchBar';
@@ -102,6 +102,7 @@ const TagFilterChip = styled.button<{ $color: string; $active: boolean }>`
 
 const ChatList = styled.div`
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -141,20 +142,46 @@ const IconButton = styled.button`
   }
 `;
 
-const offlinePulse = keyframes`
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+
+const DateGroupHeader = styled.div<{ $first?: boolean }>`
+  padding: ${({ $first }) => $first ? '8px' : '18px'} ${({ theme }) => theme.spacing.md} 4px;
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
 `;
 
-const ConnectivityDot = styled.span<{ $online: boolean }>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: ${({ $online, theme }) => $online ? theme.colors.success : theme.colors.error};
-  animation: ${({ $online }) => $online ? 'none' : offlinePulse} 1.5s ease-in-out infinite;
-  transition: background ${({ theme }) => theme.transitions.normal};
-`;
+function groupChatsByDate(chats: ChatItemData[], t: (key: string) => string): { label: string; chats: ChatItemData[] }[] {
+  const groups: Map<string, ChatItemData[]> = new Map();
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const yesterday = today - 86400000;
+
+  for (const chat of chats) {
+    const ts = chat.updatedAt || 0;
+    const chatDate = new Date(ts);
+    const chatDay = new Date(chatDate.getFullYear(), chatDate.getMonth(), chatDate.getDate()).getTime();
+
+    let label: string;
+    if (chatDay >= today) {
+      label = t('sidebar.today');
+    } else if (chatDay >= yesterday) {
+      label = t('sidebar.yesterday');
+    } else {
+      const dd = String(chatDate.getDate()).padStart(2, '0');
+      const mm = String(chatDate.getMonth() + 1).padStart(2, '0');
+      const yyyy = chatDate.getFullYear();
+      label = `${dd}.${mm}.${yyyy}`;
+    }
+
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label)!.push(chat);
+  }
+
+  return Array.from(groups.entries()).map(([label, chats]) => ({ label, chats }));
+}
 
 // Simple SVG icons
 const PlusIcon: React.FC = () => (
@@ -212,7 +239,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const hasActiveSearch = query.trim().length >= 2;
   const activeTagFilter = useUIStore((s) => s.activeTagFilter);
   const setActiveTagFilter = useUIStore((s) => s.setActiveTagFilter);
-  const isOnline = useUIStore((s) => s.isOnline);
 
   // Collect all used tags from chats
   const usedTags = Array.from(new Set(chats.flatMap((c) => c.tags || [])));
@@ -262,26 +288,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </ChatList>
       ) : (
         <ChatList>
-          {filteredChats.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              active={chat.id === activeChatId}
-              onClick={onSelectChat}
-              onDelete={onDeleteChat}
-              onRename={onRenameChat}
-              onAddTag={onAddTag}
-              onRemoveTag={onRemoveTag}
-            />
+          {groupChatsByDate(filteredChats, t).map((group, idx) => (
+            <React.Fragment key={group.label}>
+              <DateGroupHeader $first={idx === 0}>{group.label}</DateGroupHeader>
+              {group.chats.map((chat) => (
+                <ChatItem
+                  key={chat.id}
+                  chat={chat}
+                  active={chat.id === activeChatId}
+                  onClick={onSelectChat}
+                  onDelete={onDeleteChat}
+                  onRename={onRenameChat}
+                  onAddTag={onAddTag}
+                  onRemoveTag={onRemoveTag}
+                />
+              ))}
+            </React.Fragment>
           ))}
         </ChatList>
       )}
 
       <BottomSection>
-        <ConnectivityDot
-          $online={isOnline}
-          title={isOnline ? t('connectivity.online') : t('connectivity.offline')}
-        />
         <ThemeToggle />
         <IconButton aria-label={t('a11y.openSettings')} type="button" onClick={onSettings}>
           <SettingsIcon />

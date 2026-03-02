@@ -81,6 +81,7 @@ export function useChat() {
   const isSummarizingRef = useRef(false);
   const systemPromptTokensRef = useRef(0);
   const autoSummarizeRef = useRef<(() => void) | null>(null);
+  const speakRef = useRef<((text: string) => void) | null>(null);
 
   const activeMessages = messages.filter((m) => m.chatId === activeChatId);
 
@@ -207,6 +208,12 @@ export function useChat() {
               }
             }, 500);
           }
+        }
+
+        // Auto-read-aloud
+        const { autoReadAloud } = useSettingsStore.getState();
+        if (autoReadAloud && !isSummarizingRef.current && speakRef.current) {
+          speakRef.current(fullText);
         }
       }
     });
@@ -632,6 +639,10 @@ export function useChat() {
     autoSummarizeRef.current = summarizeContext;
   }, [summarizeContext]);
 
+  const setSpeakRef = useCallback((fn: ((text: string) => void) | null) => {
+    speakRef.current = fn;
+  }, []);
+
   const [isExporting, setIsExporting] = useState(false);
 
   const exportChat = useCallback(
@@ -666,7 +677,7 @@ export function useChat() {
         } else if (result?.success) {
           addToast({ type: 'success', message: i18n.t('chat.exportSuccess') });
         } else {
-          addToast({ type: 'error', message: result?.error || i18n.t('chat.exportError') });
+          addToast({ type: 'error', message: (result as { error?: string })?.error || i18n.t('chat.exportError') });
         }
       } catch (err) {
         addToast({
@@ -701,6 +712,7 @@ export function useChat() {
     isExporting,
     appendStreamContent,
     clearStreamContent,
+    setSpeakRef,
   };
 }
 

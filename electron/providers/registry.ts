@@ -5,7 +5,7 @@ import { AnthropicProvider } from './anthropic';
 import { GoogleProvider } from './google';
 import { OllamaProvider } from './ollama';
 
-const BUILTIN_IDS = new Set(['openai', 'anthropic', 'google', 'groq', 'ollama']);
+const BUILTIN_IDS = new Set(['openai', 'anthropic', 'google', 'groq', 'ollama', 'elevenlabs']);
 
 interface ProviderDefinition {
   config: ProviderConfig;
@@ -150,6 +150,15 @@ const DEFAULT_PROVIDERS: ProviderDefinition[] = [
       },
     ],
   },
+  {
+    config: {
+      id: 'elevenlabs',
+      name: 'ElevenLabs',
+      type: 'elevenlabs',
+      baseUrl: 'https://api.elevenlabs.io/v1',
+    },
+    models: [],
+  },
 ];
 
 function createProvider(definition: ProviderDefinition): BaseProvider {
@@ -160,6 +169,9 @@ function createProvider(definition: ProviderDefinition): BaseProvider {
       return new GoogleProvider(definition.config, definition.models);
     case 'ollama':
       return new OllamaProvider(definition.config, definition.models);
+    case 'elevenlabs':
+      // ElevenLabs is TTS-only, no chat provider needed
+      return new OpenAIProvider(definition.config, definition.models);
     case 'openai':
     case 'groq':
     case 'custom':

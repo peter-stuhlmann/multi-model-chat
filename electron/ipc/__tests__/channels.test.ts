@@ -23,6 +23,12 @@ describe('IPC Channels', () => {
     expect(IPC_CHANNELS.AUTH_BIOMETRIC_AVAILABLE).toBe('auth:biometricAvailable');
   });
 
+  it('has TTS channels', () => {
+    expect(IPC_CHANNELS.TTS_SPEAK).toBe('tts:speak');
+    expect(IPC_CHANNELS.TTS_STOP).toBe('tts:stop');
+    expect(IPC_CHANNELS.TTS_EXPORT).toBe('tts:export');
+  });
+
   it('all channel values are unique', () => {
     const values = Object.values(IPC_CHANNELS);
     const uniqueValues = new Set(values);

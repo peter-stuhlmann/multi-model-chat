@@ -73,7 +73,10 @@
     "documentParsed": "Text extrahiert",
     "documentParseError": "Text konnte nicht extrahiert werden",
     "readAloud": "Vorlesen",
-    "stopReading": "Vorlesen stoppen"
+    "stopReading": "Vorlesen stoppen",
+    "saveAudio": "Audio speichern",
+    "exportingAudio": "Audio wird exportiert…",
+    "saveAudioDisabled": "TTS-Anbieter auswählen, um Audio zu speichern"
   },
   "currency": {
     "title": "Währung",
@@ -88,7 +91,9 @@
     "chats": "Chats",
     "settings": "Einstellungen",
     "dashboard": "Dashboard",
-    "lock": "Sperren"
+    "lock": "Sperren",
+    "today": "Heute",
+    "yesterday": "Gestern"
   },
   "settings": {
     "title": "Einstellungen",
@@ -144,7 +149,16 @@
     "globalSystemPrompt": "Globaler System-Prompt",
     "globalSystemPromptPlaceholder": "Globale Anweisungen für die KI (gilt für alle neuen Chats)...",
     "globalSystemPromptHint": "Wird für alle Chats verwendet, sofern kein chat-spezifischer Prompt gesetzt ist.",
-    "ollamaLocal": "Lokal"
+    "ollamaLocal": "Lokal",
+    "ttsProvider": "Vorlesestimme",
+    "ttsProviderAuto": "Automatisch (Browser, kostenlos)",
+    "ttsRequiresKey": "API-Key erforderlich",
+    "ttsGender": "Stimmgeschlecht",
+    "ttsGenderMale": "Männlich",
+    "ttsGenderFemale": "Weiblich",
+    "autoReadAloud": "Automatisches Vorlesen",
+    "autoReadAloudOnHint": "Eingehende KI-Nachrichten werden automatisch mit der gewählten Stimme vorgelesen.",
+    "autoReadAloudOffHint": "Nachrichten können manuell über den Vorlesen-Button abgespielt werden."
   },
   "dashboard": {
     "title": "Token-Verbrauch",

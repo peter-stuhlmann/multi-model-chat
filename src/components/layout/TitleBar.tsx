@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/useTheme';
+import { useUIStore } from '@/stores/uiStore';
 
 /* ------------------------------------------------------------------ */
 /*  Styled                                                             */
@@ -100,6 +101,22 @@ const DragSpacer = styled.div`
   height: 100%;
 `;
 
+const offlinePulse = keyframes`
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+`;
+
+const ConnectivityDot = styled.span<{ $online: boolean }>`
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin: 0 6px 0 13px;
+  background: ${({ $online, theme }) => $online ? theme.colors.success : theme.colors.error};
+  animation: ${({ $online }) => $online ? 'none' : offlinePulse} 1.5s ease-in-out infinite;
+  -webkit-app-region: no-drag;
+`;
+
 const Title = styled.span`
   position: absolute;
   left: 50%;
@@ -194,6 +211,7 @@ const ExternalLinkIcon = () => (
 export const TitleBar: React.FC<TitleBarProps> = ({ onAbout }) => {
   const { t } = useTranslation();
   const { resolvedTheme, toggleTheme } = useTheme();
+  const isOnline = useUIStore((s) => s.isOnline);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const barRef = useRef<HTMLElement>(null);
 
@@ -322,6 +340,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({ onAbout }) => {
 
   return (
     <Bar ref={barRef}>
+      <ConnectivityDot $online={isOnline} title={isOnline ? 'Online' : 'Offline'} />
       <MenuArea>
         {menus.map((menu, i) => (
           <MenuButton
