@@ -66,7 +66,9 @@
     "compareModelB": "מודל ב׳",
     "compareSend": "השווה",
     "compareWaiting": "ממתין...",
-    "compareHint": "בחר שני מודלים ושלח הודעה"
+    "compareHint": "בחר שני מודלים ושלח הודעה",
+    "documentParsed": "הטקסט חולץ",
+    "documentParseError": "לא ניתן לחלץ טקסט"
   },
   "currency": {
     "title": "מטבע",

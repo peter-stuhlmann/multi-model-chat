@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron';
 import { IPC_CHANNELS } from './channels';
+import { parseDocument } from '../services/documentParser';
 
 // In-memory settings store as placeholder until DB is wired
 const settingsCache = new Map<string, unknown>();
@@ -26,6 +27,21 @@ export function registerSettingsHandlers(db: unknown) {
     // TODO: Return attachment file path from app data directory
     return null;
   });
+
+  ipcMain.handle(
+    IPC_CHANNELS.FILE_PARSE_DOCUMENT,
+    async (_event, dataUrl: string, mimeType: string, filename: string) => {
+      try {
+        const result = await parseDocument(dataUrl, mimeType, filename);
+        return { success: true, ...result };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    }
+  );
 
   ipcMain.handle(IPC_CHANNELS.APP_GET_VERSION, async () => {
     const { app } = require('electron');

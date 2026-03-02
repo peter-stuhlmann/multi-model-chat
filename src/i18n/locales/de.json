@@ -66,7 +66,9 @@
     "compareModelB": "Modell B",
     "compareSend": "Vergleichen",
     "compareWaiting": "Wartet...",
-    "compareHint": "Wählen Sie zwei Modelle und senden Sie eine Nachricht"
+    "compareHint": "Wählen Sie zwei Modelle und senden Sie eine Nachricht",
+    "documentParsed": "Text extrahiert",
+    "documentParseError": "Text konnte nicht extrahiert werden"
   },
   "currency": {
     "title": "Währung",

@@ -108,6 +108,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE_ATTACHMENT, filePath),
   fileGetAttachment: (id: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_ATTACHMENT, id),
+  fileParseDocument: (dataUrl: string, mimeType: string, filename: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILE_PARSE_DOCUMENT, dataUrl, mimeType, filename),
 
   // Window controls
   windowMinimize: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),

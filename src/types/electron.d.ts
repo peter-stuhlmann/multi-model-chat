@@ -65,6 +65,7 @@ export interface ElectronAPI {
   // Files
   fileSaveAttachment: (filePath: string) => Promise<AttachmentData>;
   fileGetAttachment: (id: string) => Promise<string>;
+  fileParseDocument: (dataUrl: string, mimeType: string, filename: string) => Promise<ParseDocumentResult>;
 
   // Window controls
   windowMinimize: () => void;
@@ -177,6 +178,14 @@ export interface ChatMessageData {
 export interface StreamEndData {
   fullText: string;
   usage: { inputTokens: number; outputTokens: number };
+}
+
+export interface ParseDocumentResult {
+  success: boolean;
+  text?: string;
+  pageCount?: number;
+  wordCount?: number;
+  error?: string;
 }
 
 export interface HealthCheckResult {

@@ -7,6 +7,7 @@ export interface MessageAttachment {
   mimeType: string;
   size: number;
   dataUrl: string;
+  extractedText?: string;
 }
 
 export interface Message {

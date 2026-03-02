@@ -66,7 +66,9 @@
     "compareModelB": "Model B",
     "compareSend": "Compare",
     "compareWaiting": "Waiting...",
-    "compareHint": "Select two models and send a message"
+    "compareHint": "Select two models and send a message",
+    "documentParsed": "Text extracted",
+    "documentParseError": "Could not extract text"
   },
   "currency": {
     "title": "Currency",

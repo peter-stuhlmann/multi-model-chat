@@ -18,15 +18,43 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 async function filesToAttachments(files: File[]): Promise<MessageAttachment[]> {
-  return Promise.all(
-    files.map(async (file) => ({
-      id: uuidv4(),
-      filename: file.name,
-      mimeType: file.type,
-      size: file.size,
-      dataUrl: await fileToDataUrl(file),
-    }))
+  const attachments = await Promise.all(
+    files.map(async (file) => {
+      const dataUrl = await fileToDataUrl(file);
+      const attachment: MessageAttachment = {
+        id: uuidv4(),
+        filename: file.name,
+        mimeType: file.type,
+        size: file.size,
+        dataUrl,
+      };
+
+      // Extract text from document attachments (non-image files)
+      if (!file.type.startsWith('image/') && window.electronAPI?.fileParseDocument) {
+        try {
+          const result = await window.electronAPI.fileParseDocument(dataUrl, file.type, file.name);
+          if (result.success && result.text) {
+            attachment.extractedText = result.text;
+          }
+        } catch {
+          // Silently skip — file will still be attached without extracted text
+        }
+      }
+
+      return attachment;
+    })
   );
+  return attachments;
+}
+
+/** Build document context string from attachments with extracted text */
+function buildDocumentContext(attachments?: MessageAttachment[]): string {
+  if (!attachments) return '';
+  const docs = attachments.filter((a) => a.extractedText);
+  if (docs.length === 0) return '';
+  return docs
+    .map((a) => `<document filename="${a.filename}">\n${a.extractedText}\n</document>`)
+    .join('\n\n');
 }
 
 export function useChat() {
@@ -289,6 +317,13 @@ export function useChat() {
           role: m.role as 'user' | 'assistant' | 'system',
           content: m.content,
         };
+
+        // Append extracted document text to the message content
+        const docContext = buildDocumentContext(m.attachments);
+        if (docContext) {
+          msg.content = `${m.content}\n\n${docContext}`;
+        }
+
         const imageAttachments = m.attachments?.filter((a) => a.mimeType.startsWith('image/'));
         if (imageAttachments && imageAttachments.length > 0) {
           msg.attachments = imageAttachments.map((a) => ({

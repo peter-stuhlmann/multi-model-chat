@@ -66,7 +66,9 @@
     "compareModelB": "Modèle B",
     "compareSend": "Comparer",
     "compareWaiting": "En attente...",
-    "compareHint": "Sélectionnez deux modèles et envoyez un message"
+    "compareHint": "Sélectionnez deux modèles et envoyez un message",
+    "documentParsed": "Texte extrait",
+    "documentParseError": "Impossible d'extraire le texte"
   },
   "currency": {
     "title": "Devise",

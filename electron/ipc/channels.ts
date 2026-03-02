@@ -53,6 +53,7 @@ export const IPC_CHANNELS = {
   // Files
   FILE_SAVE_ATTACHMENT: 'file:saveAttachment',
   FILE_GET_ATTACHMENT: 'file:getAttachment',
+  FILE_PARSE_DOCUMENT: 'file:parseDocument',
 
   // App
   APP_GET_VERSION: 'app:getVersion',
