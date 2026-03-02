@@ -113,7 +113,14 @@ export const useSettingsStore = create<SettingsState>()(
       partialize: (state) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { activeContextWindow, activeModelSupportsImageGen, ...rest } = state;
-        return rest;
+        return {
+          ...rest,
+          lockScreen: {
+            ...rest.lockScreen,
+            credentialHash: null,
+            masterPasswordHash: null,
+          },
+        };
       },
     }
   )

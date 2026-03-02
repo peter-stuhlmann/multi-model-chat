@@ -47,6 +47,7 @@ export class GoogleProvider extends BaseProvider {
     callbacks: StreamCallbacks
   ): Promise<void> {
     this.abortController = new AbortController();
+    const timeout = setTimeout(() => this.abortController?.abort(), 30_000);
     let fullText = '';
     const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
 
@@ -60,6 +61,7 @@ export class GoogleProvider extends BaseProvider {
         body: JSON.stringify(this.buildRequestBody(messages, modelId)),
         signal: this.abortController.signal,
       });
+      clearTimeout(timeout);
 
       if (!response.ok) {
         throw new Error(`Google API error: ${response.status} ${response.statusText}`);
