@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Globale prompt wordt gebruikt",
     "systemPromptNone": "Geen systeemprompt ingesteld",
     "systemPromptClear": "Verwijderen",
-    "forkChat": "Afsplitsen"
+    "forkChat": "Afsplitsen",
+    "compare": "Vergelijken",
+    "compareTitle": "Modelvergelijking",
+    "compareModelA": "Model A",
+    "compareModelB": "Model B",
+    "compareSend": "Vergelijken",
+    "compareWaiting": "Wachten...",
+    "compareHint": "Selecteer twee modellen en stuur een bericht"
   },
   "currency": {
     "title": "Valuta",

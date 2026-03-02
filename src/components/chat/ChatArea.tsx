@@ -38,6 +38,7 @@ interface ChatAreaProps {
   globalSystemPrompt?: string;
   onSaveChatPrompt?: (chatId: string, prompt: string | null) => void;
   onFork?: (messageId: string) => void;
+  onCompare?: () => void;
   isRecording?: boolean;
   onToggleRecording?: () => void;
   voiceTranscript?: string;
@@ -117,6 +118,32 @@ const HeaderRow = styled.div`
   gap: ${({ theme }) => theme.spacing.sm};
 `;
 
+const CompareButton = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
+  border: 1px solid ${({ theme }) => theme.glass.border};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background: ${({ theme }) => theme.glass.background};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily};
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  cursor: pointer;
+  transition: all ${({ theme }) => theme.transitions.fast};
+  white-space: nowrap;
+
+  &:hover {
+    background: ${({ theme }) => theme.glass.backgroundHover};
+    color: ${({ theme }) => theme.colors.text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 2px;
+  }
+`;
+
 const INITIAL_VISIBLE = 30;
 const LOAD_MORE_BATCH = 30;
 
@@ -134,6 +161,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   globalSystemPrompt = '',
   onSaveChatPrompt,
   onFork,
+  onCompare,
   isRecording = false,
   onToggleRecording,
   voiceTranscript,
@@ -299,6 +327,15 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     <Container>
       <HeaderRow>
         <ModelSelector />
+        {onCompare && (
+          <CompareButton onClick={onCompare} type="button" title={t('chat.compare')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="8" height="18" rx="1" />
+              <rect x="14" y="3" width="8" height="18" rx="1" />
+            </svg>
+            {t('chat.compare')}
+          </CompareButton>
+        )}
         {hasMessages && onExport && (
           <ExportButton onExport={onExport} disabled={isLoading} isExporting={isExporting} />
         )}

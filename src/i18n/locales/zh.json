@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "正在使用全局提示词",
     "systemPromptNone": "未设置系统提示词",
     "systemPromptClear": "清除",
-    "forkChat": "分支"
+    "forkChat": "分支",
+    "compare": "对比",
+    "compareTitle": "模型对比",
+    "compareModelA": "模型 A",
+    "compareModelB": "模型 B",
+    "compareSend": "对比",
+    "compareWaiting": "等待中...",
+    "compareHint": "选择两个模型并发送消息"
   },
   "currency": {
     "title": "货币",

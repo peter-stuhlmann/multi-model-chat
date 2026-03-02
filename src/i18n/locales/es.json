@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Usando prompt global",
     "systemPromptNone": "Sin prompt del sistema",
     "systemPromptClear": "Eliminar",
-    "forkChat": "Bifurcar"
+    "forkChat": "Bifurcar",
+    "compare": "Comparar",
+    "compareTitle": "Comparación de modelos",
+    "compareModelA": "Modelo A",
+    "compareModelB": "Modelo B",
+    "compareSend": "Comparar",
+    "compareWaiting": "Esperando...",
+    "compareHint": "Seleccione dos modelos y envíe un mensaje"
   },
   "currency": {
     "title": "Moneda",

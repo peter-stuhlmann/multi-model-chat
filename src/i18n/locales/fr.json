@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Prompt global utilisé",
     "systemPromptNone": "Aucun prompt système défini",
     "systemPromptClear": "Supprimer",
-    "forkChat": "Bifurquer"
+    "forkChat": "Bifurquer",
+    "compare": "Comparer",
+    "compareTitle": "Comparaison de modèles",
+    "compareModelA": "Modèle A",
+    "compareModelB": "Modèle B",
+    "compareSend": "Comparer",
+    "compareWaiting": "En attente...",
+    "compareHint": "Sélectionnez deux modèles et envoyez un message"
   },
   "currency": {
     "title": "Devise",

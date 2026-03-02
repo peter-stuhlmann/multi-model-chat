@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Genel istem kullanılıyor",
     "systemPromptNone": "Sistem istemi ayarlanmamış",
     "systemPromptClear": "Kaldır",
-    "forkChat": "Dallandır"
+    "forkChat": "Dallandır",
+    "compare": "Karşılaştır",
+    "compareTitle": "Model Karşılaştırması",
+    "compareModelA": "Model A",
+    "compareModelB": "Model B",
+    "compareSend": "Karşılaştır",
+    "compareWaiting": "Bekleniyor...",
+    "compareHint": "İki model seçin ve bir mesaj gönderin"
   },
   "currency": {
     "title": "Para Birimi",

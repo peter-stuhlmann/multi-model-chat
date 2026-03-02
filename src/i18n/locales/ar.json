@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "يتم استخدام الموجه العام",
     "systemPromptNone": "لم يتم تعيين موجه نظام",
     "systemPromptClear": "مسح",
-    "forkChat": "تفرع"
+    "forkChat": "تفرع",
+    "compare": "مقارنة",
+    "compareTitle": "مقارنة النماذج",
+    "compareModelA": "النموذج أ",
+    "compareModelB": "النموذج ب",
+    "compareSend": "مقارنة",
+    "compareWaiting": "في الانتظار...",
+    "compareHint": "اختر نموذجين وأرسل رسالة"
   },
   "currency": {
     "title": "العملة",

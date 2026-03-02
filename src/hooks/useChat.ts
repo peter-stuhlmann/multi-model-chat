@@ -58,10 +58,12 @@ export function useChat() {
     if (!window.electronAPI) return;
 
     const unsubChunk = window.electronAPI.onStreamChunk((chunk: string) => {
+      if (useUIStore.getState().compareActive) return;
       appendStreamContent(chunk);
     });
 
     const unsubEnd = window.electronAPI.onStreamEnd((data: unknown) => {
+      if (useUIStore.getState().compareActive) return;
       const { fullText, usage } = data as {
         fullText: string;
         usage: { inputTokens: number; outputTokens: number };
@@ -128,6 +130,7 @@ export function useChat() {
     });
 
     const unsubError = window.electronAPI.onStreamError((error: string) => {
+      if (useUIStore.getState().compareActive) return;
       const chatId = activeChatIdRef.current;
       if (!chatId) return;
 

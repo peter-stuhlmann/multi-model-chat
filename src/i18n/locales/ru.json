@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Используется глобальный промпт",
     "systemPromptNone": "Системный промпт не задан",
     "systemPromptClear": "Удалить",
-    "forkChat": "Ответвить"
+    "forkChat": "Ответвить",
+    "compare": "Сравнить",
+    "compareTitle": "Сравнение моделей",
+    "compareModelA": "Модель A",
+    "compareModelB": "Модель B",
+    "compareSend": "Сравнить",
+    "compareWaiting": "Ожидание...",
+    "compareHint": "Выберите две модели и отправьте сообщение"
   },
   "currency": {
     "title": "Валюта",

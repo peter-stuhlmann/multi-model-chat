@@ -18,10 +18,11 @@ import { ChatArea } from '@/components/chat/ChatArea';
 import { SettingsView } from '@/components/settings/SettingsView';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { AboutView } from '@/components/about/AboutView';
+import { CompareView } from '@/components/chat/CompareView';
 import { LockScreen } from '@/components/lock/LockScreen';
 import { GlassModal, GlassButton, ToastContainer } from '@/components/ui';
 
-type View = 'chat' | 'settings' | 'dashboard' | 'about';
+type View = 'chat' | 'settings' | 'dashboard' | 'about' | 'compare';
 
 const ConfirmText = styled.p`
   font-size: ${({ theme }) => theme.typography.sizes.md};
@@ -175,6 +176,7 @@ const AppContent: React.FC = () => {
     if (view === 'settings') return <SettingsView />;
     if (view === 'dashboard') return <DashboardView />;
     if (view === 'about') return <AboutView />;
+    if (view === 'compare') return <CompareView onBack={() => setView('chat')} />;
 
     const activeChat = chats.find((c) => c.id === activeChatId);
     const globalSystemPrompt = useSettingsStore.getState().globalSystemPrompt;
@@ -204,6 +206,7 @@ const AppContent: React.FC = () => {
         globalSystemPrompt={globalSystemPrompt}
         onSaveChatPrompt={setChatSystemPrompt}
         onFork={forkChat}
+        onCompare={() => setView('compare')}
         isRecording={isListening}
         onToggleRecording={handleToggleRecording}
         voiceTranscript={transcript}

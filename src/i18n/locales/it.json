@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Prompt globale in uso",
     "systemPromptNone": "Nessun prompt di sistema impostato",
     "systemPromptClear": "Rimuovi",
-    "forkChat": "Biforca"
+    "forkChat": "Biforca",
+    "compare": "Confronta",
+    "compareTitle": "Confronto modelli",
+    "compareModelA": "Modello A",
+    "compareModelB": "Modello B",
+    "compareSend": "Confronta",
+    "compareWaiting": "In attesa...",
+    "compareHint": "Seleziona due modelli e invia un messaggio"
   },
   "currency": {
     "title": "Valuta",

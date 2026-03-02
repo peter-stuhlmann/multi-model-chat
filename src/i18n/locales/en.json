@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Using global prompt",
     "systemPromptNone": "No system prompt set",
     "systemPromptClear": "Clear",
-    "forkChat": "Fork"
+    "forkChat": "Fork",
+    "compare": "Compare",
+    "compareTitle": "Model Comparison",
+    "compareModelA": "Model A",
+    "compareModelB": "Model B",
+    "compareSend": "Compare",
+    "compareWaiting": "Waiting...",
+    "compareHint": "Select two models and send a message"
   },
   "currency": {
     "title": "Currency",

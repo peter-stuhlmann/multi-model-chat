@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "משתמש בהנחיה גלובלית",
     "systemPromptNone": "לא הוגדרה הנחיית מערכת",
     "systemPromptClear": "מחק",
-    "forkChat": "פצל"
+    "forkChat": "פצל",
+    "compare": "השווה",
+    "compareTitle": "השוואת מודלים",
+    "compareModelA": "מודל א׳",
+    "compareModelB": "מודל ב׳",
+    "compareSend": "השווה",
+    "compareWaiting": "ממתין...",
+    "compareHint": "בחר שני מודלים ושלח הודעה"
   },
   "currency": {
     "title": "מטבע",

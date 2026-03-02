@@ -59,7 +59,14 @@
     "systemPromptUsingGlobal": "Globaler Prompt wird verwendet",
     "systemPromptNone": "Kein System-Prompt gesetzt",
     "systemPromptClear": "Entfernen",
-    "forkChat": "Abzweigen"
+    "forkChat": "Abzweigen",
+    "compare": "Vergleichen",
+    "compareTitle": "Modell-Vergleich",
+    "compareModelA": "Modell A",
+    "compareModelB": "Modell B",
+    "compareSend": "Vergleichen",
+    "compareWaiting": "Wartet...",
+    "compareHint": "Wählen Sie zwei Modelle und senden Sie eine Nachricht"
   },
   "currency": {
     "title": "Währung",
