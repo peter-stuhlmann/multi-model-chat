@@ -207,6 +207,8 @@ export const SettingsView: React.FC = () => {
     setMicrophoneDeviceId,
     autoTitle,
     setAutoTitle,
+    autoSummarize,
+    setAutoSummarize,
     globalSystemPrompt,
     setGlobalSystemPrompt,
   } = useSettingsStore();
@@ -369,6 +371,23 @@ export const SettingsView: React.FC = () => {
         </ToggleRow>
         <ToggleHint>
           {autoTitle ? t('settings.autoTitleOnHint') : t('settings.autoTitleOffHint')}
+        </ToggleHint>
+      </SectionCard>
+
+      {/* Auto Summarize Section */}
+      <SectionCard>
+        <ToggleRow>
+          <ToggleLabel>{t('settings.autoSummarize')}</ToggleLabel>
+          <Toggle
+            $active={autoSummarize}
+            onClick={() => setAutoSummarize(!autoSummarize)}
+            role="switch"
+            aria-checked={autoSummarize}
+            aria-label={t('settings.autoSummarize')}
+          />
+        </ToggleRow>
+        <ToggleHint>
+          {autoSummarize ? t('settings.autoSummarizeOnHint') : t('settings.autoSummarizeOffHint')}
         </ToggleHint>
       </SectionCard>
 

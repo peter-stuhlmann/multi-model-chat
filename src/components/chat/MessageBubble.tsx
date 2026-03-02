@@ -22,6 +22,7 @@ interface MessageBubbleProps {
   modelId?: string;
   messageId?: string;
   attachments?: MessageAttachment[];
+  systemPromptTokens?: number;
   highlightTerm?: string | null;
   onFork?: (messageId: string) => void;
   onSpeak?: (text: string) => void;
@@ -354,6 +355,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   modelId,
   messageId,
   attachments,
+  systemPromptTokens,
   highlightTerm,
   onFork,
   onSpeak,
@@ -498,6 +500,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             )}
             {hasTokenInfo && (
               <TokenBadge>
+                {systemPromptTokens !== undefined && systemPromptTokens > 0 && (
+                  <span title={t('chat.systemPromptTokensTooltip')}>Sys: ~{systemPromptTokens}</span>
+                )}
                 {tokensInput !== undefined && tokensInput > 0 && (
                   <span>{isEstimated ? '~' : ''}In: {tokensInput}</span>
                 )}

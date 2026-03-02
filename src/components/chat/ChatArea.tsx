@@ -22,6 +22,7 @@ interface Message {
   createdAt?: number;
   modelId?: string;
   attachments?: MessageAttachment[];
+  systemPromptTokens?: number;
 }
 
 interface ChatAreaProps {
@@ -333,6 +334,14 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     <Container>
       <HeaderRow>
         <ModelSelector />
+        {onSaveChatPrompt && (
+          <SystemPromptEditor
+            chatId={chatIdProp}
+            chatSystemPrompt={chatSystemPrompt}
+            globalSystemPrompt={globalSystemPrompt}
+            onSaveChatPrompt={onSaveChatPrompt}
+          />
+        )}
         {onCompare && (
           <CompareButton onClick={onCompare} type="button" title={t('chat.compare')}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -346,14 +355,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           <ExportButton onExport={onExport} disabled={isLoading} isExporting={isExporting} />
         )}
       </HeaderRow>
-      {onSaveChatPrompt && (
-        <SystemPromptEditor
-          chatId={chatIdProp}
-          chatSystemPrompt={chatSystemPrompt}
-          globalSystemPrompt={globalSystemPrompt}
-          onSaveChatPrompt={onSaveChatPrompt}
-        />
-      )}
       {onSummarize && (
         <ContextBar
           messages={messages}
@@ -385,6 +386,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 modelId={msg.modelId}
                 messageId={msg.id}
                 attachments={msg.attachments}
+                systemPromptTokens={msg.systemPromptTokens}
                 highlightTerm={highlightTerm}
                 onFork={onFork}
                 onSpeak={onSpeak}

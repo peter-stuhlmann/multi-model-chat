@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useTokenStore } from '@/stores/tokenStore';
 import { useHealthStore } from '@/stores/healthStore';
 import { useToastStore } from '@/stores/toastStore';
+import { formatCurrency } from '@/utils/currency';
 import i18n from '@/i18n';
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -78,6 +79,8 @@ export function useChat() {
   const activeChatIdRef = useRef(activeChatId);
   activeChatIdRef.current = activeChatId;
   const isSummarizingRef = useRef(false);
+  const systemPromptTokensRef = useRef(0);
+  const autoSummarizeRef = useRef<(() => void) | null>(null);
 
   const activeMessages = messages.filter((m) => m.chatId === activeChatId);
 
@@ -105,29 +108,62 @@ export function useChat() {
       const cost = calculateCost(usage.inputTokens, usage.outputTokens, activeModelId);
 
       if (isSummarizingRef.current) {
-        // Summarization mode: replace all messages with the summary
+        // Summarization mode: keep all messages, append summary, set summarizedAt
         isSummarizingRef.current = false;
-        const allMsgs = useChatStore.getState().messages;
-        const otherMsgs = allMsgs.filter((m) => m.chatId !== chatId);
-        const prefix = i18n.t('chat.contextSummarized');
-        useChatStore.getState().setMessages([
-          ...otherMsgs,
-          {
-            id: uuidv4(),
-            chatId,
-            role: 'system',
-            content: `*${prefix}*\n\n${fullText}`,
-            tokensInput: 0,
-            tokensOutput: 0,
-            cost: 0,
-            createdAt: Date.now(),
-            modelId: activeModelId,
-          },
-        ]);
+
+        const chatMsgs = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
+        const currentChats = useChatStore.getState().chats;
+        const { currency } = useSettingsStore.getState();
+
+        // Calculate cumulative totals from ALL messages in this chat
+        const totalTokens = chatMsgs.reduce((sum, m) => sum + m.tokensInput + m.tokensOutput, 0);
+        const totalCost = chatMsgs.reduce((sum, m) => sum + m.cost, 0);
+        const formattedTokens = totalTokens.toLocaleString('de-DE');
+        const formattedCost = formatCurrency(totalCost, currency, 4);
+        const header = i18n.t('chat.summaryHeader', {
+          tokens: formattedTokens,
+          cost: formattedCost,
+          model: activeModelId,
+        });
+
+        const summaryCost = calculateCost(usage.inputTokens, usage.outputTokens, activeModelId);
+        const summaryMessage: Message = {
+          id: uuidv4(),
+          chatId,
+          role: 'system',
+          content: `*${header}*\n\n${fullText}`,
+          tokensInput: usage.inputTokens,
+          tokensOutput: usage.outputTokens,
+          cost: summaryCost,
+          createdAt: Date.now(),
+          modelId: activeModelId,
+        };
+
+        addMessage(summaryMessage);
+
+        // Set summarizedAt on the chat
+        useChatStore.getState().setChats(
+          currentChats.map((c) =>
+            c.id === chatId ? { ...c, summarizedAt: summaryMessage.id, updatedAt: Date.now() } : c
+          )
+        );
+
         setStreaming(false);
         clearStreamContent();
+
+        // Track token usage for the summarization itself
+        useTokenStore.getState().addUsage({
+          providerId: activeProviderId,
+          modelId: activeModelId,
+          date: new Date().toISOString().split('T')[0],
+          timestamp: Date.now(),
+          tokensInput: usage.inputTokens,
+          tokensOutput: usage.outputTokens,
+          cost: summaryCost,
+        });
       } else {
         // Normal mode: append assistant message
+        const sysTokens = systemPromptTokensRef.current;
         const assistantMessage: Message = {
           id: uuidv4(),
           chatId,
@@ -138,23 +174,41 @@ export function useChat() {
           cost,
           createdAt: Date.now(),
           modelId: activeModelId,
+          ...(sysTokens > 0 ? { systemPromptTokens: sysTokens } : {}),
         };
 
         addMessage(assistantMessage);
         setStreaming(false);
         clearStreamContent();
-      }
 
-      // Track token usage
-      useTokenStore.getState().addUsage({
-        providerId: activeProviderId,
-        modelId: activeModelId,
-        date: new Date().toISOString().split('T')[0],
-        timestamp: Date.now(),
-        tokensInput: usage.inputTokens,
-        tokensOutput: usage.outputTokens,
-        cost,
-      });
+        // Track token usage
+        useTokenStore.getState().addUsage({
+          providerId: activeProviderId,
+          modelId: activeModelId,
+          date: new Date().toISOString().split('T')[0],
+          timestamp: Date.now(),
+          tokensInput: usage.inputTokens,
+          tokensOutput: usage.outputTokens,
+          cost,
+        });
+
+        // Auto-summarize check
+        const { autoSummarize, activeContextWindow } = useSettingsStore.getState();
+        if (autoSummarize && activeContextWindow && !isSummarizingRef.current) {
+          const usedTokens = usage.inputTokens + usage.outputTokens;
+          const threshold = activeContextWindow * 0.8;
+          if (usedTokens >= threshold) {
+            setTimeout(() => {
+              if (
+                activeChatIdRef.current === chatId &&
+                !useChatStore.getState().isStreaming
+              ) {
+                autoSummarizeRef.current?.();
+              }
+            }, 500);
+          }
+        }
+      }
     });
 
     const unsubError = window.electronAPI.onStreamError((error: string) => {
@@ -223,6 +277,21 @@ export function useChat() {
       const sourceChat = chats.find((c) => c.id === chatId);
 
       const newChatId = uuidv4();
+
+      // Clone messages with new IDs pointing to the new chat
+      const clonedMessages: Message[] = forkedMessages.map((m) => ({
+        ...m,
+        id: uuidv4(),
+        chatId: newChatId,
+      }));
+
+      // Map summarizedAt to the cloned message ID if it falls within the forked range
+      let newSummarizedAt: string | null = null;
+      if (sourceChat?.summarizedAt) {
+        const origIdx = forkedMessages.findIndex((m) => m.id === sourceChat.summarizedAt);
+        if (origIdx >= 0) newSummarizedAt = clonedMessages[origIdx].id;
+      }
+
       const newChat = {
         id: newChatId,
         title: sourceChat?.title ? `${sourceChat.title} (fork)` : null,
@@ -231,14 +300,8 @@ export function useChat() {
         updatedAt: Date.now(),
         systemPrompt: sourceChat?.systemPrompt,
         tags: sourceChat?.tags,
+        summarizedAt: newSummarizedAt,
       };
-
-      // Clone messages with new IDs pointing to the new chat
-      const clonedMessages: Message[] = forkedMessages.map((m) => ({
-        ...m,
-        id: uuidv4(),
-        chatId: newChatId,
-      }));
 
       setChats([newChat, ...chats]);
       const currentMessages = useChatStore.getState().messages;
@@ -304,15 +367,23 @@ export function useChat() {
       // Build message history for the API (include image attachments)
       const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
 
+      // If summarized, only send messages from summarizedAt onward
+      const chatObj = useChatStore.getState().chats.find((c) => c.id === chatId);
+      let relevantMessages = allMessages;
+      if (chatObj?.summarizedAt) {
+        const idx = allMessages.findIndex((m) => m.id === chatObj.summarizedAt);
+        if (idx >= 0) relevantMessages = allMessages.slice(idx);
+      }
+
       // Prepend system prompt (per-chat overrides global)
-      const chat = useChatStore.getState().chats.find((c) => c.id === chatId);
       const { globalSystemPrompt } = useSettingsStore.getState();
-      const systemPrompt = chat?.systemPrompt || globalSystemPrompt;
+      const systemPrompt = chatObj?.systemPrompt || globalSystemPrompt;
       const systemPrefix: { role: 'system'; content: string }[] = systemPrompt
         ? [{ role: 'system', content: systemPrompt }]
         : [];
+      systemPromptTokensRef.current = systemPrompt ? Math.ceil(systemPrompt.length / 4) : 0;
 
-      const apiMessages = [...systemPrefix, ...allMessages.map((m) => {
+      const apiMessages = [...systemPrefix, ...relevantMessages.map((m) => {
         const msg: { role: 'user' | 'assistant' | 'system'; content: string; attachments?: { mimeType: string; dataUrl: string; filename?: string }[] } = {
           role: m.role as 'user' | 'assistant' | 'system',
           content: m.content,
@@ -404,6 +475,7 @@ export function useChat() {
       const estimatedOutput = Math.ceil(partialText.length / 4);
       const cost = calculateCost(estimatedInput, estimatedOutput, activeModelId);
 
+      const sysTokens = systemPromptTokensRef.current;
       addMessage({
         id: uuidv4(),
         chatId,
@@ -414,6 +486,7 @@ export function useChat() {
         cost,
         createdAt: Date.now(),
         modelId: activeModelId,
+        ...(sysTokens > 0 ? { systemPromptTokens: sysTokens } : {}),
       });
 
       useTokenStore.getState().addUsage({
@@ -505,13 +578,23 @@ export function useChat() {
     const allMessages = useChatStore.getState().messages.filter((m) => m.chatId === chatId);
     if (allMessages.length === 0) return;
 
+    // Only summarize the active context (from summarizedAt onward, or all if no prior summary)
+    const chat = useChatStore.getState().chats.find((c) => c.id === chatId);
+    let messagesToSummarize = allMessages;
+    if (chat?.summarizedAt) {
+      const idx = allMessages.findIndex((m) => m.id === chat.summarizedAt);
+      if (idx >= 0) messagesToSummarize = allMessages.slice(idx);
+    }
+
+    if (messagesToSummarize.length < 2) return;
+
     // Build the conversation for the API
     const apiMessages: { role: 'user' | 'assistant' | 'system'; content: string }[] = [
       {
         role: 'system' as const,
         content: 'Summarize this entire conversation concisely. Preserve: key decisions, code snippets, technical details, and all important context. This summary will replace the full history as context for continuing the conversation. Write only the summary, no preamble.',
       },
-      ...allMessages.map((m) => ({
+      ...messagesToSummarize.map((m) => ({
         role: m.role as 'user' | 'assistant' | 'system',
         content: m.content,
       })),
@@ -543,6 +626,11 @@ export function useChat() {
       }
     }
   }, [activeChatId, addMessage, setStreaming, clearStreamContent]);
+
+  // Keep autoSummarizeRef in sync to avoid stale closures in IPC listeners
+  useEffect(() => {
+    autoSummarizeRef.current = summarizeContext;
+  }, [summarizeContext]);
 
   const [isExporting, setIsExporting] = useState(false);
 

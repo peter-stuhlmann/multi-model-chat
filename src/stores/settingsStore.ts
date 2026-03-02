@@ -26,6 +26,7 @@ interface SettingsState {
   activeContextWindow: number | null;
   currency: Currency;
   autoTitle: boolean;
+  autoSummarize: boolean;
   globalSystemPrompt: string;
   setLanguage: (lang: Language) => void;
   setTheme: (theme: ThemeMode) => void;
@@ -37,6 +38,7 @@ interface SettingsState {
   setActiveContextWindow: (cw: number | null) => void;
   setCurrency: (currency: Currency) => void;
   setAutoTitle: (autoTitle: boolean) => void;
+  setAutoSummarize: (autoSummarize: boolean) => void;
   setGlobalSystemPrompt: (prompt: string) => void;
   reset: () => void;
 }
@@ -59,6 +61,7 @@ const defaultState = {
   activeContextWindow: null as number | null,
   currency: 'USD' as Currency,
   autoTitle: false,
+  autoSummarize: true,
   globalSystemPrompt: '',
 };
 
@@ -79,6 +82,7 @@ export const useSettingsStore = create<SettingsState>()(
       setActiveContextWindow: (activeContextWindow) => set({ activeContextWindow }),
       setCurrency: (currency) => set({ currency }),
       setAutoTitle: (autoTitle) => set({ autoTitle }),
+      setAutoSummarize: (autoSummarize) => set({ autoSummarize }),
       setGlobalSystemPrompt: (globalSystemPrompt) => set({ globalSystemPrompt }),
       reset: () => set(defaultState),
     }),

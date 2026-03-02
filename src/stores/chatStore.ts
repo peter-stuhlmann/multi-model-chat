@@ -21,6 +21,7 @@ export interface Message {
   createdAt: number;
   modelId?: string;
   attachments?: MessageAttachment[];
+  systemPromptTokens?: number;
 }
 
 export interface Chat {
@@ -31,6 +32,7 @@ export interface Chat {
   updatedAt: number;
   systemPrompt?: string | null;
   tags?: string[];
+  summarizedAt?: string | null;
 }
 
 interface ChatState {

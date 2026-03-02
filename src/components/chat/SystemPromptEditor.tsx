@@ -11,38 +11,48 @@ interface SystemPromptEditorProps {
 }
 
 const Wrapper = styled.div`
-  margin: 0 ${({ theme }) => theme.spacing.md};
+  position: relative;
 `;
 
 const ToggleButton = styled.button<{ $hasPrompt: boolean }>`
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
   border: 1px solid ${({ $hasPrompt, theme }) =>
     $hasPrompt ? theme.colors.primary + '60' : theme.glass.border};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
   background: ${({ $hasPrompt, theme }) =>
-    $hasPrompt ? theme.colors.primary + '18' : 'transparent'};
+    $hasPrompt ? theme.colors.primary + '18' : theme.glass.background};
   color: ${({ $hasPrompt, theme }) =>
-    $hasPrompt ? theme.colors.primary : theme.colors.textMuted};
+    $hasPrompt ? theme.colors.primary : theme.colors.textSecondary};
   font-family: ${({ theme }) => theme.typography.fontFamily};
   font-size: ${({ theme }) => theme.typography.sizes.xs};
   cursor: pointer;
   transition: all ${({ theme }) => theme.transitions.fast};
+  white-space: nowrap;
 
   &:hover {
-    background: ${({ theme }) => theme.colors.primary}18;
-    color: ${({ theme }) => theme.colors.primary};
-    border-color: ${({ theme }) => theme.colors.primary}60;
+    background: ${({ theme }) => theme.glass.backgroundHover};
+    color: ${({ theme }) => theme.colors.text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 2px;
   }
 `;
 
 const Panel = styled.div`
   ${glassPanel}
+  position: absolute;
+  top: 100%;
+  left: 0;
   margin-top: ${({ theme }) => theme.spacing.xs};
   padding: ${({ theme }) => theme.spacing.sm};
   border-radius: ${({ theme }) => theme.borderRadius.md};
+  min-width: 320px;
+  z-index: 50;
 `;
 
 const TextArea = styled.textarea`

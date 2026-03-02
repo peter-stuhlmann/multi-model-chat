@@ -29,4 +29,52 @@ describe('uiStore', () => {
   it('has no active chat by default', () => {
     expect(useUIStore.getState().activeChatId).toBeNull();
   });
+
+  it('is online by default', () => {
+    expect(useUIStore.getState().isOnline).toBe(true);
+  });
+
+  it('can set online status', () => {
+    useUIStore.getState().setOnline(false);
+    expect(useUIStore.getState().isOnline).toBe(false);
+    useUIStore.getState().setOnline(true);
+    expect(useUIStore.getState().isOnline).toBe(true);
+  });
+
+  it('resets online to true', () => {
+    useUIStore.getState().setOnline(false);
+    useUIStore.getState().reset();
+    expect(useUIStore.getState().isOnline).toBe(true);
+  });
+
+  it('has no active tag filter by default', () => {
+    expect(useUIStore.getState().activeTagFilter).toBeNull();
+  });
+
+  it('can set active tag filter', () => {
+    useUIStore.getState().setActiveTagFilter('work');
+    expect(useUIStore.getState().activeTagFilter).toBe('work');
+    useUIStore.getState().setActiveTagFilter(null);
+    expect(useUIStore.getState().activeTagFilter).toBeNull();
+  });
+
+  it('can set scroll target', () => {
+    useUIStore.getState().setScrollTarget('msg-1', 'search term');
+    expect(useUIStore.getState().scrollToMessageId).toBe('msg-1');
+    expect(useUIStore.getState().highlightTerm).toBe('search term');
+  });
+
+  it('can clear scroll target', () => {
+    useUIStore.getState().setScrollTarget('msg-1', 'test');
+    useUIStore.getState().clearScrollTarget();
+    expect(useUIStore.getState().scrollToMessageId).toBeNull();
+    expect(useUIStore.getState().highlightTerm).toBeNull();
+  });
+
+  it('can toggle compare active', () => {
+    useUIStore.getState().setCompareActive(true);
+    expect(useUIStore.getState().compareActive).toBe(true);
+    useUIStore.getState().setCompareActive(false);
+    expect(useUIStore.getState().compareActive).toBe(false);
+  });
 });

@@ -95,6 +95,13 @@ const SummarizeButton = styled.button<{ $loading?: boolean }>`
     `}
 `;
 
+const CountdownLabel = styled.span`
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.colors.textMuted};
+  opacity: 0.8;
+`;
+
 function formatTokenCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
@@ -108,6 +115,7 @@ export const ContextBar: React.FC<ContextBarProps> = ({
 }) => {
   const { t } = useTranslation();
   const contextWindow = useSettingsStore((s) => s.activeContextWindow);
+  const autoSummarize = useSettingsStore((s) => s.autoSummarize);
 
   if (!contextWindow) return null;
 
@@ -122,6 +130,11 @@ export const ContextBar: React.FC<ContextBarProps> = ({
   const hasMessages = messages.length > 0;
   const isSummarizing = isStreaming; // during summarization, streaming is active
 
+  // Auto-summarize countdown
+  const autoThreshold = contextWindow * 0.8;
+  const tokensUntilAuto = Math.max(0, Math.round(autoThreshold - usedTokens));
+  const showCountdown = autoSummarize && usedTokens > 0 && tokensUntilAuto > 0;
+
   return (
     <Bar>
       <Label>
@@ -131,6 +144,11 @@ export const ContextBar: React.FC<ContextBarProps> = ({
       <ProgressTrack>
         <ProgressFill $percent={percent} />
       </ProgressTrack>
+      {showCountdown && (
+        <CountdownLabel title={t('chat.autoSummarizeCountdownTooltip')}>
+          Auto in ~{formatTokenCount(tokensUntilAuto)}
+        </CountdownLabel>
+      )}
       {hasMessages && (
         <SummarizeButton
           onClick={onSummarize}

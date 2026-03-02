@@ -69,4 +69,19 @@ describe('settingsStore', () => {
     expect(lock.credentialHash).toBeNull();
     expect(lock.masterPasswordHash).toBeNull();
   });
+
+  it('has autoSummarize enabled by default', () => {
+    expect(useSettingsStore.getState().autoSummarize).toBe(true);
+  });
+
+  it('can set autoSummarize', () => {
+    useSettingsStore.getState().setAutoSummarize(false);
+    expect(useSettingsStore.getState().autoSummarize).toBe(false);
+  });
+
+  it('resets autoSummarize to true on reset', () => {
+    useSettingsStore.getState().setAutoSummarize(false);
+    useSettingsStore.getState().reset();
+    expect(useSettingsStore.getState().autoSummarize).toBe(true);
+  });
 });
