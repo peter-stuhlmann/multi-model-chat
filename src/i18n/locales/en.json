@@ -240,5 +240,27 @@
     "openSettings": "Open Settings",
     "openDashboard": "Open Dashboard",
     "closeModal": "Close Dialog"
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "general": "General",
+    "chat": "Chat",
+    "view": "View",
+    "editing": "Editing",
+    "newChat": "New chat",
+    "search": "Search",
+    "settings": "Settings",
+    "showShortcuts": "Show shortcuts",
+    "send": "Send message",
+    "newLine": "New line",
+    "stop": "Stop generation",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Reset zoom",
+    "fullscreen": "Fullscreen",
+    "undo": "Undo",
+    "redo": "Redo",
+    "copy": "Copy",
+    "paste": "Paste"
   }
 }

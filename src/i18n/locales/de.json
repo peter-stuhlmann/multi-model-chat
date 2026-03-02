@@ -241,5 +241,27 @@
     "openSettings": "Einstellungen öffnen",
     "openDashboard": "Dashboard öffnen",
     "closeModal": "Dialog schließen"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "general": "Allgemein",
+    "chat": "Chat",
+    "view": "Ansicht",
+    "editing": "Bearbeitung",
+    "newChat": "Neuer Chat",
+    "search": "Suche",
+    "settings": "Einstellungen",
+    "showShortcuts": "Tastenkürzel anzeigen",
+    "send": "Nachricht senden",
+    "newLine": "Neue Zeile",
+    "stop": "Generierung stoppen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetZoom": "Zoom zurücksetzen",
+    "fullscreen": "Vollbild",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "copy": "Kopieren",
+    "paste": "Einfügen"
   }
 }

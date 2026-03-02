@@ -238,5 +238,27 @@
     "openSettings": "פתח הגדרות",
     "openDashboard": "פתח לוח בקרה",
     "closeModal": "סגור תיבת דו-שיח"
+  },
+  "shortcuts": {
+    "title": "קיצורי מקלדת",
+    "general": "כללי",
+    "chat": "צ'אט",
+    "view": "תצוגה",
+    "editing": "עריכה",
+    "newChat": "שיחה חדשה",
+    "search": "חיפוש",
+    "settings": "הגדרות",
+    "showShortcuts": "הצג קיצורים",
+    "send": "שלח הודעה",
+    "newLine": "שורה חדשה",
+    "stop": "עצור יצירה",
+    "zoomIn": "הגדלה",
+    "zoomOut": "הקטנה",
+    "resetZoom": "איפוס זום",
+    "fullscreen": "מסך מלא",
+    "undo": "ביטול",
+    "redo": "שחזור",
+    "copy": "העתקה",
+    "paste": "הדבקה"
   }
 }

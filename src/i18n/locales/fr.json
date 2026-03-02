@@ -237,5 +237,27 @@
     "openSettings": "Ouvrir les paramètres",
     "openDashboard": "Ouvrir le tableau de bord",
     "closeModal": "Fermer la boîte de dialogue"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "general": "Général",
+    "chat": "Chat",
+    "view": "Affichage",
+    "editing": "Édition",
+    "newChat": "Nouveau chat",
+    "search": "Recherche",
+    "settings": "Paramètres",
+    "showShortcuts": "Afficher les raccourcis",
+    "send": "Envoyer le message",
+    "newLine": "Nouvelle ligne",
+    "stop": "Arrêter la génération",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "resetZoom": "Réinitialiser le zoom",
+    "fullscreen": "Plein écran",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "copy": "Copier",
+    "paste": "Coller"
   }
 }

@@ -238,5 +238,27 @@
     "openSettings": "打开设置",
     "openDashboard": "打开仪表盘",
     "closeModal": "关闭对话框"
+  },
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "general": "通用",
+    "chat": "聊天",
+    "view": "视图",
+    "editing": "编辑",
+    "newChat": "新建对话",
+    "search": "搜索",
+    "settings": "设置",
+    "showShortcuts": "显示快捷键",
+    "send": "发送消息",
+    "newLine": "换行",
+    "stop": "停止生成",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "resetZoom": "重置缩放",
+    "fullscreen": "全屏",
+    "undo": "撤销",
+    "redo": "重做",
+    "copy": "复制",
+    "paste": "粘贴"
   }
 }

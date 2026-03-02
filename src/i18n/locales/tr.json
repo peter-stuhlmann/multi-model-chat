@@ -237,5 +237,27 @@
     "openSettings": "Ayarları Aç",
     "openDashboard": "Gösterge Panelini Aç",
     "closeModal": "İletişim Kutusunu Kapat"
+  },
+  "shortcuts": {
+    "title": "Klavye Kısayolları",
+    "general": "Genel",
+    "chat": "Sohbet",
+    "view": "Görünüm",
+    "editing": "Düzenleme",
+    "newChat": "Yeni sohbet",
+    "search": "Arama",
+    "settings": "Ayarlar",
+    "showShortcuts": "Kısayolları göster",
+    "send": "Mesaj gönder",
+    "newLine": "Yeni satır",
+    "stop": "Oluşturmayı durdur",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "resetZoom": "Yakınlaştırmayı sıfırla",
+    "fullscreen": "Tam ekran",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "copy": "Kopyala",
+    "paste": "Yapıştır"
   }
 }

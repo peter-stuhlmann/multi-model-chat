@@ -238,5 +238,27 @@
     "openSettings": "فتح الإعدادات",
     "openDashboard": "فتح لوحة المعلومات",
     "closeModal": "إغلاق مربع الحوار"
+  },
+  "shortcuts": {
+    "title": "اختصارات لوحة المفاتيح",
+    "general": "عام",
+    "chat": "المحادثة",
+    "view": "العرض",
+    "editing": "التحرير",
+    "newChat": "محادثة جديدة",
+    "search": "بحث",
+    "settings": "الإعدادات",
+    "showShortcuts": "إظهار الاختصارات",
+    "send": "إرسال الرسالة",
+    "newLine": "سطر جديد",
+    "stop": "إيقاف التوليد",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "resetZoom": "إعادة تعيين التكبير",
+    "fullscreen": "ملء الشاشة",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "copy": "نسخ",
+    "paste": "لصق"
   }
 }

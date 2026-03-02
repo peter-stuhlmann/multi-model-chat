@@ -237,5 +237,27 @@
     "openSettings": "Apri impostazioni",
     "openDashboard": "Apri dashboard",
     "closeModal": "Chiudi finestra di dialogo"
+  },
+  "shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "general": "Generale",
+    "chat": "Chat",
+    "view": "Vista",
+    "editing": "Modifica",
+    "newChat": "Nuova chat",
+    "search": "Cerca",
+    "settings": "Impostazioni",
+    "showShortcuts": "Mostra scorciatoie",
+    "send": "Invia messaggio",
+    "newLine": "Nuova riga",
+    "stop": "Ferma generazione",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "resetZoom": "Reimposta zoom",
+    "fullscreen": "Schermo intero",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "copy": "Copia",
+    "paste": "Incolla"
   }
 }

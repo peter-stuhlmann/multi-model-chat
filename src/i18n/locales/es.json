@@ -237,5 +237,27 @@
     "openSettings": "Abrir ajustes",
     "openDashboard": "Abrir panel de control",
     "closeModal": "Cerrar diálogo"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "general": "General",
+    "chat": "Chat",
+    "view": "Vista",
+    "editing": "Edición",
+    "newChat": "Nuevo chat",
+    "search": "Buscar",
+    "settings": "Ajustes",
+    "showShortcuts": "Mostrar atajos",
+    "send": "Enviar mensaje",
+    "newLine": "Nueva línea",
+    "stop": "Detener generación",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reducir",
+    "resetZoom": "Restablecer zoom",
+    "fullscreen": "Pantalla completa",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "copy": "Copiar",
+    "paste": "Pegar"
   }
 }

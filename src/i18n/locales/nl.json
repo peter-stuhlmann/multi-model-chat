@@ -237,5 +237,27 @@
     "openSettings": "Instellingen openen",
     "openDashboard": "Dashboard openen",
     "closeModal": "Dialoogvenster sluiten"
+  },
+  "shortcuts": {
+    "title": "Sneltoetsen",
+    "general": "Algemeen",
+    "chat": "Chat",
+    "view": "Weergave",
+    "editing": "Bewerken",
+    "newChat": "Nieuwe chat",
+    "search": "Zoeken",
+    "settings": "Instellingen",
+    "showShortcuts": "Sneltoetsen tonen",
+    "send": "Bericht verzenden",
+    "newLine": "Nieuwe regel",
+    "stop": "Generatie stoppen",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "resetZoom": "Zoom resetten",
+    "fullscreen": "Volledig scherm",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "copy": "Kopiëren",
+    "paste": "Plakken"
   }
 }

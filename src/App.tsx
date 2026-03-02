@@ -20,7 +20,7 @@ import { DashboardView } from '@/components/dashboard/DashboardView';
 import { AboutView } from '@/components/about/AboutView';
 import { CompareView } from '@/components/chat/CompareView';
 import { LockScreen } from '@/components/lock/LockScreen';
-import { GlassModal, GlassButton, ToastContainer } from '@/components/ui';
+import { GlassModal, GlassButton, ToastContainer, ShortcutsModal } from '@/components/ui';
 
 type View = 'chat' | 'settings' | 'dashboard' | 'about' | 'compare';
 
@@ -71,6 +71,7 @@ const AppContent: React.FC = () => {
   const [view, setView] = React.useState<View>('chat');
   const [lockError, setLockError] = React.useState<string | undefined>();
   const [deleteChatId, setDeleteChatId] = useState<string | null>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const handleUnlock = async (credential: string) => {
     if (!credential.length) {
@@ -128,6 +129,42 @@ const AppContent: React.FC = () => {
       i18nInstance.changeLanguage(language);
     }
   }, [language, i18nInstance]);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (isLocked) return;
+      const ctrl = e.ctrlKey || e.metaKey;
+
+      // Ctrl+N → New chat
+      if (ctrl && e.key === 'n') {
+        e.preventDefault();
+        handleNewChat();
+        return;
+      }
+      // Ctrl+, → Settings
+      if (ctrl && e.key === ',') {
+        e.preventDefault();
+        setView('settings');
+        return;
+      }
+      // Ctrl+/ → Shortcuts help
+      if (ctrl && e.key === '/') {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+      // Ctrl+K → Focus search
+      if (ctrl && e.key === 'k') {
+        e.preventDefault();
+        const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+        searchInput?.focus();
+        return;
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [isLocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filter chats by search query
   const filteredChats = chats
@@ -256,6 +293,7 @@ const AppContent: React.FC = () => {
           error={lockError}
         />
       )}
+      <ShortcutsModal open={showShortcuts} onClose={() => setShowShortcuts(false)} />
       <ToastContainer />
     </ThemeProvider>
   );

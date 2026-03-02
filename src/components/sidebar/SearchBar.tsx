@@ -65,6 +65,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSearch }) => {
         placeholder={t('chat.searchPlaceholder')}
         onChange={handleChange}
         aria-label={t('app.search')}
+        data-search-input
       />
     </SearchWrapper>
   );
