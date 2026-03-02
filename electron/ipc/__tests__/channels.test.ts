@@ -33,6 +33,11 @@ describe('IPC Channels', () => {
     expect(IPC_CHANNELS.IMAGE_GENERATE).toBe('image:generate');
   });
 
+  it('has data import/export channels', () => {
+    expect(IPC_CHANNELS.DATA_EXPORT_BULK).toBe('data:exportBulk');
+    expect(IPC_CHANNELS.DATA_IMPORT_OPEN).toBe('data:importOpen');
+  });
+
   it('all channel values are unique', () => {
     const values = Object.values(IPC_CHANNELS);
     const uniqueValues = new Set(values);

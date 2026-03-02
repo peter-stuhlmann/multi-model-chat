@@ -135,4 +135,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Image Generation
   imageGenerate: (params: { prompt: string; provider: string }) =>
     ipcRenderer.invoke(IPC_CHANNELS.IMAGE_GENERATE, params),
+
+  // Data Import/Export (Bulk)
+  dataExportBulk: (request: unknown) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DATA_EXPORT_BULK, request),
+  dataImportOpen: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.DATA_IMPORT_OPEN),
 });

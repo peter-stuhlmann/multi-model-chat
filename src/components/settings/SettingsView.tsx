@@ -1,13 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
+import { v4 as uuidv4 } from 'uuid';
 import { GlassCard, GlassButton } from '@/components/ui';
 import { useSettingsStore, type ThemeMode, type TtsProvider, type TtsGender } from '@/stores/settingsStore';
 import { useTokenStore } from '@/stores/tokenStore';
+import { useChatStore } from '@/stores/chatStore';
+import { useToastStore } from '@/stores/toastStore';
 import { LanguageSelector } from './LanguageSelector';
 import { ProviderSettings, ProviderInfo } from './ProviderSettings';
 import { LockSettings } from './LockSettings';
 import { CurrencyTabSelector } from './CurrencyTabSelector';
+import { ExportModal } from './ExportModal';
 
 const FALLBACK_PROVIDERS: ProviderInfo[] = [
   { id: 'openai', name: 'OpenAI', type: 'openai', hasKey: false },
@@ -224,6 +228,8 @@ export const SettingsView: React.FC = () => {
   const { budgets, updateBudget } = useTokenStore();
   const [providers, setProviders] = useState<ProviderInfo[]>(FALLBACK_PROVIDERS);
   const [audioDevices, setAudioDevices] = useState<AudioDevice[]>([]);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load providers from IPC
   useEffect(() => {
@@ -298,6 +304,105 @@ export const SettingsView: React.FC = () => {
       prev.map((p) => (p.id === providerId ? { ...p, hasKey: false } : p))
     );
   };
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const processImportedChats = useCallback((validChats: any[], errorFiles: string[]) => {
+    const store = useChatStore.getState();
+    let importedCount = 0;
+
+    const newChats = [...store.chats];
+    const newMessages = [...store.messages];
+
+    for (const data of validChats) {
+      const newChatId = uuidv4();
+      newChats.unshift({
+        id: newChatId,
+        title: data.chat?.title || null,
+        providerId: null,
+        modelId: null,
+        updatedAt: Date.now(),
+      });
+
+      if (Array.isArray(data.messages)) {
+        for (const m of data.messages) {
+          newMessages.push({
+            id: uuidv4(),
+            chatId: newChatId,
+            role: m.role || 'user',
+            content: m.content || '',
+            tokensInput: m.tokensInput ?? 0,
+            tokensOutput: m.tokensOutput ?? 0,
+            cost: m.cost ?? 0,
+            createdAt: typeof m.createdAt === 'string'
+              ? new Date(m.createdAt).getTime()
+              : (m.createdAt || Date.now()),
+            modelId: m.modelId || undefined,
+          });
+        }
+      }
+      importedCount++;
+    }
+
+    store.setChats(newChats);
+    store.setMessages(newMessages);
+
+    if (importedCount > 0) {
+      useToastStore.getState().addToast({
+        type: 'success',
+        message: t('settings.importSuccess', { count: importedCount }),
+      });
+    }
+    if (errorFiles.length > 0) {
+      useToastStore.getState().addToast({
+        type: 'error',
+        message: t('settings.importFailed', { count: errorFiles.length }),
+      });
+    }
+  }, [t]);
+
+  const handleImport = useCallback(async () => {
+    if (window.electronAPI?.dataImportOpen) {
+      const result = await window.electronAPI.dataImportOpen();
+      if (result.canceled) return;
+      processImportedChats(result.chats, result.errors);
+    } else {
+      // Web fallback — trigger hidden file input
+      fileInputRef.current?.click();
+    }
+  }, [processImportedChats]);
+
+  const handleFileInputChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const validChats: unknown[] = [];
+    const errors: string[] = [];
+
+    for (const file of Array.from(files)) {
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (
+          data.chat &&
+          typeof data.chat === 'object' &&
+          Array.isArray(data.messages) &&
+          data.messages.every((m: Record<string, unknown>) =>
+            typeof m.role === 'string' && typeof m.content === 'string'
+          )
+        ) {
+          validChats.push(data);
+        } else {
+          errors.push(file.name);
+        }
+      } catch {
+        errors.push(file.name);
+      }
+    }
+
+    processImportedChats(validChats, errors);
+    // Reset input so the same file can be selected again
+    e.target.value = '';
+  }, [processImportedChats]);
 
   const themeButtons: { mode: ThemeMode; label: string }[] = [
     { mode: 'light', label: t('settings.themeLight') },
@@ -550,12 +655,26 @@ export const SettingsView: React.FC = () => {
 
       {/* Data Section */}
       <SectionCard>
-        <SectionTitle>Data</SectionTitle>
+        <SectionTitle>{t('settings.dataSection')}</SectionTitle>
         <DataButtonGroup>
-          <GlassButton>{t('settings.dataExport')}</GlassButton>
-          <GlassButton>{t('settings.dataImport')}</GlassButton>
+          <GlassButton onClick={() => setExportModalOpen(true)}>
+            {t('settings.dataExport')}
+          </GlassButton>
+          <GlassButton onClick={handleImport}>
+            {t('settings.dataImport')}
+          </GlassButton>
         </DataButtonGroup>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          multiple
+          style={{ display: 'none' }}
+          onChange={handleFileInputChange}
+        />
       </SectionCard>
+
+      <ExportModal open={exportModalOpen} onClose={() => setExportModalOpen(false)} />
     </Container>
   );
 };

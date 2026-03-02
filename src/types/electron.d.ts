@@ -90,6 +90,40 @@ export interface ElectronAPI {
   // Image Generation
   imageGenerate: (params: { prompt: string; provider: string }) =>
     Promise<{ success: boolean; image?: string; error?: string }>;
+
+  // Data Import/Export (Bulk)
+  dataExportBulk: (request: {
+    chats: Array<{
+      chat: { id: string; title: string | null };
+      messages: Array<{
+        role: string;
+        content: string;
+        createdAt: number;
+        modelId?: string;
+        tokensInput: number;
+        tokensOutput: number;
+        cost: number;
+      }>;
+    }>;
+  }) => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string; count?: number }>;
+
+  dataImportOpen: () => Promise<{
+    success: boolean;
+    canceled?: boolean;
+    chats: Array<{
+      chat: { id: string; title: string; exportedAt: string };
+      messages: Array<{
+        role: string;
+        content: string;
+        createdAt: string | number;
+        modelId?: string;
+        tokensInput: number;
+        tokensOutput: number;
+        cost: number;
+      }>;
+    }>;
+    errors: string[];
+  }>;
 }
 
 export interface ChatData {

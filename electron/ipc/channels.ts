@@ -79,6 +79,10 @@ export const IPC_CHANNELS = {
 
   // Image Generation
   IMAGE_GENERATE: 'image:generate',
+
+  // Data Import/Export (Bulk)
+  DATA_EXPORT_BULK: 'data:exportBulk',
+  DATA_IMPORT_OPEN: 'data:importOpen',
 } as const;
 
 export type IPCChannel = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS];
